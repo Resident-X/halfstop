@@ -42,6 +42,8 @@ rationale: |
   ## Consequences
   DEC-LIGHTS-LEFT-AS-FOUND still holds: opening the application sends nothing, and what a returning light takes is what the user asked for.
 
+  What a light is to be switched back to is not the user's switch, and is kept apart from it. Whether it still counts is judged in one place, when the light is back or the user changes it: only while the lights are on for a call, and only for a light the user has set by hand.
+
   A scene or an effect that is chosen later becomes part of what was last chosen for a light, and returns in the same way.
 options_considered:
   - option: Send the values last chosen to a light that is on, and switch it only if the user asked while it was away or a call needs it
