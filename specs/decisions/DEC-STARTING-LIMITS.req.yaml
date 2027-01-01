@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: The configured limits start from judged values and are tuned in the owner's trial
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
 text: |
   The limits that the requirements call configured start from the values below. Changing a value is not a change of requirement.
@@ -15,6 +15,9 @@ text: |
   Around a call:
   - lights on within 2 seconds of a camera coming into use
   - hold of 10 seconds, and lights returned within 2 seconds after that
+  - cameras read again every second while automatic lighting is on or a call is running, once a light has been added
+  - a light asked whether it is on waited for at most half a second before it is lit
+  - sleep, and quitting, each held back for the lights for at most 1.5 seconds
 
   The look:
   - face against background, and shadow ratio, within a quarter of a stop of the approved look
@@ -75,4 +78,6 @@ links:
   - target: REQ-LIGHT-RECONNECT.C1
     type: addresses
   - target: OBL-SKIN-TONE-EQUITY.C1
+    type: addresses
+  - target: REQ-CALL-LIGHTS-RETURN.C5
     type: addresses

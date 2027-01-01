@@ -1,0 +1,13 @@
+id: SOL-CALL-SETTING-AND-LOGIN.C5
+type: criterion
+title: Both build on what follows the call already
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The user's own setting takes the place of the default at the one point where a light is given its call setting, and noting, returning, the hold and quitting stay as they are. It is kept in the same settings file, and settings saved by earlier versions are still read. Whether the application opens after login is asked of the system and passed in to the library, so that every rule here has a test with a simulated system, and a simulated run never changes what the real system has.
+  Out of scope: changing any rule about when a call starts or ends.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN
+    type: criterion-of

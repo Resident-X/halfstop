@@ -1,4 +1,5 @@
-// Lights, a radio, a clock and storage that are not real: for the tests, and for running the application without a light.
+// Lights, a radio, cameras, a clock and storage that are not real: for the tests, and for running the application without
+// a light.
 
 /// A clock that moves only when told to, in whole milliseconds.
 @MainActor public final class SimulatedClock: Scheduler {
@@ -47,6 +48,8 @@
     /// The white or the colour it was sent last.
     private(set) var output: Output?
     public var answersPower = true
+    /// Commands that will be lost on the way: of the next ones, those for which this says so.
+    public var loses: (([UInt8]) -> Bool)?
     /// Every command, as it arrived.
     public private(set) var received: [[UInt8]] = []
     /// How often it was sent a white or a colour while off.
@@ -66,6 +69,7 @@
 
     /// Takes a command and returns the light's answer, if it gives one.
     fileprivate func take(_ bytes: [UInt8]) -> [UInt8]? {
+        if loses?(bytes) == true { return nil }
         received.append(bytes)
         guard bytes.count >= 4, bytes == LightProtocol.frame(bytes[1], Array(bytes[3..<(bytes.count - 1)])) else {
             notUnderstood += 1
@@ -233,12 +237,32 @@
     }
 }
 
+/// Cameras that are in use when told so.
+@MainActor public final class SimulatedCameras: Cameras {
+    public var onChange: (() -> Void)?
+    public var isWatched = false
+    /// Whether a change is announced, as it was not seen to be for every real camera.
+    public var announces = true
+    public private(set) var readings = 0
+    public var list: [Camera] { didSet { if announces, list != oldValue { onChange?() } } }
+
+    public init(_ list: [Camera] = []) { self.list = list }
+
+    public func read() -> [Camera] {
+        readings += 1
+        return list
+    }
+
+    public func use(_ isInUse: Bool = true, _ index: Int = 0) { list[index].isInUse = isInUse }
+}
+
 /// Settings that are gone when the run ends.
 @MainActor public final class MemoryStore: SettingsStore {
     public private(set) var bytes: [UInt8]?
     public private(set) var aside: [UInt8]?
     public var canRead = true
     public var canSetAside = true
+    public var canWrite = true
     private struct Refused: Error {}
 
     public init(_ bytes: [UInt8]? = nil) { self.bytes = bytes }
@@ -246,7 +270,10 @@
         guard canRead else { throw Refused() }
         return bytes
     }
-    public func write(_ bytes: [UInt8]) throws { self.bytes = bytes }
+    public func write(_ bytes: [UInt8]) throws {
+        guard canWrite else { throw Refused() }
+        self.bytes = bytes
+    }
     public func setAside() throws {
         guard canSetAside else { throw Refused() }
         (aside, bytes) = (bytes, nil)

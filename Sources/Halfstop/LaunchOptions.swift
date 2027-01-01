@@ -1,8 +1,9 @@
 import Foundation
 import HalfstopCore
 
-/// Options for running without a real light, as in `dist/Halfstop.app/Contents/MacOS/Halfstop --simulated`. The plain
-/// one keeps its lights in a file of its own. Each of the others starts the same way every time and keeps nothing.
+/// Options for running without a real light, camera or sleep, as in `dist/Halfstop.app/Contents/MacOS/Halfstop
+/// --simulated`. The plain one keeps its lights in a file of its own. Each of the others starts the same way every time
+/// and keeps nothing.
 enum Simulation: String, CaseIterable {
     /// Two simulated lights, allowed to use Bluetooth.
     case ready = "--simulated"
@@ -49,6 +50,10 @@ enum Simulation: String, CaseIterable {
     @MainActor static func lights() -> [SimulatedLight] {
         [SimulatedLight("simulated-1", isOn: true), SimulatedLight("simulated-2"),
          SimulatedLight("simulated-3", name: "Another maker's lamp")]
+    }
+
+    @MainActor static func cameras() -> SimulatedCameras {
+        SimulatedCameras([Camera(id: CameraID("simulated"), name: "Simulated camera")])
     }
 
     @MainActor func radio(_ scheduler: any Scheduler) -> SimulatedRadio {

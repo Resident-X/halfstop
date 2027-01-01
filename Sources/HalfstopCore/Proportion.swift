@@ -17,7 +17,8 @@ enum Proportion {
     }
 
     /// The exact levels, unless a brightness was changed without one of these lights: then what they show. With all at 0,
-    /// nothing shown tells them apart, and the levels remembered count. A light without one rises with the brightest, like
+    /// nothing shown tells them apart, and the levels remembered count: only then, as a call may give one light its 0 back
+    /// while another keeps what the user gave it. A light without one rises with the brightest, like
     /// one never set, as the user could not see why it stays dark.
     private static func weights(of lights: [LightSetting?]) -> [Double?] {
         let known = lights.compactMap(\.self)
@@ -25,7 +26,7 @@ enum Proportion {
         let areAllAtZero = known.allSatisfy { $0.brightness == 0 }
         return lights.map { light in
             guard let light else { return nil }
-            return areAllAtZero || isExact ? light.level : Double(light.brightness)
+            return areAllAtZero || (isExact && light.brightness > 0) ? light.level : Double(light.brightness)
         }
     }
 

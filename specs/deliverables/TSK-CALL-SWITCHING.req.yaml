@@ -5,9 +5,15 @@ title: The lights come on when a call starts and return when it ends
 status: active
 priority: must
 level: task
-version: 1
+version: 2
 text: |
   Apply the default light setting, or the user's own in its place, when a selected camera comes into use, within the default comfort limit. Return the lights when the call ends, the computer goes to sleep or the application quits. Offer to be available after login. Cover lights that come on without the camera permission.
+
+  It is built in two parts, each of which the user can try:
+  1. The lights follow the camera and are not left on, with the switch for automatic lighting and the choice of cameras in the panel. This needs nothing from the second part.
+  2. The user's own call setting in place of the default, and the offer to be available after login. This builds on the first part.
+     - The user sets the lights by hand as they like them on a call and keeps that for calls with one button in the panel. Another returns to the default. Any part of it above the default comfort limit is held to that limit, and the panel says so. A light added later takes the default.
+     - Being available after login is off until the user chooses it. It is offered once, after the first light is added, and once to a user who already has lights. A switch for it stays in the panel and shows what the system really has.
 links:
   - target: DEL-CALL-LIGHTS.C1
     type: derives-from
@@ -49,3 +55,5 @@ links:
     type: targets
   - target: REQ-PERMISSION-DECLINED.C3
     type: targets
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by

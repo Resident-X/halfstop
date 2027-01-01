@@ -1,4 +1,4 @@
-// What the application passes in: the radio, the time and the storage.
+// What the application passes in: the radio, the cameras, the time and the storage.
 
 /// Names one light on this Mac. It is kept to find the light again, and never shown or logged.
 public struct LightID: Hashable, Sendable, Codable, CustomStringConvertible, CustomDebugStringConvertible {
@@ -47,6 +47,42 @@ public enum RadioEvent: Sendable {
     /// Always followed by a `disconnected` event.
     func disconnect(_ id: LightID)
     func send(_ bytes: [UInt8], to id: LightID)
+}
+
+/// Names one camera on this Mac. Like a light's, it is never shown or logged.
+public struct CameraID: Hashable, Sendable, Codable, CustomStringConvertible, CustomDebugStringConvertible {
+    public let value: String
+    public init(_ value: String) { self.value = value }
+    public init(from decoder: any Decoder) throws { value = try decoder.singleValueContainer().decode(String.self) }
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(value)
+    }
+    public var description: String { "a camera" }
+    public var debugDescription: String { "a camera" }
+}
+
+public struct Camera: Equatable, Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    public let id: CameraID
+    public let name: String
+    public var isInUse: Bool
+    public init(id: CameraID, name: String?, isInUse: Bool = false) {
+        self.id = id
+        self.name = name ?? Texts.unnamedCamera
+        self.isInUse = isInUse
+    }
+    public var description: String { "a camera" }
+    public var debugDescription: String { "a camera" }
+}
+
+/// Says which cameras there are and whether each is in use, and nothing else about them.
+@MainActor public protocol Cameras: AnyObject {
+    /// Called when something may have changed. It is a hint only: the cameras are read at an interval as well.
+    var onChange: (() -> Void)? { get set }
+    /// Whether changes matter at present, so that macOS has to let the application notice them in time.
+    var isWatched: Bool { get set }
+    /// The cameras connected now. One whose state cannot be read counts as not in use.
+    func read() -> [Camera]
 }
 
 @MainActor public protocol Scheduler: AnyObject {

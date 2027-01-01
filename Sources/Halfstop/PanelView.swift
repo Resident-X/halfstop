@@ -35,9 +35,7 @@ struct PanelView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let note = panel.simulationNote {
-                Text(note).font(.caption).foregroundStyle(.secondary)
-            }
+            if let note = panel.simulationNote { QuietText(note) }
             ForEach(Array(panel.notices.enumerated()), id: \.offset) { _, notice in
                 VStack(alignment: .leading, spacing: 8) {
                     BodyText(notice.text)
@@ -54,9 +52,11 @@ struct PanelView: View {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
             }
-            if let shortcut = panel.shortcut {
-                Text(shortcut).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let calls = panel.calls {
+                Divider()
+                CallsView(calls: calls, controller: controller)
             }
+            if let shortcut = panel.shortcut { QuietText(shortcut) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -79,12 +79,7 @@ private struct LightView: View {
             .disabled(!row.power.isEnabled)
             .accessibilityLabel(row.power.spokenName)
             .accessibilityValue(row.power.spokenValue)
-            if let status = row.status {
-                Text(status)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if let status = row.status { QuietText(status) }
             SliderView(slider: row.brightness, match: row.match, controller: controller)
             ChoiceView(choice: row.choice, controller: controller)
             ForEach(row.details, id: \.control) { SliderView(slider: $0, controller: controller) }
@@ -202,6 +197,44 @@ private struct SearchView: View {
     }
 }
 
+private struct CallsView: View {
+    let calls: CallsSection
+    let controller: LightController
+    @State private var showsCameras = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: Binding { calls.isAutomatic } set: { controller.setAutomatic($0) }) {
+                Text(calls.title).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .accessibilityLabel(calls.title)
+            .accessibilityValue(calls.spokenValue)
+            QuietText(calls.explanation)
+            DisclosureGroup(calls.camerasTitle, isExpanded: $showsCameras) {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let text = calls.noCameras { QuietText(text) }
+                    ForEach(calls.cameras) { camera in
+                        Toggle(isOn: Binding { camera.isSelected } set: { controller.select(camera.id, $0) }) {
+                            Text(camera.name).fixedSize(horizontal: false, vertical: true)
+                            if let note = camera.note { QuietText(note) }
+                        }
+                        .toggleStyle(.checkbox)
+                        .accessibilityLabel(camera.spokenName)
+                        .accessibilityValue(camera.spokenValue)
+                    }
+                }
+                .padding(.top, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.callout)
+            if let button = calls.pretendCall { PanelButton(button, controller) }
+            if let text = calls.onForCall { BodyText(text) }
+        }
+    }
+}
+
 private struct PanelButton: View {
     let button: ButtonState
     let controller: LightController
@@ -215,6 +248,15 @@ private struct PanelButton: View {
         Button(button.title) { controller.perform(button.action) }
             .disabled(!button.isEnabled)
             .accessibilityLabel(button.spokenName)
+    }
+}
+
+private struct QuietText: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 
