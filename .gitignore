@@ -12,6 +12,8 @@ specs/.staircase-apply.lock
 # start-work and stage0-build are owned here (adapted to this repo), so sc:sync-skills skips them (SKIP_SKILLS)
 !/.claude/skills/start-work/
 !/.claude/skills/stage0-build/
+# autopilot runs the builds unattended
+!/.claude/skills/autopilot/
 /.claude/settings.local.json
 /.claude/worktrees/
 /.claude/scheduled_tasks.lock
@@ -28,3 +30,5 @@ CLAUDE.local.md
 DerivedData/
 /dist/
 *.xcuserstate
+# one worktree per piece of work in flight (scripts/flight)
+/.worktrees/
