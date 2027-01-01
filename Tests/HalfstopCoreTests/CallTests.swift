@@ -468,7 +468,8 @@ import Testing
     // MARK: A call ends
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C2: what was on gets its values back before it is asked, what was off is switched off
-    // and shows its old values, which it takes when next switched on. Values that were never known stay.
+    // and shows its old values, which it takes when next switched on. Where they were never known, it stays at what it has,
+    // which is what is shown.
     @Test(arguments: [true, false], [LightSetting(brightness: 80, kelvin: 3200), nil])
     func aLightReturnsToWhatItWas(wasOn: Bool, setting: LightSetting?) throws {
         let light = SimulatedLight("1", isOn: wasOn)
@@ -479,8 +480,8 @@ import Testing
         bench.wait(9_990)
         bench.forget()
         bench.wait(1000)
-        let values = setting.map { [Wire.white($0.brightness, $0.kelvin)] } ?? []
-        #expect(bench.bytes(to: light) == (wasOn ? [Wire.on] + values : [Wire.off]) + [Wire.question])
+        let values = setting.map { Wire.white($0.brightness, $0.kelvin) } ?? Self.callWhite
+        #expect(bench.bytes(to: light) == (wasOn ? [Wire.on, values] : [Wire.off]) + [Wire.question])
         #expect(light.isOn == wasOn)
         #expect(bench.row(light)?.sliders.map(\.valueText) == (setting == nil ? ["30%", "5600 K", "Neutral"] : ["80%", "3200 K", "Neutral"]))
         if !wasOn {
@@ -827,6 +828,73 @@ import Testing
         bench.radio.move(away, inRange: true)
         after.wait(3000)
         #expect(after.bytes(to: away).contains(Wire.off))
+    }
+
+    enum Found: CaseIterable { case atOnce, later, afterARestart }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1, REQ-CALL-LIGHTS-RETURN.C1: a light that was on and never set is lit for a call, and the
+    // user switches it off and sets it. Nothing is known of how it was but that it was on, so it comes on again with what is
+    // shown for it, and not with the white of the call, also if it is reached only after the call.
+    @Test(arguments: Found.allCases) func aLightNeverSetReturnsWithWhatIsShown(found: Found) throws {
+        let light = SimulatedLight("1", isOn: true)
+        var bench = try Bench.controlling([light])
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.app.change(light.brightnessControl, to: 60)
+        bench.wait(1000)
+        #expect(!light.isOn && light.brightness == 30)
+        if found != .atOnce { bench.radio.move(light, inRange: false) }
+        bench.cameras.use(false)
+        bench.wait(11_000)
+        if found == .afterARestart { bench = try Bench([light], store: MemoryStore(bench.store.bytes)) }
+        if found != .atOnce { bench.radio.move(light, inRange: true) }
+        bench.app.panelOpened()
+        bench.wait(3000)
+        #expect(light.isOn && light.brightness == 60 && bench.slider(light.brightnessControl)?.valueText == "60%")
+        #expect(light.outputsWhileOff == 0)
+    }
+
+    enum Handover: CaseIterable { case newCall, newCallWhileAsked, newCallBeforeItIsLit, sleep, afterARestart }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: the user holds a control of a light that has not returned yet, without moving it, when a
+    // new call starts, the computer sleeps or the light is found. That makes the light theirs, with what the panel shows
+    // for it and not with the white of the earlier call.
+    @Test(arguments: Handover.allCases) func aLightHeldBeforeItHasReturnedTakesWhatIsShown(handover: Handover) throws {
+        var (bench, other, light) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        if handover == .afterARestart {
+            other = SimulatedLight("1", isOn: true)
+            light = SimulatedLight("2", isOn: true, isInRange: false)
+            bench = try Bench([other, light], store: MemoryStore(bench.store.bytes))
+            bench.app.panelOpened()
+            bench.wait(1000)
+        }
+        let control = handover == .afterARestart ? ControlID(.all, .warmth) : light.brightnessControl
+        light.loses = { $0 == Wire.off }  // it stays as the call had it
+        bench.cameras.use(false)
+        bench.wait(11_000)
+        if handover != .newCallWhileAsked, handover != .newCallBeforeItIsLit { bench.app.beginDrag(control) }
+        switch handover {
+        case .newCall: bench.cameras.use()
+        case .newCallWhileAsked, .newCallBeforeItIsLit:  // it has not answered yet, or the command is about to go
+            bench.radio.delays.answering = handover == .newCallWhileAsked ? 0.1 : 0.01
+            bench.forget()
+            bench.cameras.use()
+            while !bench.bytes(to: light).contains(Wire.question) { bench.wait(1) }
+            bench.wait(20)
+            bench.app.beginDrag(control)
+        case .sleep: bench.app.prepareToSleep {}
+        case .afterARestart: bench.radio.move(light, inRange: true)
+        }
+        bench.wait(1000)
+        bench.app.endDrag(control)
+        light.loses = nil
+        bench.wait(3000)
+        #expect(light.isOn && bench.row(light)?.power.isOn == true)
+        #expect(bench.slider(light.brightnessControl)?.valueText == "10%")
+        #expect(light.output == .white(brightness: 10, kelvin: 4400, tint: 0))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: a light that is found again while the user holds its control, or one for all lights that

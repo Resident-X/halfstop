@@ -51,6 +51,9 @@ struct CallNote: Equatable, Sendable, Codable {
     var before: LightState?
     /// What the light takes in this call, as it was when the call began. Nothing stands for the default.
     var part: LightState?
+
+    /// An earlier call has changed the light, and it has not confirmed its return. It may not give what is shown for it.
+    var isOwedReturn: Bool { before != nil && (stand == .owed || stand == .waiting) }
 }
 
 /// What is kept between runs about calls.

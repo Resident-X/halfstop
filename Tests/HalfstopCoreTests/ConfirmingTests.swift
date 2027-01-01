@@ -199,6 +199,34 @@ import Testing
         #expect(!light.isOn && light.outputsWhileOff == 0 && light.brightness != 70)
     }
 
+    // REQ-LIGHT-STATUS.C2, DEC-RETURNING-LIGHT: a switch is given up by a value, and the light is not as it was last asked to
+    // be. It answers that it is off although it was to come on again: it is shown so and is sent no value. Or it has said
+    // nothing since it was to go off: it is shown as on once it says so, and then gets the value.
+    @Test(arguments: [true, false]) func aValueGoesByWhatTheLightSays(wasToComeOn: Bool) throws {
+        let (bench, light) = wasToComeOn ? try { let it = try pair(true, true); return (it.0, it.1) }() : try keptOff()
+        if wasToComeOn {
+            bench.cameras.use()
+            bench.wait(1000)
+            bench.app.setSwitch(.light(light.id), on: false)
+            bench.wait(1000)
+            makeStubborn(light)
+            bench.cameras.use(false)
+            bench.wait(10_000)
+        } else {
+            light.loses = { _ in true }
+            bench.cameras.use()
+        }
+        bench.wait(700)
+        #expect(bench.row(light)?.power.isOn == wasToComeOn && light.isOn == !wasToComeOn)
+        bench.forget()
+        bench.app.change(light.brightnessControl, to: 71)
+        bench.wait(100)
+        light.loses = nil
+        bench.wait(3000)
+        #expect(light.isOn == !wasToComeOn && bench.row(light)?.power.isOn == light.isOn && says(bench, light) == nil)
+        #expect(bench.commands(to: light).isEmpty == wasToComeOn && (light.brightness == 71) == light.isOn)
+    }
+
     // REQ-LIGHT-STATUS.C2: switching off the lights for calls gives up what the call asked for. The words go, the light is
     // shown as it next answers and is sent nothing more.
     @Test(arguments: [true, false]) func switchingOffTheLightsForCallsGivesUpTheSwitch(staysOff: Bool) throws {
@@ -247,6 +275,57 @@ import Testing
         bench.app.setSwitch(.all, on: on)
         #expect(says(bench, light) == nil)
         expectWords(bench, light, sinceSwitchAt: bench.clock.milliseconds)
+    }
+
+    // REQ-LIGHT-STATUS.C2: the end of a call is a newer switch than its start, also if it asks for the very same: the words
+    // go and have their own time. So it is where the user has set a value in between, which goes on with the call's switch.
+    @Test(arguments: [(30, 5600), (70, 5600), (70, 3200)], [true, false])
+    func theEndOfACallHasItsOwnTime(own: (brightness: Double, kelvin: Double), isSetMeanwhile: Bool) throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], settings: [LightSetting(brightness: own.brightness, kelvin: own.kelvin)])
+        bench.cameras.use()
+        bench.wait(0)
+        makeStubborn(light)
+        light.isOn = false
+        expectWords(bench, light, sinceSwitchAt: bench.clock.milliseconds)
+        if isSetMeanwhile { bench.app.change(light.brightnessControl, to: 50) }
+        bench.cameras.use(false)
+        bench.wait(9999)
+        #expect(says(bench, light) == Texts.unconfirmed && bench.row(light)?.power.isOn == true)
+        bench.wait(1)
+        #expect(says(bench, light) == nil && bench.row(light)?.power.isOn == true)
+        expectWords(bench, light, sinceSwitchAt: bench.clock.milliseconds)
+    }
+
+    // REQ-LIGHT-STATUS.C2: a call that starts while the user's switch is not confirmed is a newer switch, from its start and
+    // not only from when the light has had its time to say how it is.
+    @Test(arguments: [true, false]) func theStartOfACallTakesTheWordsAway(answers: Bool) throws {
+        let (bench, light, _) = try pair(false, true)
+        if answers { makeStubborn(light) } else { light.loses = { _ in true } }
+        bench.app.setSwitch(.light(light.id), on: true)
+        expectWords(bench, light, sinceSwitchAt: bench.clock.milliseconds)
+        bench.forget()
+        bench.cameras.use()
+        #expect(says(bench, light) == nil)
+        if answers { while !bench.bytes(to: light).contains(Wire.question) { bench.wait(1) } } else { bench.wait(500) }
+        expectWords(bench, light, sinceSwitchAt: bench.clock.milliseconds)
+    }
+
+    // REQ-LIGHT-STATUS.C2: what asks for the same switch once more without being a new one does not start its time anew:
+    // automatic lighting switched on where it is on, and sleep while a light is still returning.
+    @Test(arguments: [true, false]) func theSameRequestKeepsItsTime(isReturn: Bool) throws {
+        let (bench, light, _) = try pair(false, true)
+        if isReturn {
+            bench.cameras.use()
+            bench.wait(1000)
+        }
+        makeStubborn(light)
+        bench.cameras.use(!isReturn)
+        bench.wait(isReturn ? 10_000 : 0)
+        let start = bench.clock.milliseconds
+        bench.wait(1000)
+        if isReturn { bench.app.prepareToSleep {} } else { bench.app.setAutomatic(true) }
+        expectWords(bench, light, sinceSwitchAt: start)
     }
 
     // REQ-LIGHT-STATUS.C2: the answer to an older switch does not end the words for the newest one, also if it says what

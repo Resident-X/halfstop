@@ -13,7 +13,8 @@
 /// - `powerToRestore` is what a light set by hand during a call is switched to if the user has not switched it. It is
 ///   kept apart from the user's switch, as it ends with the call. While it is carried out, the light is shown so.
 /// - `settleConfirming` is the only place that times how long a switch goes unconfirmed. A switch sent again keeps its
-///   time, a newer one starts its own, and a flash is no such switch.
+///   time, a newer one starts its own, also if it asks for the same, and a flash is no such switch. What is newer goes by
+///   who asks: a call and its end are two requests, whatever they ask for.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it, and
 ///   one that stays connected but does not answer is let go to be connected anew.
 @MainActor final class LightLink {
@@ -22,6 +23,14 @@
     /// `apart` only while the radio has nothing to do for this light: one that was refused or lost is `joining`, as it is
     /// tried again.
     private enum Phase { case apart, joining, joined, leaving }
+
+    /// Who asks for the light to be on or off.
+    enum Asker {
+        /// The user's switch, or the power to restore. It goes on while the user sets something else.
+        case user
+        case call
+        case endOfCall
+    }
 
     private struct Flash {
         enum Stage { case reading, flashing, puttingBack }
@@ -34,8 +43,7 @@
     /// How the light is to be, and what to do once it says that it is on or off accordingly.
     private struct Order {
         let state: LightState
-        /// It carries out the user's switch or restores the power, and goes on while the user sets something else.
-        var isSwitch = false
+        let asker: Asker
         /// Called before each command goes out, with the white or colour if it is one.
         var sending: (Output?) -> Void = { _ in }
         var done: () -> Void = {}
@@ -45,19 +53,21 @@
         /// The light has answered the opposite since it was sent this.
         var isContradicted = false
 
+        var isSwitch: Bool { asker == .user }
         var isSent: Bool { power == nil && output == nil }
     }
 
     /// A switch that the light has not confirmed yet.
     private struct Confirming {
-        let state: LightState
-        let isSwitch: Bool
+        let isOn: Bool
+        let asker: Asker
         let timer: any Cancellable
         var isLate = false
 
-        /// Whether an order only goes on with what is being timed.
+        /// Whether an order only goes on with what is being timed. The user's own switch has ended that already, so what is
+        /// asked for them here is a repeat of it, or restores what a call has switched on.
         func isSame(as order: Order) -> Bool {
-            order.isSwitch ? state.isOn == order.state.isOn : !isSwitch && state == order.state
+            isOn == order.state.isOn && (order.isSwitch || asker == order.asker)
         }
     }
 
@@ -165,7 +175,7 @@
         guard isReachable, flash == nil, order?.isSwitch != true,
               let on = unconfirmedSwitch ?? powerToRestore else { return }
         isOn = on
-        begin(Order(state: LightState(isOn: on), isSwitch: true))
+        begin(Order(state: LightState(isOn: on), asker: .user))
     }
 
     /// Something else decides from now on whether the light is on.
@@ -213,6 +223,7 @@
     /// switch of the user waits until then, as the call may be about to take its place.
     func askFirst(_ answered: @escaping () -> Void) {
         order = nil
+        stopConfirming()
         firstQuestion = FirstQuestion(answered: answered, timer: scheduler.after(Limits.askingFirst) { [weak self] in
             self?.endFirstQuestion()
             self?.changed()
@@ -221,8 +232,9 @@
     }
 
     /// Brings a reachable light into a state, and tries again until the light confirms it.
-    func take(_ state: LightState, sending: @escaping (Output?) -> Void = { _ in }, done: @escaping () -> Void = {}) {
-        begin(Order(state: state, sending: sending, done: done))
+    func take(_ state: LightState, for asker: Asker, sending: @escaping (Output?) -> Void = { _ in },
+              done: @escaping () -> Void = {}) {
+        begin(Order(state: state, asker: asker, sending: sending, done: done))
     }
 
     /// Stops asking and trying for a call. What was sent stays sent.
@@ -271,9 +283,9 @@
     /// Called once everything that happens at one moment is done, as a switch may be given up and taken up again in it.
     func settleConfirming() {
         guard isConfirming else { return stopConfirming() }
-        guard confirming == nil, let state = order?.state ?? unconfirmedSwitch.map({ LightState(isOn: $0) }) else { return }
+        guard confirming == nil, let isOn = order?.state.isOn ?? unconfirmedSwitch else { return }
         confirming = Confirming(
-            state: state, isSwitch: order?.isSwitch != false,
+            isOn: isOn, asker: order?.asker ?? .user,
             timer: scheduler.after(Limits.confirming) { [weak self] in
                 self?.confirming?.isLate = true
                 self?.changed()

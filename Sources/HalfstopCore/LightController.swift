@@ -492,22 +492,25 @@
         link.dropOrder()
         guard link.isReachable, !link.isFlashing else { return }
         let isBack = hasAnswered && link.powerToRestore != nil
+        var takesShown = isBack
         if let note = calls.note(id), isDue(note) {
             if isHeld(id) {
+                takesShown = takesShown || note.isOwedReturn
                 updateCalls { $0.setByHand(id) }
-            } else if note.stand == .owed, let before = note.before {
+            } else if note.stand == .owed, var before = note.before {
+                before.setting = before.setting ?? setting(id)  // what it had was never known: it gets what is shown
                 link.forgetPowerToRestore()
-                return link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
+                return link.take(before, for: .endOfCall, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
             } else if note.stand == .waiting, !hasAnswered {
                 return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
             } else {
                 return link.take(LightState(isOn: note.part?.isOn ?? true, setting: .forCall(note.part, after: nil)),
-                                 sending: { [weak self] in self?.lighting(id, $0) })
+                                 for: .call, sending: { [weak self] in self?.lighting(id, $0) })
             }
         }
         if isBack, link.powerToRestore == link.isOn { link.forgetPowerToRestore() }
         carryOutSwitch(id)
-        if isBack { takeShown(id) }
+        if takesShown { takeShown(id) }
     }
 
     /// The user's switch is always carried out. Without one, only a light that the user has set by hand is switched as it
@@ -524,7 +527,8 @@
         }
     }
 
-    /// A light that is back takes what is shown for it, and the value of a control for all lights that is being moved.
+    /// A light that is back, or has missed its return, takes what is shown for it, and the value of a control for all lights
+    /// that is being moved.
     private func takeShown(_ id: LightID) {
         for (control, drag) in drags where drag.moved && control.target == .all && control.kind != .brightness {
             set(control, drag.value, for: lights.filter { $0.id == id }) { $0.take($1) }
@@ -532,13 +536,14 @@
         if let output = shown(id) { links[id]?.take(output) }
     }
 
-    private func shown(_ id: LightID) -> Output? { lights.first { $0.id == id }?.setting?.output }
+    private func setting(_ id: LightID) -> LightSetting? { lights.first { $0.id == id }?.setting }
+    private func shown(_ id: LightID) -> Output? { setting(id)?.output }
 
     /// A light counts as lit, and is shown with the white of the call, from when it is sent so and not before.
     private func lighting(_ id: LightID, _ output: Output?) {
         guard let index = lights.firstIndex(where: { $0.id == id }), let link = links[id] else { return }
         if calls.note(id)?.stand == .waiting {
-            if isHeld(id) { return setByHand(id) }
+            if isHeld(id) { return handOver(id) }
             updateCalls { $0.lit(id, before: LightState(isOn: link.isOn, setting: lights[index].setting)) }
             link.forgetSwitch()  // it is noted now
         }
@@ -559,7 +564,15 @@
 
     /// A control still held when the lights return counts as being set.
     private func takeHeldAsSet() {
-        for light in lights where isHeld(light.id) { setByHand(light.id) }
+        for light in lights where isHeld(light.id) { handOver(light.id) }
+    }
+
+    /// The light is the user's although they have set nothing. One that has missed its return still gives what the earlier
+    /// call gave it, and not what is shown.
+    private func handOver(_ id: LightID) {
+        let isOwedReturn = calls.note(id)?.isOwedReturn == true
+        setByHand(id)
+        if isOwedReturn { takeShown(id) }
     }
 
     /// A control that is held holds the lights that a change to it would act on.
