@@ -644,6 +644,30 @@ import Testing
         #expect(light.output == .white(brightness: 10, kelvin: 4400, tint: 0))
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C4: a light still owed its return from an earlier call comes back in a call that does not
+    // light it. A choice that changes nothing shown gives it what the panel shows, and not the white of the earlier call.
+    @Test func aChoiceForALightOwedItsReturnInANewCall() throws {
+        let (bench, light, _) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.radio.move(light, inRange: false)
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setAutomatic(false)
+        bench.radio.move(light, inRange: true)
+        bench.wait(60_000)
+        #expect(light.brightness == 30)
+        bench.app.choose(.light(light.id), .white)
+        bench.wait(1000)
+        #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
+        bench.forget()
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(bench.bytes(to: light).isEmpty)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C4: sleep while a light is away and owed its return does not bring back a proportion that
     // the user has replaced since.
     @Test(arguments: [true, false]) func sleepKeepsAProportionSetSince(sleeps: Bool) throws {

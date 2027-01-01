@@ -377,8 +377,8 @@
     }
 
     /// The only place that stores what the user sets. Keeps new settings and hands them to their lights: with `send` in
-    /// any case, and without it where the light is to give something else than before, or may not give what is shown because
-    /// a call is lighting it or giving it back. `isNewProportion` says that a brightness that changes counts for the
+    /// any case, and without it where the light is to give something else than before, or has something noted from a
+    /// call and so may not give what is shown. `isNewProportion` says that a brightness that changes counts for the
     /// proportion, so that for the other lights only what they show counts from now on.
     private func keep(_ settings: [LightSetting], for targets: [ManagedLight], isNewProportion: Bool,
                       send: ((LightLink, Output) -> Void)? = nil) {
@@ -386,13 +386,13 @@
         for index in lights.indices {
             if let target = targets.firstIndex(where: { $0.id == lights[index].id }) {
                 let setting = settings[target], before = lights[index].setting
-                let stand = calls.note(lights[index].id)?.stand
+                let isBorrowed = calls.note(lights[index].id)?.before != nil
                 lights[index].setting = setting
                 setByHand(lights[index].id)
                 guard let link = links[lights[index].id] else { continue }
                 if let send {
                     send(link, setting.output)
-                } else if stand == .lit || stand == .owed || setting.output != before?.output {
+                } else if isBorrowed || setting.output != before?.output {
                     link.take(setting.output)
                 }
             } else if isNewProportion, hasChanged {
