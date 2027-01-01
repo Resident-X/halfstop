@@ -5,9 +5,13 @@ title: The user enjoys the lights outside calls
 status: active
 priority: should
 level: task
-version: 1
+version: 2
 text: |
-  Saved scenes and changing light effects. Only full light control and the lights following calls have to come first, so the owner can bring it forward from its phase. The built-in effects of the first supported lights have not been tested, so the work starts by trying them.
+  Saved scenes and changing light effects. Only full light control and the lights following calls have to come first, so the owner can bring it forward from its phase.
+
+  Scenes come first, as they need nothing that is untested. Effects follow in a solution of their own. The built-in effects of the first supported lights have not been tried, and what other projects publish about them may be wrong, as it was for the direction of tint. So effects are built and tested with simulated lights first, and stay unconfirmed until the owner has tried them with real ones.
+
+  To settle before the effects are sliced: which effects the lights offer and how each ends; which of them flash, where a doubtful one counts as flashing; whether an effect runs on one light, on all, or both; and whether an effect may start again after a call, or be part of a scene, without a new warning.
 links:
   - target: RM-FIRST-RELEASE.C5
     type: derives-from
