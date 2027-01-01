@@ -96,7 +96,8 @@ import SwiftUI
     }
 
     private static func draw(_ model: PanelModel) throws -> Data {
-        let view = NSHostingView(rootView: PanelView(model: model).background(Color(nsColor: .windowBackgroundColor)))
+        let panel = PanelView(model: model, tallest: .infinity)  // all of it, whatever this Mac's screen holds
+        let view = NSHostingView(rootView: panel.background(Color(nsColor: .windowBackgroundColor)))
         let window = WindowInUse(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: .borderless,
                               backing: .buffered, defer: true)
         window.contentView = view

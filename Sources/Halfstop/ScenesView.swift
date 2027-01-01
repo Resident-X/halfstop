@@ -15,7 +15,9 @@ struct ScenesView: View {
                 quiet(scenes.save)
             }
             if let text = scenes.explanation { QuietText(text) }
-            if let naming = scenes.naming { self.naming(naming) }
+            if let naming = scenes.naming {
+                VStack(alignment: .leading, spacing: 6) { self.naming(naming) }.padding(.bottom, 6)
+            }
             ForEach(scenes.scenes) { scene in
                 HStack(alignment: .firstTextBaseline) {
                     PanelButton(scene.choose, controller).lineLimit(1)
@@ -30,6 +32,7 @@ struct ScenesView: View {
                             .focused(focus, equals: deletion.cancel.action)
                         PanelButton(deletion.remove, controller)
                     }
+                    .padding(.bottom, 6)
                 }
             }
         }

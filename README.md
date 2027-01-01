@@ -3,7 +3,7 @@
 Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. You
 can also set them by hand.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white and an orange light, controls for both, and switches for calls and login.">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with two lights, a saved scene, and switches for calls and login.">
 
 *Two simulated lights.*
 
@@ -13,8 +13,8 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** real lights on a call, coming back after a loss or removed, opening after a real login, the corrected
-tint, the original TL97C, and macOS 14 and 15.
+**Not tried yet with real lights:** calls, scenes, lost or removed lights, the corrected tint, and the original TL97C.
+Opening after a real login and macOS 14 and 15 are also untried.
 
 Halfstop isn't connected with Neewer.
 
@@ -40,7 +40,7 @@ open dist/Halfstop.app
 ## On a call
 
 When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K. Ten seconds after the
-camera stops, or when your Mac sleeps or you quit, they go back to how they were.
+camera stops, or when your Mac sleeps or you quit, they go back.
 
 For your own setting, set your lights, then click **Keep for Calls**. They come on at
 [30% at most](docs/HELP.md#my-lights-are-dimmer-on-a-call-than-i-set-them). To go back, click **Use the Default**.
@@ -53,9 +53,10 @@ Halfstop has to be running. Let it [open after login](docs/HELP.md#halfstop-does
 
 - Choose **White** for warmth and tint, or **Colour** for colour and strength.
 - **All Lights** sets them together, and dims them in proportion.
+- **Save Scene…** saves your lights, to [bring them back](docs/HELP.md#i-want-to-save-my-lights-and-bring-them-back).
 - Press Control-Shift-Command-L to open or close the panel.
 
-A greyed-out light is out of reach and [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something
+A greyed-out light is out of reach and [returns by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something
 doesn't work, see [Help](docs/HELP.md).
 
 ## Limits
@@ -71,8 +72,7 @@ permission, and doesn't use the internet.
 
 ## Development
 
-`scripts/build-app` says how to run Halfstop with simulated lights. [AGENTS.md](AGENTS.md) explains how changes are
-made.
+`scripts/build-app` says how to use simulated lights. [AGENTS.md](AGENTS.md) explains how changes are made.
 
 Halfstop builds on what [NeewerLite](https://github.com/keefo/NeewerLite) and
 [Neewer-Bridge](https://github.com/Fohdeesha/Neewer-Bridge) learned about these lights.
