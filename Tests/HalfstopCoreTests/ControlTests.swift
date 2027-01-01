@@ -184,6 +184,7 @@ import Testing
         check("lost")
         bench.app.change(light.brightnessControl, to: 33)
         bench.radio.move(light, inRange: true)
+        bench.wait(1000)
         check("returned")
         bench.app.endDrag(light.brightnessControl)
         bench.wait(200)
@@ -269,6 +270,72 @@ import Testing
         #expect(bench.row(light)?.power.isEnabled == true)
         bench.wait(10_000)
         #expect(bench.bytes(to: light) == [Wire.question])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a light that refuses or is lost is tried again after a pause, once, until it works.
+    @Test func aRefusedOrLostLightIsTriedAgainAfterAPause() throws {
+        let light = SimulatedLight("1")
+        light.refusals = 3
+        let bench = try Bench([light], added: [ManagedLight(id: light.id, name: "A")])
+        func expectOneAttemptAfterThePause() {
+            let refusals = light.refusals
+            bench.wait(999)
+            #expect(light.refusals == refusals)
+            bench.wait(1)
+            #expect(light.refusals == refusals - 1)
+        }
+        bench.wait(0)
+        expectOneAttemptAfterThePause()
+        // Bluetooth off and on: tried at once, and the attempt that was waiting is forgotten.
+        light.refusals = 2
+        bench.wait(500)
+        bench.radio.change(to: .off)
+        bench.radio.change(to: .ready)
+        bench.wait(0)
+        expectOneAttemptAfterThePause()
+        #expect(!light.isConnected)
+        bench.wait(1000)
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(100)
+        #expect(light.isOn)
+
+        bench.radio.move(light, inRange: false)
+        bench.wait(0)
+        bench.radio.move(light, inRange: true)
+        light.refusals = 3
+        expectOneAttemptAfterThePause()
+        // The refusal is reported a second time, later: still one attempt, and the next a whole pause after it.
+        bench.wait(500)
+        bench.radio.onEvent?(.disconnected(light.id))
+        bench.wait(500)
+        #expect(light.refusals == 1)
+        expectOneAttemptAfterThePause()
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a light that is lost with a question open is sent nothing until it is back.
+    @Test func aLostLightIsSentNothing() throws {
+        let light = SimulatedLight("1")
+        light.answersPower = false
+        let bench = try Bench.controlling([light])
+        bench.radio.move(light, inRange: false)
+        bench.wait(10_000)
+        #expect(bench.sent.isEmpty)
+    }
+
+    // REQ-LIGHT-ADD.C2: a light nobody wants any more is neither asked nor tried again, however long letting go takes.
+    @Test(arguments: [0, 2]) func anUnwantedLightIsLeftAlone(refusals: Int) throws {
+        let light = SimulatedLight("1")
+        light.answersPower = false
+        light.refusals = refusals
+        let bench = try Bench.adding([light])
+        bench.radio.delays.leaving = 5
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.app.perform(.finishAdding)
+        bench.forget()
+        bench.wait(4_000)
+        #expect(bench.sent.isEmpty)
+        #expect(light.refusals == max(0, refusals - 1))
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C1: Bluetooth off and on again gives the lights back as they were.

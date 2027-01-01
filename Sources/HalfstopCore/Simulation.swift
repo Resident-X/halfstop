@@ -52,6 +52,8 @@
     /// How often it was sent a brightness or warmth while off.
     public private(set) var whitesWhileOff = 0
     public private(set) var notUnderstood = 0
+    /// How many attempts to connect it still refuses.
+    public var refusals = 0
     fileprivate(set) public var isConnected = false
     fileprivate var isInRange: Bool
 
@@ -86,15 +88,16 @@
 @MainActor public final class SimulatedRadio: Radio {
     /// How long each thing takes, in seconds.
     public struct Delays: Sendable {
-        public var permission, start, finding, connecting, answering, leaving: Double
+        public var permission, start, finding, connecting, answering, leaving, losing: Double
         public init(permission: Double = 0, start: Double = 0, finding: Double = 0, connecting: Double = 0,
-                    answering: Double = 0, leaving: Double = 0) {
+                    answering: Double = 0, leaving: Double = 0, losing: Double = 0) {
             self.permission = permission
             self.start = start
             self.finding = finding
             self.connecting = connecting
             self.answering = answering
             self.leaving = leaving
+            self.losing = losing
         }
         /// About as long as real ones take.
         public static let lifelike = Delays(permission: 1.5, start: 0.2, finding: 1.5, connecting: 0.5, answering: 0.05,
@@ -169,22 +172,25 @@
 
     public func send(_ bytes: [UInt8], to id: LightID) {
         onSend?(id, bytes)
-        guard let light = light(id), light.isConnected, let answer = light.take(bytes) else { return }
+        guard let light = light(id), light.isConnected, light.isInRange, let answer = light.take(bytes) else { return }
         later(delays.answering) { radio in
-            if light.isConnected { radio.onEvent?(.received(id, answer)) }
+            if light.isConnected, light.isInRange { radio.onEvent?(.received(id, answer)) }
         }
     }
 
-    /// Brings a light into range, or takes it out.
+    /// Brings a light into range, or takes it out. It hears nothing from then on; the radio notices that later.
     public func move(_ light: SimulatedLight, inRange: Bool) {
         light.isInRange = inRange
         if inRange {
             announce(light)
             join(light)
         } else if light.isConnected {
-            light.isConnected = false
-            wanted.remove(light.id)
-            onEvent?(.disconnected(light.id))
+            later(delays.losing) { radio in
+                guard light.isConnected, !light.isInRange else { return }
+                light.isConnected = false
+                radio.wanted.remove(light.id)
+                radio.onEvent?(.disconnected(light.id))
+            }
         }
     }
 
@@ -196,7 +202,13 @@
 
     private func join(_ light: SimulatedLight) {
         later(delays.connecting) { radio in
-            guard radio.access == .ready, light.isInRange, radio.wanted.contains(light.id), !light.isConnected else { return }
+            guard radio.access == .ready, light.isInRange, radio.wanted.contains(light.id) else { return }
+            guard light.refusals == 0 else {
+                light.refusals -= 1
+                radio.wanted.remove(light.id)
+                radio.onEvent?(.disconnected(light.id))
+                return
+            }
             light.isConnected = true
             radio.onEvent?(.connected(light.id))
         }

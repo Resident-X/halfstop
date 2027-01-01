@@ -61,8 +61,8 @@ enum Texts {
         Move it closer and try again.
         """
     static func couldNotPutBack(_ light: String, wasOn: Bool) -> String {
-        "Halfstop lost \(light) while flashing it. It was \(wasOn ? "on" : "off") before. "
-            + "Use the switch on the light to put it back."
+        "Halfstop couldn't check that \(light) is as it was before the flash. "
+            + "It was \(wasOn ? "on" : "off"). If it's \(wasOn ? "off" : "on") now, use the switch on the light."
     }
 
     // Lights

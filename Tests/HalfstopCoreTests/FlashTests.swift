@@ -117,9 +117,10 @@ import Testing
         #expect(bench.row(light)?.power.isOn == !isOn)
     }
 
-    // DEC-LIGHTS-LEFT-AS-FOUND: a light lost in the middle is put back if it returns in time, and the user told if not.
+    // DEC-LIGHTS-LEFT-AS-FOUND: a light lost in the middle is put back, and the user told unless it says so in time. It
+    // says so 60 ms after its return.
     @Test(arguments: [true, false]) func aLightLostInTheMiddleIsPutBackOrReported(isOn: Bool) throws {
-        for returnsAfter in [9_900, 10_000] {
+        for returnsAfter in [9_939, 9_940] {
             let light = SimulatedLight("1", isOn: isOn)
             let bench = try Bench.adding([light])
             bench.app.perform(.flash(light.id))
@@ -131,14 +132,87 @@ import Testing
             bench.wait(1)
             bench.radio.move(light, inRange: true)
             bench.wait(1000)
-            let isInTime = returnsAfter < 10_000
-            #expect((light.isOn == isOn) == isInTime)
+            let isInTime = returnsAfter + 60 < 10_000
+            #expect(light.isOn == isOn)
             #expect(bench.notices == (isInTime ? [] : [Texts.couldNotPutBack("Light 1", wasOn: isOn)]))
             #expect(!light.isConnected)
         }
     }
 
-    // DEC-LIGHTS-LEFT-AS-FOUND: lost again just as it is put back, it may not have heard, so the user is told.
+    // DEC-LIGHTS-LEFT-AS-FOUND: a light can stop hearing some time before the radio notices. It is never left changed in
+    // silence, whether the flash runs to its end or the panel is closed.
+    @Test(arguments: [0, 0.5, 4], [true, false])
+    func aLightThatStoppedHearingIsPutBackOrReported(losing: Double, isOn: Bool) throws {
+        for (closesPanel, returns) in [(false, true), (false, false), (true, true), (true, false)] {
+            let light = SimulatedLight("1", isOn: isOn)
+            let bench = try Bench.adding([light])
+            bench.radio.delays.losing = losing
+            bench.app.perform(.flash(light.id))
+            bench.wait(closesPanel ? 300 : 2_550)
+            bench.radio.move(light, inRange: false)
+            if closesPanel { bench.app.panelClosed() }
+            bench.wait(6_000)
+            #expect(light.isOn != isOn)
+            if returns { bench.radio.move(light, inRange: true) }
+            bench.wait(6_000)
+            bench.app.panelOpened()
+            #expect((light.isOn == isOn) == returns)
+            #expect(bench.notices == (returns ? [] : [Texts.couldNotPutBack("Light 1", wasOn: isOn)]))
+            #expect(!light.isConnected)
+        }
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: a light that missed the last switch, and was never reported lost, is switched again.
+    @Test(arguments: [true, false]) func aLightThatSaysItIsDifferentIsSwitchedAgain(isOn: Bool) throws {
+        let light = SimulatedLight("1", isOn: isOn)
+        let bench = try Bench.adding([light])
+        bench.radio.delays.losing = 4
+        bench.app.perform(.flash(light.id))
+        bench.wait(2_550)
+        bench.radio.move(light, inRange: false)
+        bench.wait(100)
+        bench.radio.move(light, inRange: true)
+        #expect(light.isOn != isOn)
+        bench.wait(3_000)
+        #expect(light.isOn == isOn)
+        #expect(bench.notices.isEmpty)
+        #expect(!light.isConnected)
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: a wrong report that the light is back does not pass for the light's own word.
+    @Test(arguments: [true, false]) func aWrongReportOfAReturnDoesNotEndTheFlash(returns: Bool) throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.adding([light])
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.radio.move(light, inRange: false)
+        bench.wait(0)
+        bench.radio.onEvent?(.connected(light.id))
+        if returns { bench.radio.move(light, inRange: true) }
+        bench.wait(9_999)
+        #expect(bench.notices.isEmpty)
+        #expect(light.isOn == returns)
+        bench.wait(1)
+        #expect(bench.notices == (returns ? [] : [Texts.couldNotPutBack("Light 1", wasOn: true)]))
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: a slider moved without rest does not keep the light from being asked.
+    @Test func aDragDoesNotHoldUpPuttingBack() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.adding([light])
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.app.perform(.add(light.id))
+        bench.app.beginDrag(light.brightnessControl)
+        for step in 0..<300 {
+            bench.app.change(light.brightnessControl, to: Double(step % 100))
+            bench.wait(40)
+        }
+        #expect(bench.notices.isEmpty)
+        #expect(light.isOn)
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: the time runs from the start of putting back, and losing the light again adds none.
     @Test func aLightLostAgainWhileBeingPutBack() throws {
         let light = SimulatedLight("1", isOn: true)
         let bench = try Bench.adding([light])
@@ -149,7 +223,7 @@ import Testing
         bench.radio.move(light, inRange: true)
         bench.wait(10)
         bench.radio.move(light, inRange: false)
-        bench.wait(9_999)
+        bench.wait(989)
         #expect(bench.notices.isEmpty)
         bench.wait(1)
         #expect(bench.notices == [Texts.couldNotPutBack("Light 1", wasOn: true)])

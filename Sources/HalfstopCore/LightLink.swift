@@ -3,19 +3,21 @@
 /// Three things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
 ///   holds brightness and warmth back from a light that is off.
-/// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost.
+/// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
+///   when the light itself says that it is as it was, as a command sent may never have arrived.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it.
 @MainActor final class LightLink {
     enum Trouble { case couldNotRead, couldNotPutBack(wasOn: Bool) }
 
-    /// `apart` only while the radio has nothing to do for this light: an attempt that was refused is still `joining`.
+    /// `apart` only while the radio has nothing to do for this light: one that was refused or lost is `joining`, as it is
+    /// tried again.
     private enum Phase { case apart, joining, joined, leaving }
 
     private struct Flash {
         enum Stage { case reading, flashing, puttingBack }
         var stage = Stage.reading
         var wasOn = false
-        /// The next switch while flashing, otherwise the time to give up; nothing once the light has been put back.
+        /// The next switch while flashing, otherwise the time to give up.
         var timer: (any Cancellable)?
     }
 
@@ -107,7 +109,6 @@
     func connected() {
         guard radioReady, phase != .joined else { return }
         phase = .joined
-        stopRetrying()
         guard isWanted else { return settleConnection() }
         if let flash, flash.stage == .puttingBack { requestPower(flash.wasOn) }
         askPower()
@@ -117,16 +118,15 @@
         switch phase {
         case .apart: return
         case .leaving: phase = .apart
-        case .joining:
+        case .joining, .joined:
             guard retry == nil else { return }
+            phase = .joining
+            lostContact()
             retry = scheduler.after(Limits.retryPause) { [weak self] in
                 guard let self else { return }
                 retry = nil
                 radio.connect(id)
             }
-        case .joined:
-            phase = .apart
-            lostContact()
         }
         settleConnection()
     }
@@ -138,21 +138,21 @@
         isReachable = true
         isNotFound = false
         looking?.cancel(); looking = nil
-        if flash?.stage == .reading { startSwitching() }
+        switch flash?.stage {
+        case .reading: startSwitching()
+        case .puttingBack where on == flash?.wasOn: endFlash()
+        case .puttingBack: sendPutBack()
+        default: break
+        }
     }
 
     private func lostContact() {
         isReachable = false
-        stopAsking()
         nextPower = nil
         nextWhite = nil
         nextQuestion = false
         lastWhite = nil
-        switch flash?.stage {
-        case .flashing: putBack()
-        case .puttingBack where flash?.timer == nil: giveUpFlashLater()  // it may not have arrived
-        default: break
-        }
+        if flash?.stage == .flashing { putBack() }
     }
 
     // MARK: Connecting and letting go
@@ -191,6 +191,7 @@
         isOn = on
         stopAsking()
         nextPower = on
+        if flash?.stage == .puttingBack { nextQuestion = true }
     }
 
     private func stopAsking() {
@@ -205,19 +206,17 @@
         if let on = nextPower {
             nextPower = nil
             bytes = LightProtocol.power(on)
-            if flash?.stage == .puttingBack { stopFlashTimer() }
-        } else if let white = nextWhite {
-            nextWhite = nil
-            lastWhite = white
-            bytes = LightProtocol.white(white)
         } else if nextQuestion {
             nextQuestion = false
             answerCounts = true
             bytes = LightProtocol.askPower
             askAgain?.cancel()
             askAgain = scheduler.after(Limits.askingAgain) { [weak self] in self?.askPower() }
+        } else if let white = nextWhite {
+            nextWhite = nil
+            lastWhite = white
+            bytes = LightProtocol.white(white)
         } else {
-            if flash?.stage == .puttingBack { endFlash() }
             return
         }
         pause = scheduler.after(Limits.spacing) { [weak self] in
@@ -239,7 +238,7 @@
         settleConnection()
     }
 
-    /// Ends a flash with the light as it was. A light lost meanwhile is tried for the configured time.
+    /// Ends a flash with the light as it was. It is tried for the configured time.
     func putBack() {
         switch flash?.stage {
         case nil, .puttingBack: return
@@ -247,9 +246,14 @@
         case .flashing:
             flash?.stage = .puttingBack
             giveUpFlashLater()
-            if let flash, phase == .joined { requestPower(flash.wasOn) }
-            sendNext()
+            sendPutBack()
         }
+    }
+
+    private func sendPutBack() {
+        guard let flash, phase == .joined else { return }
+        requestPower(flash.wasOn)
+        sendNext()
     }
 
     private func startSwitching() {

@@ -2,8 +2,9 @@
 public enum Limits {
     /// A supported light in range is offered within this time; after it the panel says what to check (DEC-STARTING-LIMITS).
     public static let finding: Double = 10
-    /// A light that has not answered is shown as not found at this time; also how long a flashed light is given to say
-    /// whether it is on, and how long a light lost while flashing is tried (DEC-STARTING-LIMITS).
+    /// A light that has not answered is shown as not found at this time; also how long a light is given to say
+    /// whether it is on before a flash, and, from the start of putting it back, that it is as it was, however often it is
+    /// lost meanwhile (DEC-STARTING-LIMITS).
     public static let reaching: Double = 10
     /// The brightness filled in when only the warmth has been chosen: the default comfort limit (DEC-STARTING-LIMITS).
     public static let defaultBrightness = 30
@@ -27,7 +28,8 @@ public enum Limits {
     /// any answer takes, and short enough that a lost one is hardly noticed.
     public static let askingAgain: Double = 2
 
-    /// The pause before trying again when a connection is refused, so that a refusing light is not asked without rest.
+    /// The pause before trying again when a connection is refused or lost, so that a light that refuses, or fails each
+    /// time, is not asked without rest.
     public static let retryPause: Double = 1
     /// The longest that quitting waits for the last commands: long enough to be sent, short enough not to be noticed.
     public static let quitting: Double = 1.5

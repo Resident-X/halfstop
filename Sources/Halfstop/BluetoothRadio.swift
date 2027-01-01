@@ -70,8 +70,8 @@ import HalfstopCore
 
     func send(_ bytes: [UInt8], to id: LightID) {
         guard let peripheral = peripherals[id], let input = inputs[id] else { return }
-        // With a response where the light gives one, so that a command that fails is noticed: the connection is then
-        // made anew.
+        // With a response where the light gives one, so that a command that fails is noticed. That ends the connection,
+        // and the library makes it anew if it still wants the light.
         peripheral.writeValue(Data(bytes), for: input,
                               type: input.properties.contains(.write) ? .withResponse : .withoutResponse)
     }
