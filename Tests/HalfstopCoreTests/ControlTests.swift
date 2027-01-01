@@ -312,6 +312,20 @@ import Testing
         expectOneAttemptAfterThePause()
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a light lost right after it joined is shown as not found, even if a refusal was
+    // wrongly reported while it was joining.
+    @Test func aLightLostRightAfterItJoinedIsNoticed() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench([light], added: [ManagedLight(id: light.id, name: "A")], delays: .init(connecting: 0.5))
+        bench.wait(200)
+        bench.radio.onEvent?(.disconnected(light.id))
+        bench.wait(400)
+        #expect(light.isConnected)
+        bench.radio.move(light, inRange: false)
+        bench.wait(20_000)
+        #expect(bench.row(light)?.status == Texts.notFound)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: a light that is lost with a question open is sent nothing until it is back.
     @Test func aLostLightIsSentNothing() throws {
         let light = SimulatedLight("1")

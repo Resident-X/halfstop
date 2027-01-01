@@ -119,7 +119,9 @@
         case .apart: return
         case .leaving: phase = .apart
         case .joining, .joined:
-            guard retry == nil else { return }
+            // A refusal reported twice is one refusal, but a light that had joined meanwhile is really lost.
+            guard phase == .joined || retry == nil else { return }
+            stopRetrying()
             phase = .joining
             lostContact()
             retry = scheduler.after(Limits.retryPause) { [weak self] in
