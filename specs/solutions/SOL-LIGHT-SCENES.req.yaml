@@ -49,6 +49,10 @@ links:
     type: uses-term
   - target: REQ-LIGHT-QUICK-ACCESS.C2
     type: targets
+brief_confirmation:
+  confirmer: independent brief reviewer (claude-opus-5-6)
+  fingerprint: c13a4afd3d8aa36691a11560ac5d61a71764981f4a67d7314dcbe59ae3ff5062
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-LIGHT-SCENES.C3
     class: new-condition
