@@ -46,6 +46,10 @@ links:
     type: targets
   - target: DEC-OPEN-AFTER-LOGIN
     type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, dispatched independent brief reviewer
+  fingerprint: 0b63e12307438883835cd01282582c149611a7420d42caf57987e753897e6c0f
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-CALL-SETTING-AND-LOGIN.C1
     class: new-condition
