@@ -377,22 +377,22 @@
     }
 
     /// The only place that stores what the user sets. Keeps new settings and hands them to their lights: with `send` in
-    /// any case, and without it where the light is to give something else than before, or may still give what it had for a
-    /// call. `isNewProportion` says that a brightness that changes counts for the proportion,
-    /// so that for the other lights only what they show counts from now on.
+    /// any case, and without it where the light is to give something else than before, or may not give what is shown because
+    /// a call is lighting it or giving it back. `isNewProportion` says that a brightness that changes counts for the
+    /// proportion, so that for the other lights only what they show counts from now on.
     private func keep(_ settings: [LightSetting], for targets: [ManagedLight], isNewProportion: Bool,
                       send: ((LightLink, Output) -> Void)? = nil) {
         let hasChanged = zip(targets, settings).contains { $0.setting?.brightness != $1.brightness }
         for index in lights.indices {
             if let target = targets.firstIndex(where: { $0.id == lights[index].id }) {
                 let setting = settings[target], before = lights[index].setting
-                let isOwed = calls.note(lights[index].id)?.stand == .owed
+                let stand = calls.note(lights[index].id)?.stand
                 lights[index].setting = setting
                 setByHand(lights[index].id)
                 guard let link = links[lights[index].id] else { continue }
                 if let send {
                     send(link, setting.output)
-                } else if isOwed || setting.output != before?.output {
+                } else if stand == .lit || stand == .owed || setting.output != before?.output {
                     link.take(setting.output)
                 }
             } else if isNewProportion, hasChanged {
@@ -434,10 +434,12 @@
         holding?.cancel(); holding = nil
         takeHeldAsSet()
         updateCalls { calls in
-            calls.end()
+            // Only what this call has changed. A light still owed its return from before shows its own setting already.
             for index in lights.indices {
-                if let setting = calls.note(lights[index].id)?.before?.setting { lights[index].setting = setting }
+                guard let note = calls.note(lights[index].id), [.lit, .setDuringCall].contains(note.stand) else { continue }
+                if let setting = note.before?.setting { lights[index].setting = setting }
             }
+            calls.end()
         }
         for light in lights { serveCall(light.id) }
     }
