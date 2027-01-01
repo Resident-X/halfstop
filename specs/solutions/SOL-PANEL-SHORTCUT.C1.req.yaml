@@ -10,7 +10,7 @@ text: |
   - presses the shortcut, sees the panel open, and switches a light without clicking first
   - presses the shortcut again, sees the panel close, and goes on typing in the other application, which is as it was
   - opens the panel once more, types part of a name for a light that was found, closes the panel with Escape, opens it again and finds the name as typed
-  - closes with the shortcut a panel that was opened with a click
+  Then, using the mouse once, the person opens the panel with a click and closes it with the shortcut.
   No question for a permission appears.
   Shown by a hands-on check, recorded with what was done and seen.
   Out of scope: changing the shortcut or switching it off, and use by ear with the screen reader.
