@@ -147,6 +147,11 @@ import Testing
         bench.app.panelOpened()
         #expect(try login(bench).isOn == isWanted)
         #expect(try login(bench).notice == nil)
+        // And an old refusal is not brought up when the user changes it back themselves.
+        bench.app.panelClosed()
+        item.status = isWanted ? .off : .on
+        bench.app.panelOpened()
+        #expect(try login(bench).notice == nil)
     }
 
     // DEC-OPEN-AFTER-LOGIN: a change made in System Settings shows when the panel is opened or comes to the front again.
