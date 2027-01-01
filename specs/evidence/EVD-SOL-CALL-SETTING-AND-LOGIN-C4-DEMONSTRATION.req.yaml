@@ -1,0 +1,21 @@
+id: EVD-SOL-CALL-SETTING-AND-LOGIN-C4-DEMONSTRATION
+type: evidence
+title: The keyboard and screen reader check waits for a person; the words and names were shown by tests
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T15:22:37Z"
+artifact:
+  kind: external
+  reference: Sources/Halfstop/PanelView.swift
+  artifact_version: 6a8086de555737dcfc664b63e70866ae91e78e5b
+external_block:
+  clearing_step: 'Someone runs the application built by scripts/build-app with --simulated, adds both lights, turns on the Mac''s keyboard navigation and uses only the keyboard: answer the offer to open after login, click Keep for Calls and Use the Default, and use the switch Open after login. Then with VoiceOver on, hear the name and the value of each.'
+text: |
+  Not yet tried by a person in the running application, with the keyboard or with the screen reader.
+  Shown by tests: what the panel says about the setting for calls, and the names and values given to the screen reader for the buttons, the offer and the switch (Tests/HalfstopCoreTests/OwnSettingTests.swift::whatThePanelSaysAboutTheSetting,keepingWhileAControlIsMoved; Tests/HalfstopCoreTests/LoginTests.swift::aNewUserIsOfferedIt,itIsOnlyOnWhenChosen,nothingMovesWhileAControlIsMoved). Independent reviews compared the README, its picture and the help with the code and the words on screen, and found them right and complete.
+  Not shown: that each new control can be reached and used with the keyboard, and what the screen reader says.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN.C4
+    type: satisfies

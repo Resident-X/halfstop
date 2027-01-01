@@ -101,7 +101,8 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let light = SimulatedLight("1"), clock = SimulatedClock(), file = SettingsFile(folder: folder)
-        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: SimulatedCameras(), scheduler: clock, store: file)
+        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: SimulatedCameras(),
+                                  login: SimulatedLoginItem(), scheduler: clock, store: file)
         app.panelOpened()
         app.perform(.addLight)
         clock.advance(milliseconds: 0)
@@ -150,7 +151,8 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         for run in [simulation, .ready, simulation] {
             let clock = SimulatedClock()
-            let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(), scheduler: clock, store: run.store(in: folder))
+            let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(),
+                                      login: run.login(), scheduler: clock, store: run.store(in: folder))
             app.panelOpened()
             app.perform(.addLight)
             if run != .ready { #expect(app.panel.notices.map(\.button?.title) == [button]) }
@@ -162,6 +164,11 @@ import Testing
             for offer in app.panel.search?.offers ?? [] { app.perform(.add(offer.id)) }
             #expect(app.panel.lights.count == ([.declined, .off].contains(run) ? 1 : 2))
         }
+    }
+
+    // DEC-OPEN-AFTER-LOGIN: no simulated run changes the system's login items.
+    @Test(arguments: Simulation.allCases) func aSimulatedRunHasItsOwnLoginItems(simulation: Simulation) {
+        #expect(simulation.login() is SimulatedLoginItem)
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C1: a mistyped option never starts a run with real lights; what macOS adds is ignored.

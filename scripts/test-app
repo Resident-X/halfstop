@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tests the finished application's access to the Mac, and that its signature lasts from one build to the next.
-#   test-app APP        the access of a built application
+#   test-app APP        the access of a built application, and that macOS does not open it again by itself
 #   test-app signing    signing, with a throwaway identity in a temporary folder
 # The user's own identity and keychains are never touched.
 set -u
@@ -29,6 +29,12 @@ no_camera_is_started() {
   used="$(nm -u "$1/Contents/MacOS/Halfstop")" || { fail "the program cannot be read"; return; }
   echo "$used" | grep -q CMIOObjectGetPropertyData || fail "the program does not look for cameras, so this check proves nothing"
   found="$(echo "$used" | grep -E 'AVCapture|CMIODeviceStartStream|CMIOStreamCopyBufferQueue')" && fail "the program can start a camera: $found"
+}
+
+# DEC-OPEN-AFTER-LOGIN: the program tells macOS not to open it again after login by itself.
+macos_is_told_not_to_open_it_again() {
+  names="$(otool -v -s __TEXT __objc_methname "$1/Contents/MacOS/Halfstop")" || { fail "the program cannot be read"; return; }
+  echo "$names" | grep -q disableRelaunchOnLogin || fail "macOS can open the application after login although the user has not chosen that"
 }
 
 program() { # name, an existing small program that stands for one version of Halfstop
@@ -90,5 +96,6 @@ if [ "${1:-}" = signing ]; then
 else
   access_is_bluetooth_and_cameras_only "${1:?which application?}"
   no_camera_is_started "$1"
+  macos_is_told_not_to_open_it_again "$1"
 fi
 exit $failed

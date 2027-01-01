@@ -3,9 +3,16 @@ type: deliverable
 category: solution
 title: The user's own setting for calls, and being there after login
 status: active
-version: 1
-text: |-
-  The user keeps the lights as they like them for calls with one button in the panel, and can choose to have the application open after login, which is offered once.
+version: 2
+text: |
+  The user keeps the lights as they like them for calls with one button in the panel, and can choose to have the application open after login, which is offered once. It is for the person on a call who does not want to think about the lights, and for a new owner who has to find it without help.
+
+  Where it goes:
+  - The user's own setting is kept with each managed light in the settings file, as one optional entry, and is given to a light at the one point that lights it for a call. What is noted for a call also holds the part the light takes in it, so that the call goes on with the setting it began with.
+  - The panel's section about calls says which setting calls use, and has the two buttons.
+  - The library asks for opening after login through an interface of its own, beside the ones for the lights and the cameras. Only one file of the application speaks to the system's list, and only a normal run creates it.
+  - The switch and the offer are a section of their own below the one about calls. The answer to the offer is one optional entry in the settings file.
+  - The picture of the panel in docs/images is made again.
 links:
   - target: TSK-CALL-SWITCHING.C3
     type: derives-from
@@ -37,6 +44,12 @@ links:
     type: depends-on
   - target: REQ-PERMISSION-DECLINED.C3
     type: targets
+  - target: DEC-OPEN-AFTER-LOGIN
+    type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, dispatched independent brief reviewer
+  fingerprint: 0b63e12307438883835cd01282582c149611a7420d42caf57987e753897e6c0f
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-CALL-SETTING-AND-LOGIN.C1
     class: new-condition

@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  The panel says in plain words whether calls use the user's own setting or the default. The buttons, the offer and the switch work from the keyboard and have a name and a value for the screen reader. The README and the help say how to keep a setting, how to return to the default, why a setting may be dimmer on a call than it was set, and how to switch opening after login on and off, with no need to read the source.
+text: |
+  The panel says in plain words whether calls use the user's own setting or the default. The buttons, the offer and the switch work from the keyboard and have a name and a value for the screen reader. The README and the help say how to keep a setting, how to return to the default, why a setting may be dimmer on a call than it was set, why a light may stay off on a call, when a setting cannot be kept, and how to switch opening after login on and off, and where the application has to be for that, with no need to read the source.
   Out of scope: the other everyday controls.
 links:
   - target: SOL-CALL-SETTING-AND-LOGIN

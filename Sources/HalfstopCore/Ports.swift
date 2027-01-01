@@ -1,4 +1,4 @@
-// What the application passes in: the radio, the cameras, the time and the storage.
+// What the application passes in: the radio, the cameras, the time, the storage and the system's login items.
 
 /// Names one light on this Mac. It is kept to find the light again, and never shown or logged.
 public struct LightID: Hashable, Sendable, Codable, CustomStringConvertible, CustomDebugStringConvertible {
@@ -83,6 +83,19 @@ public struct Camera: Equatable, Sendable, CustomStringConvertible, CustomDebugS
     var isWatched: Bool { get set }
     /// The cameras connected now. One whose state cannot be read counts as not in use.
     func read() -> [Camera]
+}
+
+public enum LoginStatus: Sendable {
+    case on, off
+    /// The user has to allow it in System Settings, or has switched it off there.
+    case awaitingApproval
+}
+
+/// Whether the system opens the application after login. The system keeps that, and the user can change it there too.
+@MainActor public protocol LoginItem: AnyObject {
+    var status: LoginStatus { get }
+    /// Asks the system for it. What came of that is seen in `status`.
+    func setOn(_ isOn: Bool)
 }
 
 @MainActor public protocol Scheduler: AnyObject {

@@ -1,0 +1,21 @@
+id: EVD-SOL-CALL-SETTING-AND-LOGIN-C2-DEMONSTRATION
+type: evidence
+title: Opening after login waits for a real login; the choice and the calls were shown with simulated ones
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T15:22:37Z"
+artifact:
+  kind: external
+  reference: scripts/test-app
+  artifact_version: 6a8086de555737dcfc664b63e70866ae91e78e5b
+external_block:
+  clearing_step: 'On a Mac with real lights, put the application built by scripts/build-app in the Applications folder and open it. Click Keep for Calls, switch Open after login on, and leave the camera permission ungranted. Log out and in, and start nothing: Halfstop is in the menu bar within 30 seconds, a call gives the lights the kept setting, and they return after it. Then switch Open after login off, leave Halfstop running, and log out with reopening windows ticked: after login Halfstop is not open. The same run settles SOL-CALL-SETTING-AND-LOGIN.C6.'
+text: |
+  Not yet confirmed by a real login. No test and no check in this build registered Halfstop with macOS, and the part that talks to macOS (Sources/Halfstop/SystemLoginItem.swift) has not been run.
+  Shown by tests with a simulated login list, simulated lights and cameras and injected time: Halfstop asks to be opened after login only when the user chooses it and ends that when the user switches it off; a run with simulated lights never asks macOS. With the panel never opened, lights follow calls, also when Bluetooth or the cameras are ready late or the camera permission is declined (Tests/HalfstopCoreTests/LoginTests.swift::itIsOnlyOnWhenChosen,theLightsFollowCallsWithThePanelNeverOpened). scripts/test-app finds in the built application the call that tells macOS not to open it again after login.
+  Not shown: that macOS opens it, that it is there within the configured time, and that macOS leaves it closed when it was open at logout and the choice is off.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN.C2
+    type: satisfies

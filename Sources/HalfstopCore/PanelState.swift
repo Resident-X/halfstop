@@ -9,6 +9,11 @@ public enum PanelAction: Hashable, Sendable {
     case pretendCall
     /// Gives all lights the brightness of the brightest.
     case match
+    /// Keeps the lights as the panel shows them as the user's own setting for calls, or returns to the default.
+    case keepForCalls, useDefaultForCalls
+    /// The two answers to the offer to open the application after login.
+    case openAfterLogin, declineLoginOffer
+    case openLoginItems
     case quit
 }
 
@@ -32,12 +37,16 @@ public struct ButtonState: Equatable, Sendable {
     public let title: String
     /// What the screen reader says, where the title alone does not name the light.
     public let spokenName: String
+    /// What the screen reader says about how things stand, where the button is for changing that.
+    public let spokenValue: String?
     public let action: PanelAction
     public var isEnabled = true
 
-    init(_ title: String, _ action: PanelAction, spokenName: String? = nil, isEnabled: Bool = true) {
+    init(_ title: String, _ action: PanelAction, spokenName: String? = nil, spokenValue: String? = nil,
+         isEnabled: Bool = true) {
         self.title = title
         self.spokenName = spokenName ?? title
+        self.spokenValue = spokenValue
         self.action = action
         self.isEnabled = isEnabled
     }
@@ -133,6 +142,16 @@ public struct CameraRow: Equatable, Sendable, Identifiable {
     public let isSelected: Bool
 }
 
+/// Which setting the lights take for calls, and the buttons to change that.
+public struct CallSetting: Equatable, Sendable {
+    public let text: String
+    /// Where a light does not simply take what the user set.
+    public let notes: [String]
+    public var keep: ButtonState
+    /// Only while the user has a setting of their own.
+    public let useDefault: ButtonState?
+}
+
 public struct CallsSection: Equatable, Sendable {
     public let title: String
     public let isAutomatic: Bool
@@ -142,8 +161,25 @@ public struct CallsSection: Equatable, Sendable {
     public let cameras: [CameraRow]
     /// Stands in for the list while it is empty.
     public let noCameras: String?
+    public let setting: CallSetting
     public let onForCall: String?
     public let pretendCall: ButtonState?
+}
+
+/// Whether the application opens after login, as the system has it.
+public struct LoginSection: Equatable, Sendable {
+    public struct Offer: Equatable, Sendable {
+        public let text: String
+        public let accept: ButtonState
+        public let decline: ButtonState
+    }
+    public let title: String
+    public let isOn: Bool
+    public let spokenValue: String
+    /// What to do where the system does not do as the user asked.
+    public let notice: Notice?
+    /// Until the user has answered it.
+    public let offer: Offer?
 }
 
 public struct PanelState: Equatable, Sendable {
@@ -156,6 +192,8 @@ public struct PanelState: Equatable, Sendable {
     public var search: SearchSection?
     /// Nothing while there is no light that a call could light.
     public var calls: CallsSection?
+    /// Nothing while there is no light, unless it is on.
+    public var login: LoginSection?
     /// Names the keyboard shortcut, if there is one.
     public var shortcut: String?
     public var addButton: ButtonState

@@ -77,8 +77,37 @@ enum Texts {
     static let cameraUsed = "Turns on lights"
     static let cameraLeftOut = "Left out"
     static let onForCall = "Lights are on for a call."
+    private static let limit = value(.brightness, Limits.defaultBrightness)
+    // Short, so that the offer below it is seen without scrolling on a small screen.
+    static let usesDefault = "Calls use \(limit) and daylight white. Or set your lights and click Keep for Calls."
+    static let usesOwn = "Calls use your own setting. To change it, set your lights and click Keep for Calls."
+    static let heldToLimit = "Lights you set brighter than \(limit) come on at \(limit)."
+    static func staysOff(_ light: String) -> String { "\(light) stays off." }
+    static func takesDefault(_ light: String) -> String { "\(light) uses the default setting." }
+    static let fromNextCall = "This counts from your next call."
+    static let keepForCalls = "Keep for Calls"
+    static let spokenKeepForCalls = "Keep the lights as they are now for calls"
+    static let useDefault = "Use the Default"
+    static let spokenUseDefault = "Use the default setting for calls"
+    static let spokenUsesDefault = "Calls use the default setting"
+    static let spokenUsesOwn = "Calls use your own setting"
     static let startPretendCall = "Start a Pretend Call"
     static let endPretendCall = "End the Pretend Call"
+
+    // After login
+    static let opensAfterLogin = "Open after login"
+    static let offerLogin = "Open Halfstop after login, so your lights come on without you starting it?"
+    static let acceptLogin = "Open After Login"
+    static let declineLogin = "No Thanks"
+    static let spokenDeclineLogin = "No thanks, don't open Halfstop after login"
+    static let notAnswered = "Not chosen yet"
+    static let loginAwaitsApproval = """
+        Halfstop is switched off under Login Items in System Settings. Switch it on there to open it after login.
+        """
+    static let loginRefused = """
+        macOS didn't allow this. Move Halfstop to the Applications folder, open it there, and try again.
+        """
+    static let loginStaysOn = "Switch Halfstop off under Login Items in System Settings."
 
     // Lights
     static let allLights = "All Lights"
