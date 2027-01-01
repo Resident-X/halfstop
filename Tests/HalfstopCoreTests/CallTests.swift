@@ -468,8 +468,7 @@ import Testing
     // MARK: A call ends
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C2: what was on gets its values back before it is asked, what was off is switched off
-    // and shows its old values, which it takes when next switched on. Where they were never known, it stays at what it has,
-    // which is what is shown.
+    // and shows its old values, which it takes when next switched on. Values that were never known stay.
     @Test(arguments: [true, false], [LightSetting(brightness: 80, kelvin: 3200), nil])
     func aLightReturnsToWhatItWas(wasOn: Bool, setting: LightSetting?) throws {
         let light = SimulatedLight("1", isOn: wasOn)
@@ -480,8 +479,8 @@ import Testing
         bench.wait(9_990)
         bench.forget()
         bench.wait(1000)
-        let values = setting.map { Wire.white($0.brightness, $0.kelvin) } ?? Self.callWhite
-        #expect(bench.bytes(to: light) == (wasOn ? [Wire.on, values] : [Wire.off]) + [Wire.question])
+        let values = setting.map { [Wire.white($0.brightness, $0.kelvin)] } ?? []
+        #expect(bench.bytes(to: light) == (wasOn ? [Wire.on] + values : [Wire.off]) + [Wire.question])
         #expect(light.isOn == wasOn)
         #expect(bench.row(light)?.sliders.map(\.valueText) == (setting == nil ? ["30%", "5600 K", "Neutral"] : ["80%", "3200 K", "Neutral"]))
         if !wasOn {

@@ -498,7 +498,10 @@
                 takesShown = takesShown || note.isOwedReturn
                 updateCalls { $0.setByHand(id) }
             } else if note.stand == .owed, var before = note.before {
-                before.setting = before.setting ?? setting(id)  // what it had was never known: it gets what is shown
+                // What it had was never known, so there is nothing to return to but what the user has set since.
+                if before.setting == nil, shown(id) != LightSetting.forCall(note.part, after: nil).output {
+                    before.setting = setting(id)
+                }
                 link.forgetPowerToRestore()
                 return link.take(before, for: .endOfCall, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
             } else if note.stand == .waiting, !hasAnswered {
