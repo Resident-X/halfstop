@@ -6,10 +6,10 @@ status: active
 priority: should
 level: task
 version: 1
-text: |
+text: |-
   Let the user start a session in which an assistant sees what the camera shows, tries the lights, advises on their place and colour, and offers a look for the user to approve.
 
-  Begin by showing that a call is noticed while a session observes the camera, because DEC-CAMERA-OBSERVATION found that plain observation hides it, and no picture of a call may be shared. Putting the lights back after a session that a call ended uses the same means as putting them back after any call. The times after which a session ends need starting values, kept with the others in DEC-STARTING-LIMITS. What users are told about camera pictures, and the project's own rule about them, change in the same release.
+  Begin by showing that a call is noticed while a session observes the camera, because DEC-CAMERA-OBSERVATION found that plain observation hides it, and no picture of a call may be shared. Putting the lights back after a session that a call ended uses the same means as putting them back after any call. The times after which a session ends need starting values, kept with the others in DEC-STARTING-LIMITS. What users are told about camera pictures changes in the same release.
 links:
   - target: RM-LOOKS-ON-REQUEST.C2
     type: derives-from
