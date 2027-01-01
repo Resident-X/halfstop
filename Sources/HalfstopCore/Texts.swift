@@ -1,0 +1,89 @@
+/// Everything a person reads or hears in the panel.
+enum Texts {
+    static let simulated = "Simulated lights. No real light is controlled."
+    static let welcome = "Add your light to switch, dim and warm it from here."
+    static let addFirst = "Add a Light"
+    static let addAnother = "Add Another Light"
+    static let done = "Done"
+    static let quit = "Quit Halfstop"
+
+    // Bluetooth
+    static let explainBluetooth = """
+        Halfstop uses Bluetooth to find your lights and control them, and for nothing else. \
+        macOS will ask you to allow it.
+        """
+    static let continueToBluetooth = "Continue"
+    static let permissionForgotten = """
+        macOS no longer has your permission for Halfstop to use Bluetooth. \
+        Halfstop needs it to control your lights.
+        """
+    static let askAgain = "Ask Again"
+    static let asking = "macOS is asking whether Halfstop may use Bluetooth. Choose Allow."
+    static let declined = """
+        Halfstop can't find or control lights, because it isn't allowed to use Bluetooth. \
+        In System Settings, open Privacy & Security, then Bluetooth, and turn on Halfstop.
+        """
+    static let off = """
+        Bluetooth is off, so Halfstop can't find or control lights. \
+        Turn it on in System Settings, under Bluetooth.
+        """
+    static let openSettings = "Open System Settings"
+
+    // Settings
+    static let setAside = """
+        Your saved lights couldn't be read, so Halfstop has started without them. \
+        The old file was kept under another name. Please add your lights again.
+        """
+    static let cannotSetAside = """
+        Your saved lights couldn't be read, and the file couldn't be moved out of the way. \
+        Halfstop has left it alone, so changes you make now won't be kept.
+        """
+    static let cannotSave = "Halfstop couldn't save your last change. It may be gone after a restart."
+
+    // Adding
+    static let looking = "Looking for lights…"
+    static let found = "Lights found"
+    static let offerHelp = "Flash a light to see which one it is, then name it and add it."
+    static let searchPaused = "Halfstop will look for lights when Bluetooth is ready."
+    static let nothingFound = """
+        No new light found yet. Check that your light is switched on and near this Mac. \
+        If the Neewer app on your phone is using it, close that app. Halfstop keeps looking.
+        """
+    static let flash = "Flash"
+    static let flashing = "Flashing…"
+    static let add = "Add"
+    static func suggestedName(_ number: Int) -> String { "Light \(number)" }
+    static func nameField(_ light: String) -> String { "Name for \(light)" }
+    static func flash(_ light: String) -> String { "Flash \(light)" }
+    static func add(_ light: String) -> String { "Add \(light)" }
+    static let couldNotRead = """
+        Halfstop couldn't find out whether this light is on, so it wasn't flashed. \
+        Move it closer and try again.
+        """
+    static func couldNotPutBack(_ light: String, wasOn: Bool) -> String {
+        "Halfstop lost \(light) while flashing it. It was \(wasOn ? "on" : "off") before. "
+            + "Use the switch on the light to put it back."
+    }
+
+    // Lights
+    static let allLights = "All Lights"
+    static let lookingForLight = "Looking for this light…"
+    static let notFound = """
+        Not found. Check that it's switched on and near this Mac, and that the Neewer app on your phone isn't using it.
+        """
+    static let waitingForBluetooth = "Waiting for Bluetooth"
+    static let brightness = "Brightness"
+    static let warmth = "Warmth"
+    static let warm = "Warm"
+    static let cool = "Cool"
+    static let switchedOn = "On"
+    static let switchedOff = "Off"
+    static let notSet = "Not set"
+    static func control(_ light: String, _ control: String) -> String { "\(light), \(control.lowercased())" }
+    static func percent(_ value: Int) -> String { "\(value)%" }
+    static func mixed(_ value: Int) -> String { "Mixed, \(value)%" }
+    static func kelvin(_ value: Int) -> String { "\(value) K" }
+    static func spokenPercent(_ value: Int) -> String { "\(value) percent" }
+    static func spokenMixed(_ value: Int) -> String { "Mixed, \(value) percent on average" }
+    static func spokenKelvin(_ value: Int) -> String { "\(value) kelvin" }
+}

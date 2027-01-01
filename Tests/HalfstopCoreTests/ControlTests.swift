@@ -1,0 +1,305 @@
+@testable import HalfstopCore
+import Testing
+
+@MainActor struct ControlTests {
+    private let low = White(brightness: 20, kelvin: 4000), high = White(brightness: 61, kelvin: 5000)
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: each setting a light offers reaches it as the bytes it understands.
+    @Test func everySettingIsSentExactly() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light], white: [White(brightness: 7, kelvin: 2500)])
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(200)
+        #expect(bench.bytes(to: light) == [Wire.on, Wire.white(7, 2500)])
+        bench.forget()
+        var expected: [[UInt8]] = []
+        for brightness in 0...100 {
+            bench.app.change(light.brightnessControl, to: Double(brightness))
+            bench.wait(60)
+            expected.append(Wire.white(brightness, 2500))
+        }
+        for kelvin in stride(from: 2600, through: 8500, by: 100) {
+            bench.app.change(light.warmthControl, to: Double(kelvin))
+            bench.wait(60)
+            expected.append(Wire.white(100, kelvin))
+        }
+        // Beyond the range, and between two steps.
+        bench.app.change(light.warmthControl, to: 99_999)
+        bench.app.change(light.brightnessControl, to: 250)
+        bench.app.change(light.brightnessControl, to: -3)
+        bench.app.change(light.warmthControl, to: 2449)
+        bench.app.change(light.brightnessControl, to: 41.6)
+        bench.wait(60)
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.wait(200)
+        #expect(bench.bytes(to: light) == expected + [Wire.white(100, 8500), Wire.white(42, 2500), Wire.off])
+        #expect(light.notUnderstood == 0)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: the first change of one value fills in the other, and the panel shows it at once.
+    @Test func theFirstChangeFillsInTheOther() throws {
+        let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([light, other])
+        #expect(bench.slider(light.brightnessControl)?.valueText == Texts.notSet)
+        bench.app.change(light.brightnessControl, to: 55)
+        #expect(bench.slider(light.warmthControl)?.valueText == "5600 K")
+        bench.app.change(other.warmthControl, to: 3200)
+        #expect(bench.slider(other.brightnessControl)?.valueText == "30%")
+        #expect(bench.bytes(to: light) == [Wire.white(55, 5600)])
+        #expect(bench.bytes(to: other) == [Wire.white(30, 3200)])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a light that is off keeps a change until it is switched on, power first.
+    @Test func aLightThatIsOffIsSentNoBrightness() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        bench.app.beginDrag(light.brightnessControl)
+        bench.app.change(light.brightnessControl, to: 70)
+        bench.app.endDrag(light.brightnessControl)
+        bench.app.change(light.warmthControl, to: 3000)
+        bench.wait(500)
+        #expect(bench.sent.isEmpty)
+        #expect(bench.slider(light.brightnessControl)?.value == 70)
+        bench.app.setSwitch(.light(light.id), on: true)
+        // Switched off before the values went out: they wait again.
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.wait(500)
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(500)
+        #expect(bench.bytes(to: light) == [Wire.on, Wire.off, Wire.on, Wire.white(70, 3000)])
+        #expect(light.whitesWhileOff == 0)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: one switch and one brightness for the lights that can be reached.
+    @Test func allLightsTogether() throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2"), three = SimulatedLight("3")
+        let away = SimulatedLight("4", isOn: true, isInRange: false)
+        let bench = try Bench.controlling([one, two, three, away], white: [low, high, nil, White(brightness: 99, kelvin: 2500)])
+        let all = ControlID(.all, .brightness)
+        #expect(bench.slider(all)?.valueText == "Mixed, 41%")
+        #expect(bench.panel.all?.power.isOn == true)
+
+        bench.app.change(all, to: 50)
+        bench.wait(200)
+        #expect(bench.slider(all)?.valueText == "50%")
+        #expect(bench.bytes(to: one) == [Wire.white(50, 4000)])
+        #expect(bench.bytes(to: two).isEmpty && bench.bytes(to: three).isEmpty)
+        #expect(bench.slider(away.brightnessControl)?.valueText == "99%")
+
+        bench.forget()
+        bench.app.setSwitch(.all, on: false)
+        bench.wait(200)
+        #expect(bench.panel.all?.power.isOn == false)
+        #expect(!one.isOn)
+        bench.app.setSwitch(.all, on: true)
+        bench.wait(200)
+        #expect(one.isOn && two.isOn && three.isOn)
+        #expect(bench.bytes(to: two) == [Wire.off, Wire.on, Wire.white(50, 5000)])
+        #expect(bench.bytes(to: three) == [Wire.off, Wire.on, Wire.white(50, 5600)])
+        #expect(bench.bytes(to: away).isEmpty)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: one of two known, and none known.
+    @Test func allLightsWhenSomeValuesAreNotKnown() throws {
+        let one = SimulatedLight("1"), two = SimulatedLight("2")
+        let some = try Bench.controlling([one, two], white: [low, nil])
+        #expect(some.slider(ControlID(.all, .brightness))?.valueText == "Mixed, 20%")
+        let none = try Bench.controlling([SimulatedLight("1"), SimulatedLight("2")])
+        #expect(none.slider(ControlID(.all, .brightness))?.valueText == Texts.notSet)
+        let single = try Bench.controlling([SimulatedLight("1")])
+        #expect(single.panel.all == nil)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a drag keeps the spacing, and the value the user ends on always arrives.
+    @Test func aDragKeepsTheSpacingAndSendsTheLastValue() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.app.beginDrag(light.brightnessControl)
+        bench.app.change(light.brightnessControl, to: 1)
+        bench.app.change(light.brightnessControl, to: 2)
+        bench.wait(59)
+        #expect(bench.bytes(to: light) == [Wire.white(1, 5600)])
+        bench.wait(1)
+        #expect(bench.bytes(to: light) == [Wire.white(1, 5600), Wire.white(2, 5600)])
+        for value in 3...97 {
+            bench.app.change(light.brightnessControl, to: Double(value))
+            bench.wait(7)
+        }
+        bench.app.endDrag(light.brightnessControl)
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(500)
+        #expect(zip(bench.sent, bench.sent.dropFirst()).allSatisfy { $1.at - $0.at >= 60 })
+        #expect(light.brightness == 97)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: quitting in the middle of a drag still sends its last value, and never hangs.
+    @Test func quittingInTheMiddleOfADrag() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.app.beginDrag(light.brightnessControl)
+        for value in [10, 20, 30] { bench.app.change(light.brightnessControl, to: Double(value)) }
+        var hasQuit = false
+        bench.app.prepareToQuit { hasQuit = true }
+        #expect(!hasQuit)
+        bench.wait(200)
+        #expect(hasQuit)
+        #expect(light.brightness == 30)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.first?.white?.brightness == 30)
+
+        let lost = SimulatedLight("2")
+        let stuck = try Bench.adding([lost])
+        stuck.app.perform(.flash(lost.id))
+        stuck.wait(100)
+        stuck.radio.move(lost, inRange: false)
+        var hasGivenUp = false
+        stuck.app.prepareToQuit { hasGivenUp = true }
+        stuck.wait(1_999)
+        #expect(hasGivenUp)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: nothing but the user's hand moves a control being dragged, or reorders the lights.
+    @Test func aDraggedControlStaysPut() throws {
+        let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true), new = SimulatedLight("3")
+        let bench = try Bench.controlling([light, other], white: [low, high])
+        bench.app.beginDrag(light.brightnessControl)
+        bench.app.change(light.brightnessControl, to: 33)
+        func check(_ what: String) {
+            bench.wait(200)
+            #expect(bench.slider(light.brightnessControl)?.value == 33, "\(what)")
+            #expect(bench.slider(light.brightnessControl)?.isEnabled == true, "\(what)")
+            #expect(bench.panel.lights.map(\.name).prefix(2) == ["A", "B"], "\(what)")
+        }
+        bench.radio.onEvent?(.received(light.id, [0x78, 0x02, 0x01, 0x02, 0x7D]))
+        check("power answer")
+        bench.radio.onEvent?(.received(light.id, [0x78, 0x02, 0x01, 0x01, 0x7C]))
+        bench.app.change(other.brightnessControl, to: 80)
+        check("another light changed")
+        bench.app.change(ControlID(.all, .brightness), to: 90)
+        check("all lights changed")
+        bench.app.perform(.addLight)
+        bench.wait(0)
+        bench.app.perform(.add(new.id))
+        check("a light added")
+        bench.radio.move(light, inRange: false)
+        check("lost")
+        bench.app.change(light.brightnessControl, to: 33)
+        bench.radio.move(light, inRange: true)
+        check("returned")
+        bench.app.endDrag(light.brightnessControl)
+        bench.wait(200)
+        #expect(light.brightness == 33)
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: a value still waiting when the light is lost is shown, and not sent when it returns.
+    @Test func aLightLostWhileAValueWaits() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], white: [low])
+        bench.app.change(light.brightnessControl, to: 50)
+        bench.app.change(light.brightnessControl, to: 60)
+        bench.radio.move(light, inRange: false)
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isEnabled == false)
+        bench.forget()
+        bench.radio.move(light, inRange: true)
+        bench.wait(1000)
+        #expect(bench.bytes(to: light) == [Wire.question])
+        #expect(bench.slider(light.brightnessControl)?.value == 60)
+        #expect(bench.row(light)?.power.isEnabled == true)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: the light has a switch of its own, so its power is read each time the panel opens.
+    @Test func powerIsReadEachTimeThePanelOpens() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        for isOn in [true, false] {
+            bench.app.panelClosed()
+            light.isOn = isOn
+            bench.wait(1000)
+            #expect(bench.row(light)?.power.isOn == !isOn)
+            bench.app.panelOpened()
+            bench.wait(0)
+            #expect(bench.row(light)?.power.isOn == isOn)
+        }
+        #expect(bench.bytes(to: light) == [Wire.question, Wire.question])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: an answer that was on its way when the user switched the light does not switch it back.
+    @Test func aLateAnswerDoesNotUndoTheUser() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        bench.radio.delays.answering = 0.04
+        bench.app.panelClosed()
+        bench.app.panelOpened()
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(50)
+        #expect(bench.row(light)?.power.isOn == true)
+        bench.wait(500)
+        #expect(bench.row(light)?.power.isOn == true)
+        #expect(light.isOn)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: Bluetooth off and on again gives the lights back as they were.
+    @Test func bluetoothOffAndOnAgain() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], white: [low])
+        bench.radio.change(to: .off)
+        bench.wait(20_000)
+        #expect(bench.notices == [Texts.off])
+        #expect(bench.row(light)?.status == Texts.waitingForBluetooth)
+        #expect(bench.row(light)?.power.isEnabled == false)
+        bench.radio.change(to: .ready)
+        bench.wait(200)
+        #expect(bench.notices.isEmpty)
+        #expect(bench.row(light)?.power.isEnabled == true)
+        #expect(bench.bytes(to: light) == [Wire.question])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: reports that come twice, late or about an unknown light change nothing.
+    @Test func confusedReportsAreIgnored() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], white: [low])
+        let before = bench.panel
+        let stranger = LightID("stranger")
+        let report = { (event: RadioEvent) in bench.radio.onEvent?(event) }
+        report(.connected(light.id))
+        report(.connected(stranger))
+        report(.received(stranger, [0x78, 0x02, 0x01, 0x01, 0x7C]))
+        report(.disconnected(stranger))
+        report(.found(light.id, name: light.name))
+        report(.found(stranger, name: light.name))
+        for bytes in [[], [0x78], [0x78, 0x02, 0x01, 0x02, 0x00], [0x78, 0x02, 0x01, 0x07, 0x82]] as [[UInt8]] {
+            report(.received(light.id, bytes))
+        }
+        bench.wait(1000)
+        #expect(bench.panel == before)
+        #expect(bench.sent.isEmpty)
+
+        bench.radio.move(light, inRange: false)
+        report(.disconnected(light.id))
+        report(.received(light.id, [0x78, 0x02, 0x01, 0x01, 0x7C]))
+        #expect(bench.row(light)?.power.isEnabled == false)
+    }
+
+    // OBL-ACCESSIBLE-CONTROLS.C2: every control says which light it is for, what it is and how it stands.
+    @Test func everyControlHasANameAndAValue() throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2"), new = SimulatedLight("3")
+        let bench = try Bench.controlling([one, two, new].dropLast(), white: [low, nil])
+        let rows = [try #require(bench.panel.all)] + bench.panel.lights
+        #expect(rows.map(\.power.spokenName) == ["All Lights", "A", "B"])
+        #expect(rows.map(\.power.spokenValue) == ["On", "On", "Off"])
+        let sliders = rows.flatMap(\.sliders)
+        #expect(sliders.map(\.spokenName) == ["All Lights, brightness", "A, brightness", "A, warmth", "B, brightness", "B, warmth"])
+        #expect(sliders.map(\.spokenValue) == ["Mixed, 20 percent on average", "20 percent", "4000 kelvin", "Not set", "Not set"])
+
+        let adding = try Bench.adding([new])
+        let offer = try #require(adding.offers.first)
+        #expect([offer.spokenFieldName, offer.flash.spokenName, offer.add.spokenName]
+            == ["Name for Light 1", "Flash Light 1", "Add Light 1"])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: nobody takes a simulated run for control of real lights.
+    @Test func aSimulatedRunSaysSo() throws {
+        #expect(try Bench(isSimulated: true).panel.simulationNote == Texts.simulated)
+        #expect(try Bench().panel.simulationNote == nil)
+    }
+}

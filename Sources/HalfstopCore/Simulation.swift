@@ -1,0 +1,212 @@
+// Lights, a radio and a clock that are not real: for the tests, and for running the application without a light.
+
+/// A clock that moves only when told to, in whole milliseconds.
+@MainActor public final class SimulatedClock: Scheduler {
+    private final class Entry: Cancellable {
+        let due: Int
+        let order: Int
+        var action: (@MainActor () -> Void)?
+        init(due: Int, order: Int, action: @escaping @MainActor () -> Void) {
+            self.due = due
+            self.order = order
+            self.action = action
+        }
+        func cancel() { action = nil }
+    }
+
+    public private(set) var milliseconds = 0
+    private var entries: [Entry] = []
+    private var count = 0
+
+    public init() {}
+
+    public func after(_ seconds: Double, _ action: @escaping @MainActor () -> Void) -> any Cancellable {
+        count += 1
+        let entry = Entry(due: milliseconds + Int((seconds * 1000).rounded()), order: count, action: action)
+        entries.append(entry)
+        return entry
+    }
+
+    /// Moves the time on and runs everything that falls due, in order.
+    public func advance(milliseconds step: Int) {
+        let end = milliseconds + step
+        while let next = entries.filter({ $0.due <= end }).min(by: { ($0.due, $0.order) < ($1.due, $1.order) }) {
+            entries.removeAll { $0 === next }
+            milliseconds = max(milliseconds, next.due)
+            next.action?()
+        }
+        milliseconds = end
+    }
+}
+
+/// A light that does what the bytes sent to it say.
+@MainActor public final class SimulatedLight {
+    public let id: LightID
+    public let name: String
+    public var isOn: Bool
+    public private(set) var brightness: Int?
+    public private(set) var kelvin: Int?
+    public var answersPower = true
+    /// Every command, as it arrived.
+    public private(set) var received: [[UInt8]] = []
+    /// How often it was sent a brightness or warmth while off.
+    public private(set) var whitesWhileOff = 0
+    public private(set) var notUnderstood = 0
+    fileprivate(set) public var isConnected = false
+    fileprivate var isInRange: Bool
+
+    public init(_ id: String, name: String = "NEEWER-TL97C-2", isOn: Bool = false, isInRange: Bool = true) {
+        self.id = LightID(id)
+        self.name = name
+        self.isOn = isOn
+        self.isInRange = isInRange
+    }
+
+    /// Takes a command and returns the light's answer, if it gives one.
+    fileprivate func take(_ bytes: [UInt8]) -> [UInt8]? {
+        received.append(bytes)
+        guard bytes.count >= 4, bytes == LightProtocol.frame(bytes[1], Array(bytes[3..<(bytes.count - 1)])) else {
+            notUnderstood += 1
+            return nil
+        }
+        switch (bytes[1], Array(bytes[3..<(bytes.count - 1)])) {
+        case (0x81, [1]): isOn = true
+        case (0x81, [2]): isOn = false
+        case (0x85, []): return answersPower ? LightProtocol.frame(0x02, [isOn ? 1 : 2]) : nil
+        case (0x87, let white) where white.count == 4 && white[0] <= 100 && (25...85).contains(white[1]):
+            brightness = Int(white[0])
+            kelvin = Int(white[1]) * 100
+            if !isOn { whitesWhileOff += 1 }
+        default: notUnderstood += 1
+        }
+        return nil
+    }
+}
+
+@MainActor public final class SimulatedRadio: Radio {
+    /// How long each thing takes, in seconds.
+    public struct Delays: Sendable {
+        public var permission, start, finding, connecting, answering, leaving: Double
+        public init(permission: Double = 0, start: Double = 0, finding: Double = 0, connecting: Double = 0,
+                    answering: Double = 0, leaving: Double = 0) {
+            self.permission = permission
+            self.start = start
+            self.finding = finding
+            self.connecting = connecting
+            self.answering = answering
+            self.leaving = leaving
+        }
+        /// About as long as real ones take.
+        public static let lifelike = Delays(permission: 1.5, start: 0.2, finding: 1.5, connecting: 0.5, answering: 0.05,
+                                            leaving: 0.1)
+    }
+
+    public var onEvent: ((RadioEvent) -> Void)?
+    public private(set) var access: RadioAccess
+    public var delays: Delays
+    /// What the user answers when macOS asks; nothing while the question stays open.
+    public var answer: RadioAccess? = .ready
+
+    public private(set) var starts = 0
+    public private(set) var isLooking = false
+    /// Every command with the time it was sent, for judging the spacing.
+    public var onSend: ((LightID, [UInt8]) -> Void)?
+
+    private let scheduler: any Scheduler
+    private var lights: [SimulatedLight]
+    private var wanted: Set<LightID> = []
+
+    public init(_ lights: [SimulatedLight], scheduler: any Scheduler, access: RadioAccess = .allowed,
+                delays: Delays = Delays()) {
+        self.lights = lights
+        self.scheduler = scheduler
+        self.access = access
+        self.delays = delays
+    }
+
+    public func start() {
+        starts += 1
+        switch access {
+        case .notAsked:
+            later(delays.permission) { radio in
+                if let answer = radio.answer { radio.change(to: answer) }
+            }
+        case .allowed:
+            access = .starting
+            later(delays.start) { $0.change(to: .ready) }
+        default: break
+        }
+    }
+
+    /// The user or macOS changes the permission, or switches Bluetooth on or off.
+    public func change(to access: RadioAccess) {
+        self.access = access
+        if access != .ready {
+            isLooking = false
+            wanted = []
+            for light in lights { light.isConnected = false }
+        }
+        onEvent?(.accessChanged)
+    }
+
+    public func look() {
+        isLooking = true
+        for light in lights { announce(light) }
+    }
+
+    public func stopLooking() { isLooking = false }
+
+    public func connect(_ id: LightID) {
+        wanted.insert(id)
+        if let light = light(id) { join(light) }
+    }
+
+    public func disconnect(_ id: LightID) {
+        wanted.remove(id)
+        light(id)?.isConnected = false
+        later(delays.leaving) { $0.onEvent?(.disconnected(id)) }
+    }
+
+    public func send(_ bytes: [UInt8], to id: LightID) {
+        onSend?(id, bytes)
+        guard let light = light(id), light.isConnected, let answer = light.take(bytes) else { return }
+        later(delays.answering) { radio in
+            if light.isConnected { radio.onEvent?(.received(id, answer)) }
+        }
+    }
+
+    /// Brings a light into range, or takes it out.
+    public func move(_ light: SimulatedLight, inRange: Bool) {
+        light.isInRange = inRange
+        if inRange {
+            announce(light)
+            join(light)
+        } else if light.isConnected {
+            light.isConnected = false
+            wanted.remove(light.id)
+            onEvent?(.disconnected(light.id))
+        }
+    }
+
+    private func announce(_ light: SimulatedLight) {
+        later(delays.finding) { radio in
+            if radio.isLooking, light.isInRange { radio.onEvent?(.found(light.id, name: light.name)) }
+        }
+    }
+
+    private func join(_ light: SimulatedLight) {
+        later(delays.connecting) { radio in
+            guard radio.access == .ready, light.isInRange, radio.wanted.contains(light.id), !light.isConnected else { return }
+            light.isConnected = true
+            radio.onEvent?(.connected(light.id))
+        }
+    }
+
+    private func light(_ id: LightID) -> SimulatedLight? { lights.first { $0.id == id } }
+
+    private func later(_ seconds: Double, _ action: @escaping @MainActor (SimulatedRadio) -> Void) {
+        _ = scheduler.after(seconds) { [weak self] in
+            if let self { action(self) }
+        }
+    }
+}

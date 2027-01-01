@@ -1,0 +1,116 @@
+import AppKit
+import HalfstopCore
+import SwiftUI
+
+@main enum Main {
+    static func main() {
+        #if DEBUG
+        if PanelPicture.writeIfAsked() { return }
+        #endif
+        HalfstopApp.main()
+    }
+}
+
+struct HalfstopApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+
+    var body: some Scene {
+        MenuBarExtra("Halfstop", systemImage: "lightbulb") {
+            PanelView(model: delegate.model)
+                .background(WindowWatcher(opened: delegate.model.controller.panelOpened,
+                                          closed: delegate.model.controller.panelClosed))
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+/// Hands the library's panel to SwiftUI.
+@MainActor @Observable final class PanelModel {
+    let controller: LightController
+    private(set) var panel: PanelState
+
+    init(_ controller: LightController) {
+        self.controller = controller
+        panel = controller.panel
+        controller.onChange = { [weak self] in self?.panel = $0 }
+    }
+}
+
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model: PanelModel
+
+    override init() {
+        let scheduler = MainScheduler()
+        let simulation = Simulation.fromCommandLine()
+        model = PanelModel(LightController(
+            radio: simulation?.radio(scheduler) ?? BluetoothRadio(),
+            scheduler: scheduler,
+            store: simulation?.store() ?? SettingsFile(),
+            isSimulated: simulation != nil,
+            openPage: SystemSettings.open,
+            quit: { NSApplication.shared.terminate(nil) }))
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Info.plist says the same; this covers a run without the bundle.
+        NSApplication.shared.setActivationPolicy(.accessory)
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        var isDone = false
+        var isWaiting = false
+        model.controller.prepareToQuit {
+            isDone = true
+            if isWaiting { sender.reply(toApplicationShouldTerminate: true) }
+        }
+        isWaiting = !isDone
+        return isDone ? .terminateNow : .terminateLater
+    }
+}
+
+/// Tells when the panel's window appears and disappears. SwiftUI's own `onAppear` is not called for every opening.
+struct WindowWatcher: NSViewRepresentable {
+    let opened: () -> Void
+    let closed: () -> Void
+
+    func makeNSView(context: Context) -> NSView { Watcher(opened: opened, closed: closed) }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class Watcher: NSView {
+        private let opened: () -> Void
+        private let closed: () -> Void
+        private var observation: NSKeyValueObservation?
+        private var notifications: [any NSObjectProtocol] = []
+
+        init(opened: @escaping () -> Void, closed: @escaping () -> Void) {
+            self.opened = opened
+            self.closed = closed
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        /// Several signs lead to one question, whether the window is visible, and the library ignores a repeated answer.
+        override func viewDidMoveToWindow() {
+            notifications.forEach(NotificationCenter.default.removeObserver)
+            notifications = []
+            observation = window?.observe(\.isVisible, options: [.initial, .new]) { [weak self] _, _ in self?.reportSoon() }
+            guard let window else { return closed() }
+            for sign in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
+                         NSWindow.didChangeOcclusionStateNotification] {
+                notifications.append(NotificationCenter.default.addObserver(forName: sign, object: window, queue: nil) {
+                    [weak self] _ in self?.reportSoon()
+                })
+            }
+        }
+
+        /// After the current event, so that a view being drawn is not changed meanwhile.
+        nonisolated private func reportSoon() {
+            DispatchQueue.main.async { [weak self] in self?.report() }
+        }
+
+        private func report() {
+            if window?.isVisible == true { opened() } else { closed() }
+        }
+    }
+}
