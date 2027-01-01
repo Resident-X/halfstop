@@ -227,6 +227,19 @@ import Testing
         #expect(bench.commands(to: light).isEmpty == wasToComeOn && (light.brightness == 71) == light.isOn)
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C1, DEC-RETURNING-LIGHT: a value that had to wait for the light to say that it is on goes out
+    // with that answer, also from a light that takes longer to answer than commands are apart.
+    @Test func aValueGoesOutWithTheAnswer() throws {
+        let (bench, light) = try keptOff()
+        makeStubborn(light)
+        bench.radio.delays.answering = 0.1
+        bench.cameras.use()
+        bench.wait(1700)
+        bench.app.change(light.brightnessControl, to: 71)
+        bench.wait(300)
+        #expect(light.isOn && light.brightness == 71)
+    }
+
     // REQ-LIGHT-STATUS.C2: switching off the lights for calls gives up what the call asked for. The words go, the light is
     // shown as it next answers and is sent nothing more.
     @Test(arguments: [true, false]) func switchingOffTheLightsForCallsGivesUpTheSwitch(staysOff: Bool) throws {
