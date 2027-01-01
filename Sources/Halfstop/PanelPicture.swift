@@ -66,8 +66,8 @@ import SwiftUI
             if scene == .colour { controller.choose(.all, .colour) }
             clock.advance(milliseconds: 1000)
         }
-        if ![.white, .offer].contains(scene) { save(controller, "Morning Calls") }
-        if scene == .deleting { save(controller, "Evening") }
+        if ![.white, .offer].contains(scene) { save(controller, "Evening") }
+        if scene == .deleting { save(controller, "Morning") }
         if scene == .lost || scene == .saving || scene == .replacing {
             radio.move(lights[1], inRange: false)
             clock.advance(milliseconds: 10_000)
@@ -80,8 +80,8 @@ import SwiftUI
         if scene == .remove { controller.perform(.askToRemove(lights[1].id)) }
         if scene == .saving || scene == .replacing { controller.perform(.askToSaveScene) }
         if scene == .saving { controller.setSwitch(.all, on: false) }
-        if scene == .replacing { controller.nameScene("morning calls") }
-        if scene == .deleting { controller.perform(.askToDeleteScene("Morning Calls")) }
+        if scene == .replacing { controller.nameScene("evening") }
+        if scene == .deleting { controller.perform(.askToDeleteScene("Evening")) }
         if scene == .call {
             cameras.use()
             clock.advance(milliseconds: 1000)

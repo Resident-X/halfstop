@@ -27,10 +27,11 @@ Halfstop switches a light that comes back in these cases:
 - A call needs it. Halfstop switches it on, or off if you [kept it off for calls](#one-light-stays-off-on-a-call).
 - You switched it in Halfstop just as it was lost. Halfstop switches it as you did.
 - You set or added it yourself during a call that is still going. Halfstop switches it on or off, as you left it.
-- You chose a [scene](#i-want-to-save-my-lights-and-bring-them-back) that it is in. Halfstop switches it on or off, as in
-  the scene, unless you quit Halfstop before that.
+- You chose a [scene](#i-want-to-save-my-lights-and-bring-them-back) that it is in, while it was greyed out. Halfstop
+  switches it on or off, as in the scene, unless you quit Halfstop before that.
 
-If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call.
+If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call. If you
+switched **All Lights** or chose a scene that it is in after the camera stopped, that counts instead.
 
 The switch for **All Lights** also counts for a light that is greyed out, on as well as off. The light is switched when
 it comes back, unless you quit Halfstop before that. Other changes to **All Lights** leave it out.
@@ -113,7 +114,15 @@ Save them as a scene. It keeps which lights are on, and the brightness and the w
 
 To bring the lights back, click the name of the scene. Lights that aren't in the scene stay as they are.
 
-To change a scene, save your lights again under its name. The button then says **Replace**.
+To change a scene:
+
+1. Click the name of the scene, so that your lights are as in the scene.
+2. Change what you want to change.
+3. Click **Save Scene…**.
+4. Type the name of the scene.
+5. Click **Replace**.
+
+Halfstop saves all your lights as they are at that moment.
 
 To delete a scene, click **Delete…** beside its name, then **Delete**. Your lights stay as they are. You can't undo
 this.
@@ -121,14 +130,24 @@ this.
 If you choose a scene during a call, it lasts until the call ends. Your lights then go back to how they were before the
 call. To change the light that every call starts with, use [Keep for Calls](#i-want-another-light-on-calls).
 
+A light that was greyed out, so that the call hadn't set it yet, keeps the scene after the call. So does every light in
+the scene if you choose it after the camera stops.
+
 ## A light is missing from my scene
 
 - Halfstop couldn't reach the light when you saved the scene.
 - The light was on and said "Not set". Move one of its sliders first.
 - You added the light after you saved the scene.
 
-The panel names the lights it leaves out before you save. To put a light in, save the scene again under its name. If a
-light can't be saved then, it stays as it was in the scene, and the panel says that too.
+The panel names the lights it leaves out before you save. To put a light in:
+
+1. Click the name of the scene, so that your other lights are as in the scene.
+2. Set the missing light as you want it in the scene.
+3. Click **Save Scene…**.
+4. Type the name of the scene.
+5. Click **Replace**.
+
+If a light can't be saved then, it stays as it was in the scene, and the panel says that too.
 
 ## I can't save or choose a scene
 
@@ -194,13 +213,13 @@ This opens Halfstop only when you log in. If you quit it, open it again yourself
 - Another app may still be using a camera. Close it, or
   [leave that camera out](#one-of-my-cameras-shouldnt-turn-on-the-lights).
 - A light that was out of reach goes back when Halfstop finds it again. If you switched **All Lights** or
-  chose a scene that it is in after the call, it is switched that way instead.
-- A light that you set after the camera stopped stays as you set it.
+  chose a scene that it is in after the camera stopped, that counts instead.
+- A light that you set after the camera stopped, by itself or with a scene, stays as you set it.
 - A light that you [removed](#i-want-to-remove-a-light) during the call stays as it was.
 - If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
 
 A light that you set during a call also goes back to how it was before the call, in white or colour. If it
-said "Not set" before the call, it keeps what you set.
+said "Not set" before the call, it keeps what you set. So does a light that the call hadn't set yet.
 
 ## One of my cameras shouldn't turn on the lights
 
