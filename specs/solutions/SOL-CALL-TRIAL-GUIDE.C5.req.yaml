@@ -1,0 +1,12 @@
+id: SOL-CALL-TRIAL-GUIDE.C5
+type: criterion
+title: The trial respects the camera and the owner's privacy
+status: active
+version: 4
+measurement_type: binary
+verification: test
+text: |-
+  The guide observes a camera only in a step the owner started, and says so while it does. It releases the camera at the end of every step and whenever it is stopped. It asks for no change to any camera setting and controls no light. It asks for permission to use the camera before the first call is joined; without that permission it says how to give it and stops, keeping the answers. It shows, stores and sends no picture, and no part of one. The kept findings hold only "built-in" or "external", the kind of call application from a fixed list, the way of observing, answers, whether pictures arrived, signs, times, averaged numbers, reasons from a fixed list, and the result: no device name or identifier, and no name of a person. They stay outside what the repository can publish. Kept findings that cannot be read are left as they are, and the guide says so and stops. Out of scope: what the other application does with the camera or its pictures.
+links:
+  - target: SOL-CALL-TRIAL-GUIDE
+    type: criterion-of

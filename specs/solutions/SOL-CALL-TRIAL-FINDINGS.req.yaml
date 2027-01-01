@@ -1,0 +1,29 @@
+id: SOL-CALL-TRIAL-FINDINGS
+type: deliverable
+category: solution
+title: The owner's findings settle how a camera is observed during a call
+status: active
+version: 1
+text: |
+  What the owner found when they ran the guide on real calls is recorded, the decision on how a camera is observed is made from it, and the guide is deleted.
+
+  This waits for the owner and nobody else can do it: it needs their real calls, a second device, both cameras and a light in a dim room. The finished guide does not answer the questions of the task. Its tests are simulated.
+
+  Start by reading halfstop-call-trial.json in the shared git directory. If the file is missing, or does not say that the result is finished, stop and ask the owner to run scripts/call-trial. Nothing is recorded from an unfinished result.
+
+  If the result is that the look cannot be held during a call, or that skin colour could not be held in a dim room, the requirement concerned is reconsidered in the same change, before any work that holds the look is sliced.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL.C1
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C2
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C3
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C4
+    type: derives-from
+  - target: SOL-CALL-TRIAL-GUIDE
+    type: depends-on
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEF-CALL
+    type: uses-term

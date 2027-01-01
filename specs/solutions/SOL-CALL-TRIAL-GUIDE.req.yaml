@@ -1,0 +1,65 @@
+id: SOL-CALL-TRIAL-GUIDE
+type: deliverable
+category: solution
+title: A guided trial shows the owner how observing affects a real call
+status: active
+version: 2
+text: |-
+  A guide the owner runs on their own Mac leads them step by step through trying each way of observing a camera during a call, testing whether the end of the call is noticed and whether colour survives in a dim room, keeps their answers, and reports which option the rule fixed beforehand gives.
+
+  The owner starts it with one command, scripts/call-trial, in a terminal. It is a separate small package that the application never uses, and it is deleted when the decision is made. A windowed application was rejected as more than a throwaway guide needs. The steps, the judging and the result are pure and are given the camera, the signs, the answers and the time. The camera permission belongs to the terminal application: the guide says so before the system asks, says what the camera is used for, and says how to take the permission back.
+
+  The order is: brief repeated observation on the built-in camera, then on the external one, each with its question about disturbance and its test of the end of the call; continuous sharing in the same order, only if brief did not pass; then the dim room on both cameras. Both cameras are always tried for a way, even when the first has already failed it.
+
+  The configured values: brief observation is about 1 second of pictures every 10 seconds; the owner watches the call for 1 minute for each way and camera; the test of the end of the call observes for 20 seconds before asking the owner to leave; the end has to be noticed within 10 seconds of the owner saying that they have left; the other application has 5 seconds to release the camera; the colour of the picture is averaged over 1 second at a time and counts as settled 15 seconds after the owner says that the light is changed; a step gives up when no picture has arrived for 5 seconds.
+
+  An external camera is one that the system lists as external and that is a real device: virtual cameras, Desk View and phones are left out. The guide asks the system for no picture format, rate, exposure, focus, white balance or preset. Which picture format the system picks when a second program starts to observe is part of what the trial finds out.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL.C1
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C2
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C3
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C4
+    type: derives-from
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+brief_confirmation:
+  confirmer: independent brief reviewer (claude-opus-5-6)
+  fingerprint: b842e8029d9f9af84c0a1e1e277fc9c56b661647cb20a82d46b3371f935f5103
+  gating_profile: ""
+design_question_answers:
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: new-condition
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: whole-set
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: served-statement
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C1
+    class: existing-capability
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: consumer-intent
+interfaces:
+  - scripts/check
+  - the shared git directory, where scripts/flight keeps its log; the findings are kept there as halfstop-call-trial.json
+locus:
+  - marking: created
+    ref: 'trial/ (self-contained throwaway Swift package: pure trial logic with injected camera, signals, answers and time, plus a thin terminal program)'
+  - marking: created
+    ref: scripts/call-trial
+  - marking: existing
+    ref: scripts/check (also tests trial/)
+plan_provenance:
+  approved_plan_id: PLAN-TSK-CALL-OBSERVATION-TRIAL-1
+  target: TSK-CALL-OBSERVATION-TRIAL
