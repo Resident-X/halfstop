@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: The lights are borrowed for a call and each is given back once when it ends
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
 text: |
   The application borrows the lights for a call. It notes how each light is, gives it the call setting, and gives it back once when the call ends. What the call changed never takes the place of what was noted.
