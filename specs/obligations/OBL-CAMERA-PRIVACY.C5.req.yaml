@@ -1,0 +1,16 @@
+id: OBL-CAMERA-PRIVACY.C5
+type: criterion
+title: Sharing pictures is its own choice
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Pictures are shared in an assisted session only if the user chooses it for that session, and allowing an assistant to set the lights does not choose it.
+links:
+  - target: OBL-CAMERA-PRIVACY
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

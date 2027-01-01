@@ -1,0 +1,20 @@
+id: REQ-ASSISTANT-LIMITS.C2
+type: criterion
+title: Calls are left alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While a call is in progress or any camera is in use, no request from an assistant changes a managed light.
+links:
+  - target: REQ-ASSISTANT-LIMITS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

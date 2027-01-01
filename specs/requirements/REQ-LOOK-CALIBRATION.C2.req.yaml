@@ -2,15 +2,17 @@ id: REQ-LOOK-CALIBRATION.C2
 type: criterion
 title: An added light waits until its effect is known
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  When the user adds a light after a camera has been calibrated, the approved look for that camera is unchanged, and the added light takes no part in automatic lighting on that camera until its light response is known.
+  When the user adds a light after a camera has been calibrated, the approved look for that camera is unchanged, and until the light response of the added light is known, that light takes no part in automatic lighting on that camera, except to have a setting of its own that the user gave it in a saved look.
 links:
   - target: REQ-LOOK-CALIBRATION
     type: criterion-of
   - target: DEF-LIGHT-RESPONSE
     type: uses-term
   - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-SAVED-LOOK
     type: uses-term

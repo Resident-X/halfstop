@@ -1,0 +1,13 @@
+id: TSK-SAVED-LOOKS.C3
+type: criterion
+title: The owner changes looks with their own lights
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  The owner keeps two looks for their own camera and has each of them on a real call.
+links:
+  - target: TSK-SAVED-LOOKS
+    type: criterion-of

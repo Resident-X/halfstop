@@ -1,0 +1,13 @@
+id: TSK-ASSISTANT-CONNECTS.C2
+type: criterion
+title: The user stays in charge
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  An assistant that asks for too much light, for a change during a call or for anything it may not change is refused, and has no access at all once the user switches it off.
+links:
+  - target: TSK-ASSISTANT-CONNECTS
+    type: criterion-of

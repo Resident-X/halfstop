@@ -1,0 +1,18 @@
+id: REQ-ASSISTANT-HELP.C8
+type: criterion
+title: A call remembers the lights from before the session
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a call starts during an assisted session, the setting that each managed light has after the lights set during the session have been put back counts as its last setting before the call.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

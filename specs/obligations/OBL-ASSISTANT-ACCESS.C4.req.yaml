@@ -1,0 +1,14 @@
+id: OBL-ASSISTANT-ACCESS.C4
+type: criterion
+title: Switching off takes effect at once
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the user switches off access for assistants, the application carries out no further request from an assistant, including one already received.
+links:
+  - target: OBL-ASSISTANT-ACCESS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term

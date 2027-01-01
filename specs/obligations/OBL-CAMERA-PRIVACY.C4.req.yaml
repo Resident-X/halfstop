@@ -1,0 +1,16 @@
+id: OBL-CAMERA-PRIVACY.C4
+type: criterion
+title: Only a shared picture reaches another program
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The application gives no camera picture, and no part of one, to another program, except to the assistant of an assisted session in which the user has chosen to share pictures.
+links:
+  - target: OBL-CAMERA-PRIVACY
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

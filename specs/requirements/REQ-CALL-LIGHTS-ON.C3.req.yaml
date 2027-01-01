@@ -2,11 +2,13 @@ id: REQ-CALL-LIGHTS-ON.C3
 type: criterion
 title: A camera can be deselected
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  When a camera that the user has deselected comes into use, the application does not change the lights.
+text: |
+  When a camera that the user has deselected comes into use, the application does not change the lights, except to put back what an assisted session has changed.
 links:
   - target: REQ-CALL-LIGHTS-ON
     type: criterion-of
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

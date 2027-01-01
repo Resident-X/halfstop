@@ -1,0 +1,13 @@
+id: TSK-ASSISTANT-CONNECTS.C1
+type: criterion
+title: The lights do as the user asked
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user asks an allowed assistant for a light in their own words, and the lights take it.
+links:
+  - target: TSK-ASSISTANT-CONNECTS
+    type: criterion-of

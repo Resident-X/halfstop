@@ -1,0 +1,14 @@
+id: OBL-ASSISTANT-ACCESS.C1
+type: criterion
+title: Access is off until the user switches it on
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Until the user switches on access for assistants, no other program can read from the application or control it.
+links:
+  - target: OBL-ASSISTANT-ACCESS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term

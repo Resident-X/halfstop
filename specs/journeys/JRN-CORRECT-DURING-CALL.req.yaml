@@ -4,7 +4,7 @@ category: journey
 title: User corrects the look during a call
 status: active
 priority: should
-version: 1
+version: 2
 text: |
   Something about the look is off during a call, for example too bright or too pink, and the user puts it right without leaving the call.
 
@@ -18,7 +18,7 @@ text: |
   Extensions:
   2a. The user sets a light directly instead: the application stops adjusting that light, and shows that it has, until the user resumes automatic lighting for it or the call ends.
   2b. The user finds the light too harsh: the user lowers the comfort limit.
-  4a. The user regrets the correction: the user returns to the look approved at calibration.
+  4a. The user regrets the correction: the user returns to the look as they last approved it from a live picture.
 rationale: |
   A look that was approved at one time can seem wrong at another, and the user notices it only when the call is under way.
 links:

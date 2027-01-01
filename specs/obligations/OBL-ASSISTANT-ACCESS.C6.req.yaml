@@ -1,0 +1,14 @@
+id: OBL-ASSISTANT-ACCESS.C6
+type: criterion
+title: Nothing else depends on an assistant
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Every function of the application other than the help of an assistant works the same whether access for assistants is off, on or failing.
+links:
+  - target: OBL-ASSISTANT-ACCESS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term

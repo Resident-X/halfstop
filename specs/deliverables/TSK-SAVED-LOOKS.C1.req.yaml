@@ -1,0 +1,13 @@
+id: TSK-SAVED-LOOKS.C1
+type: criterion
+title: Each look does its work on a call
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user approves two looks for one camera, one of them with a light left at a setting of its own, and a call has whichever one the user chose.
+links:
+  - target: TSK-SAVED-LOOKS
+    type: criterion-of

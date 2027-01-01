@@ -1,0 +1,13 @@
+id: TSK-ASSISTED-LOOK.C2
+type: criterion
+title: A call ends the help
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  A call that starts during a session is noticed, gets its own light, and is seen by no assistant, and the lights go back after it to what they were before the session.
+links:
+  - target: TSK-ASSISTED-LOOK
+    type: criterion-of

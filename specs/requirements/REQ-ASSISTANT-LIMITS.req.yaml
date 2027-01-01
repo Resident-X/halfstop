@@ -1,0 +1,18 @@
+id: REQ-ASSISTANT-LIMITS
+type: requirement
+category: functional
+title: Hold an assistant to the limits that protect the user
+status: active
+priority: must
+version: 1
+text: |
+  The application shall refuse a request from an assistant that would take the lights outside the limits that protect the user.
+rationale: |-
+  The user may exceed the comfort limit by hand because they see the light as they do it. An assistant does not sit in front of it. During a call the user is attending to other people, and a wrong step would be seen by all of them, so an assistant waits until the call is over. This also means that it can never undo what the user has set by hand in a call.
+links:
+  - target: PER-CALLER.C2
+    type: derives-from
+  - target: PER-CALLER.C3
+    type: derives-from
+  - target: DEF-ASSISTANT
+    type: uses-term

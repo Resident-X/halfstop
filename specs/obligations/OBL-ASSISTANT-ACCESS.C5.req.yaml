@@ -1,0 +1,16 @@
+id: OBL-ASSISTANT-ACCESS.C5
+type: criterion
+title: An assistant can change only the light and offer a look
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The setting of a managed light is the only thing in the application that an assistant can change without the user's approval.
+links:
+  - target: OBL-ASSISTANT-ACCESS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

@@ -1,0 +1,41 @@
+id: JRN-ASSISTED-LOOK
+type: requirement
+category: journey
+title: User finds a look with the help of an assistant
+status: active
+priority: should
+version: 1
+text: |
+  The user knows how they want to appear but not how to light it, and asks an assistant they already use.
+
+  Main success scenario:
+  1. The user switches on access for assistants and allows their own assistant.
+  2. The user starts an assisted session for a camera and that assistant, and chooses to share pictures in it.
+  3. The user tells the assistant, in their own words, how they want to look.
+  4. The assistant tries light settings and looks at the result.
+  5. The assistant advises the user where to move a light or which colour to give it.
+  6. The assistant offers a look.
+  7. The user sees themself in that look in a live picture, approves it and names it.
+  8. The user ends the assisted session.
+  9. Before a later call, the user chooses the look that suits it.
+
+  Extensions:
+  2a. The user does not want to share pictures: the assistant works from what the application measures in them.
+  2b. The application does not yet know what the lights do on that camera: the application offers the user the measurement first.
+  4a. The user finds a light too bright: the user lowers the comfort limit, and the assistant cannot go above it.
+  4b. A call starts: the application ends the session and lights the call as it always does.
+  4c. The assistant stops answering: the application ends the session and puts the lights back.
+  7a. The user does not like the look: the user declines it, and the earlier look is unchanged.
+rationale: |-
+  The look a user wants for one kind of call can differ from the one they want for another, and describing it is easier for them than adjusting lights. The application knows what each light does to the face. An assistant can add taste and conversation to that.
+links:
+  - target: PER-CALLER.C1
+    type: derives-from
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term
+  - target: DEF-SAVED-LOOK
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

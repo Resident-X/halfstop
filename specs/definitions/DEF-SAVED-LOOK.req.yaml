@@ -1,0 +1,7 @@
+id: DEF-SAVED-LOOK
+type: definition
+title: saved look
+status: active
+version: 1
+text: |
+  A saved look is a look for one camera that the user has approved and keeps under a name. It consists of how the face appears (its brightness relative to the background, the shadow ratio and the skin colour) together with the setting of each managed light that the user wants left at a setting of its own. In the saved look in use on a camera, the part about the face is the approved look of that camera.
