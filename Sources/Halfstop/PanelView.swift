@@ -1,0 +1,176 @@
+import HalfstopCore
+import SwiftUI
+
+/// Draws the panel. What it shows and says comes from the library.
+struct PanelView: View {
+    let model: PanelModel
+    @State private var contentHeight: CGFloat = 0
+
+    private var panel: PanelState { model.panel }
+    private var controller: LightController { model.controller }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                content
+                    .padding(14)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: min(contentHeight, tallest))
+            Divider()
+            HStack {
+                PanelButton(panel.addButton, controller)
+                Spacer()
+                PanelButton(panel.quitButton, controller).keyboardShortcut("q")
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        }
+        .frame(width: 300)
+    }
+
+    /// Many lights scroll instead of running off the screen.
+    private var tallest: CGFloat { max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 80) }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let note = panel.simulationNote {
+                Text(note).font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(Array(panel.notices.enumerated()), id: \.offset) { _, notice in
+                VStack(alignment: .leading, spacing: 8) {
+                    BodyText(notice.text)
+                    if let button = notice.button { PanelButton(button, controller) }
+                }
+            }
+            if let welcome = panel.welcome { BodyText(welcome) }
+            if let all = panel.all {
+                LightView(row: all, controller: controller)
+                Divider()
+            }
+            ForEach(panel.lights) { LightView(row: $0, controller: controller) }
+            if let search = panel.search {
+                if !panel.lights.isEmpty { Divider() }
+                SearchView(search: search, controller: controller)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct LightView: View {
+    let row: LightRow
+    let controller: LightController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: Binding { row.power.isOn } set: { controller.setSwitch(row.power.target, on: $0) }) {
+                Text(row.name)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .disabled(!row.power.isEnabled)
+            .accessibilityLabel(row.power.spokenName)
+            .accessibilityValue(row.power.spokenValue)
+            if let status = row.status {
+                Text(status)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(row.sliders, id: \.control) { SliderView(slider: $0, controller: controller) }
+        }
+    }
+}
+
+private struct SliderView: View {
+    let slider: SliderState
+    let controller: LightController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(slider.title)
+                Spacer()
+                Text(slider.valueText).foregroundStyle(.secondary).monospacedDigit()
+            }
+            .font(.callout)
+            .accessibilityHidden(true)
+            HStack(spacing: 6) {
+                end(slider.lowEnd)
+                Slider(value: Binding { slider.value } set: { controller.change(slider.control, to: $0) },
+                       in: slider.range) { isDragging in
+                    if isDragging { controller.beginDrag(slider.control) } else { controller.endDrag(slider.control) }
+                }
+                .controlSize(.small)
+                .accessibilityLabel(slider.spokenName)
+                .accessibilityValue(slider.spokenValue)
+                end(slider.highEnd)
+            }
+        }
+        .disabled(!slider.isEnabled)
+    }
+
+    @ViewBuilder private func end(_ text: String?) -> some View {
+        if let text { Text(text).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true) }
+    }
+}
+
+private struct SearchView: View {
+    let search: SearchSection
+    let controller: LightController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(search.title).font(.headline)
+                Spacer()
+                if search.isLooking { ProgressView().controlSize(.small).accessibilityHidden(true) }
+            }
+            if let text = search.text { BodyText(text) }
+            ForEach(search.offers) { offer in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        TextField(offer.spokenFieldName, text: Binding { offer.name } set: { controller.rename(offer.id, to: $0) },
+                                  prompt: Text(offer.suggestedName))
+                            .labelsHidden()
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityLabel(offer.spokenFieldName)
+                        PanelButton(offer.flash, controller)
+                        PanelButton(offer.add, controller)
+                    }
+                    if let note = offer.note { BodyText(note) }
+                }
+            }
+        }
+    }
+}
+
+private struct PanelButton: View {
+    let button: ButtonState
+    let controller: LightController
+
+    init(_ button: ButtonState, _ controller: LightController) {
+        self.button = button
+        self.controller = controller
+    }
+
+    var body: some View {
+        Button(button.title) { controller.perform(button.action) }
+            .disabled(!button.isEnabled)
+            .accessibilityLabel(button.spokenName)
+    }
+}
+
+private struct BodyText: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+    }
+}

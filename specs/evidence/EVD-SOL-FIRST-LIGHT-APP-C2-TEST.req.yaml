@@ -1,0 +1,18 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C2-TEST
+type: evidence
+title: test evidence for SOL-FIRST-LIGHT-APP.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T05:21:58.203784Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/ControlTests.swift::everySettingIsSentExactly,theFirstChangeFillsInTheOther,aLightThatIsOffIsSentNoBrightness,allLightsTogether,allLightsWhenSomeValuesAreNotKnown,allLightsCountsThoseInReach,aDragKeepsTheSpacingAndSendsTheLastValue,quittingInTheMiddleOfADrag,aDraggedControlStaysPut,aLightLostWhileAValueWaits,powerIsReadEachTimeThePanelOpens,aLateAnswerDoesNotUndoTheUser,bluetoothOffAndOnAgain,confusedReportsAreIgnored,everyControlHasANameAndAValue,aSimulatedRunSaysSo,aWaitingValueIsNotSentToALightFoundToBeOff,aLostAnswerIsAskedForAgain
+    - Tests/HalfstopCoreTests/KeepingTests.swift::theSettingsFile,aMistypedOptionIsRefused
+  artifact_version: 9333139700a5f723180975e37498be4cac9ed628
+attested_by: crun-b390bef667ab8dd5
+links:
+  - target: SOL-FIRST-LIGHT-APP.C2
+    type: satisfies

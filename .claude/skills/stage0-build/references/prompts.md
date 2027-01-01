@@ -88,6 +88,8 @@ Adapt the bracketed parts; keep the rules verbatim. Shared preamble for every pr
 >
 > Public-clean leak check (AGENTS.md): while reading the diff and `git log <base>..HEAD`, flag text that looks like a secret, a real device address or identifier, a home detail or a personal path, and any image that may show a real person, realistic-looking stand-ins included. Never echo the value: give `file:line` and kind only, under `LEAK CHECK: none | <n> to confirm`. The operator session never loads the diff for this.
 >
+> In the first pass, change every guard, limit and default that the criteria or the solution state, one at a time, in a scratch copy outside the worktree. Report all changes that no test catches as one list.
+>
 > Output: findings, each `ISSUE` (a defect that breaks a criterion or a guard it states) or `NOTE` (everything else), with a short kebab-case class (`guard-bypass` for a guard-related ISSUE), the breach (the criterion id), `file:line`, the concrete scenario (inputs → wrong result), the remedy, and how you verified it. Then `VERDICT: CLEAN` or `VERDICT: ISSUES (<n>)`. Under 120 lines.
 >
 > <the criteria, requirement criteria and journeys, in full>

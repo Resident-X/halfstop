@@ -1,0 +1,22 @@
+id: SOL-FIRST-LIGHT-APP.C2
+type: criterion
+title: Lights are switched, dimmed and warmed from the menu bar
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  Build the menu bar panel with a switch, a brightness and a warmth for each light, and one switch and one brightness for all lights that can be reached. With simulated lights, tests show:
+  - the exact bytes sent for each change across the whole range the light offers
+  - the first change of brightness on a light with no known values sent with 5600 kelvin, the first change of warmth sent with the default comfort limit as brightness, and the filled-in value shown at once
+  - a light that is off sent no brightness or warmth, and taking a changed value when switched on
+  - the rules for all lights when they differ, when some are unknown and when one cannot be reached
+  - the last value of a drag always sent, and commands to one light never closer than the configured spacing
+  - a control being dragged not moved, and the order of the lights not changed, by a power answer, by a light lost or returned, or by a change to another light
+  - power read each time the panel opens
+  Every control has a name and a value for the screen reader.
+  A run with simulated lights says so on the panel and never reads or writes the settings of a normal run.
+  Out of scope: tint, colour, effects, and marking which values the light has confirmed.
+links:
+  - target: SOL-FIRST-LIGHT-APP
+    type: criterion-of

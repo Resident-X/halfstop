@@ -1,0 +1,91 @@
+id: SOL-FIRST-LIGHT-APP
+type: deliverable
+category: solution
+title: A menu bar application that adds and controls TL97C lights
+status: active
+version: 4
+text: |
+  The first version of the application: a native menu bar application that adds, switches, dims and warms TL97C lights, with a simulated light and a build that needs only Apple's command line tools.
+
+  It serves two people. The new owner, who has lights and no interest in the subject, finds and adds them, in words that need no knowledge of Bluetooth. The caller, about to take a call or on one, switches, dims and warms them from the menu bar without leaving the application in front.
+
+  Shape, all new, since the repository holds no code yet:
+  - One Swift package at the repository root, for macOS 14 or later, with a library, a thin application and the library's tests.
+  - The library has no input, output or clock. It holds all behaviour: which advertised names are supported lights, the bytes sent to and read from a light, the state of each light, what the panel shows and says, and the rules below. Bluetooth, time and storage are passed in.
+  - One seam stands for the radio, in the application's own terms: is it allowed, look, connect, send, and what came back. Bluetooth implements it for real lights. A simulation implements it for the tests and for running the application without a light, by a launch option. A simulated run says so on screen and keeps its settings apart. A seam in Apple's own Bluetooth types was rejected, since the simulation would have to imitate Apple's classes.
+  - The application holds the menu bar panel, the Bluetooth implementation and the settings file, and no rule that a test would need. The panel also quits the application, as there is no other place to do it.
+  - A plain script at `scripts/build-app` makes the application in `dist/`. `scripts/check` also builds it, signed without an identity, in a temporary folder, so that it never replaces the user's own.
+  - What only a real light can show is not claimed by this solution's criteria. The task's own criterion holds it: the owner finds, adds and controls a real light from within another application, and again after a restart. It closes only by evidence of that run, never because this solution is finished. The README says what has not been tried until then.
+
+  Finding and adding:
+  - Nothing touches Bluetooth until the user starts to add a light, or a light has been added and the permission is already granted. Before macOS first asks, the panel says what Bluetooth is for. If the permission was reset, the panel offers to ask again and does not ask by itself. If it is declined, or Bluetooth is off, the panel says so and how to put it right, and macOS shows no message of its own about Bluetooth being off.
+  - A light is supported if the name it advertises, in any letter case, is NEEWER-TL97C or starts with NEEWER-TL97C followed by a hyphen. The search looks at every name in range, because it is not known whether the lights advertise their service.
+  - Each supported light is listed with a suggested name that can be changed, "Light" and the lowest unused number, a button that flashes it, and a button that adds it. An empty name becomes the suggested one.
+  - Flashing reads the power first, then switches the light three times at half a second each way, and ends with the light on or off as it was. Adding the light, closing the panel or quitting in the middle puts it back first. If the power cannot be read, the light is not flashed and the panel says so. A light that is flashing cannot be flashed again until it has finished. If it is lost in the middle, the application tries for the configured time to reach it and put it back, and says so if it cannot. A light that was flashed and not added is let go when the flashing ends, so that other applications can use it.
+  - The configured time for finding starts when Bluetooth is ready, not while a permission question is open. If nothing is found in it, the panel says what to check, including that a light held by the phone application is not seen, and keeps looking.
+  - The panel closes when the user clicks elsewhere. The search then stops, and goes on with the names already typed when the panel opens again. The same holds if macOS closes the panel to ask about Bluetooth: opening it again shows the search going on.
+
+  Control:
+  - Each light has a switch, a brightness from 0 to 100 percent and a warmth from 2500 to 8500 kelvin in steps of 100. Tint stays neutral.
+  - With two or more lights there is also one switch and one brightness for all lights that can be reached. That switch shows on if any light is on, and turns all off; if all are off it turns all on. Its brightness shows "Mixed" with the average of the known values when the lights differ or only some are known, and sets all when moved.
+  - Values the application has not set yet are shown as not set. The lights take brightness and warmth only together, so the first change of one fills in the other: 5600 kelvin, or the default comfort limit as the brightness. The filled-in value is shown at once.
+  - A light that is off is never sent a brightness or warmth, as it is not known whether that lights it. It keeps the changed value and takes it when switched on: the power first, then the values if any are known.
+  - While a control is dragged, a light gets the newest value, with at least 60 milliseconds between commands, and always the last one, also when the application quits.
+  - A light counts as reachable once it is connected and has answered the question whether it is on. Until then the panel says that it is looking for the light and its controls are off. At the configured time it is shown as not found, and it is taken back when it returns. Only its power is read then. Power is also read each time the panel opens, because the light has a switch of its own.
+  - The connection is kept while the application runs, so the phone application cannot use the light meanwhile. The README says so.
+  - Something the user did not do never replaces a half-typed name, moves a control being dragged or changes the order of the lights. That covers a light found, a power answer, a light lost or returned, and a change to another light.
+  - Every control has a name and a value for the screen reader and works from the keyboard. The names and values come from the library.
+
+  Keeping:
+  - Lights, names and last values are kept in a file in the application's own folder. A missing file is a normal first start. A file that cannot be read is renamed aside and the panel says so; if that fails, nothing is saved over it and the panel says that. No light's identifier is logged.
+
+  Signing:
+  - One identity for each Mac, outside the repository, so every copy of the source uses the same one. Its keychain has a random password in a file that only the user can read, is not added to the user's list of keychains, and is unlocked before each signing. The identity is never made again while one exists. If one exists and signing with it fails, or takes too long, the build stops with an error, because a build signed without it would silently lose the permissions.
+  - The application's identifier is fixed from this version, since the permissions and the settings folder belong to it.
+rationale: |
+  One solution, because the parts are of no use alone: a light cannot be added without the radio, the permission, the panel and the storage. The sandbox question, the one risk that could have changed the shape, was settled first.
+
+  Direct commands without a hardware address work on this family, so nothing that the sandbox blocks is needed. The protocol facts come from NeewerLite and Neewer-Bridge, both credited, and from the owner's test program, which drove two TL97C-2 lights.
+
+  Left to later work: tint, colour, choosing between one light and all for every setting, marking confirmed values, removing a light, and proof of reconnection, all in the task for full light control.
+links:
+  - target: TSK-FIRST-LIGHT.C1
+    type: derives-from
+  - target: TSK-FIRST-LIGHT.C2
+    type: derives-from
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: DEC-LIGHTS-LEFT-AS-FOUND
+    type: justified-by
+  - target: DEC-LOCAL-SIGNING-IDENTITY
+    type: justified-by
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: REQ-LIGHT-ADD.C1
+    type: targets
+  - target: REQ-LIGHT-ADD.C2
+    type: targets
+  - target: REQ-LIGHT-ADD.C3
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C1
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: targets
+  - target: OBL-LEAST-ACCESS.C1
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C2
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C1
+    type: targets
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: OBL-ACCESSIBLE-CONTROLS.C1
+    type: targets
+brief_confirmation:
+  confirmer: independent brief reviewer (opus)
+  fingerprint: e2e9e042bf8d9dc4f30e60d69a69ad6bf57b76430a16aa07cc0d0c799ea1cfe7
+  gating_profile: ""

@@ -1,7 +1,8 @@
 #!/bin/sh
-# Everything that must pass before a merge: privacy, the graph, the build and the tests.
-# A pass is remembered for the exact committed code and compiler, across all worktrees, so asking again is instant.
-# Quiet when it passes; prints only what failed. No lights, camera or network are used.
+# Everything that must pass before a merge: privacy, the graph, the tests, the finished application and its signing.
+# A pass is remembered for the exact committed code, compiler and macOS, across all worktrees, so asking again is instant.
+# Quiet when it passes; prints only what failed. It uses no lights, camera or network, and leaves the user's keychains
+# and dist/ alone.
 # `scripts/check test --filter NAME` runs only the named tests and remembers nothing.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -23,7 +24,7 @@ code() {
 passes="$(git rev-parse --path-format=absolute --git-common-dir)/halfstop-checks"
 key=""
 if [ -z "$(git status --porcelain)" ]; then
-  key="$(git rev-parse 'HEAD^{tree}')-$(swift --version 2>/dev/null | shasum | cut -c1-12)-$([ -x engine/staircase ] && echo graph || echo nograph)"
+  key="$(git rev-parse 'HEAD^{tree}')-$({ swift --version; sw_vers; } 2>/dev/null | shasum | cut -c1-12)-$([ -x engine/staircase ] && echo graph || echo nograph)"
   [ -e "$passes/$key" ] && { echo "check: passed earlier for this exact code"; exit 0; }
 fi
 
@@ -32,12 +33,16 @@ step() { # name, command...
   name="$1"; shift
   if "$@" >"$out/$name" 2>&1; then echo "ok" >"$out/$name.ok"; fi
 }
+app() { scripts/build-app --without-identity --output "$out/built" && scripts/test-app "$out/built/Halfstop.app"; }
 graph() { ./engine/staircase build ./specs && ./engine/staircase validate ./specs; }
 
 steps="privacy"
 step privacy scripts/public-clean tree &
 if [ -x engine/staircase ]; then steps="$steps graph"; step graph graph & fi
-if [ -e Package.swift ] || [ -e trial/Package.swift ]; then steps="$steps code"; step code code & fi
+steps="$steps code app signing"
+step code code &
+step app app &
+step signing scripts/test-app signing &
 wait
 
 failed=0

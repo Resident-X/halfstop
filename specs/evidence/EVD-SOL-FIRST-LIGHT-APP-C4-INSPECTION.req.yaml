@@ -1,0 +1,16 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-FIRST-LIGHT-APP.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-01T05:21:58.461217Z"
+artifact:
+  kind: external
+  reference: README.md
+  artifact_version: 9333139700a5f723180975e37498be4cac9ed628
+attested_by: crun-b390bef667ab8dd5
+links:
+  - target: SOL-FIRST-LIGHT-APP.C4
+    type: satisfies

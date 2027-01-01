@@ -1,0 +1,112 @@
+#!/bin/sh
+# Signs an application bundle with this Mac's own signing identity, so that macOS keeps the permissions the user gave
+# when the application is built again.
+#   sign-app APP                      with the lasting identity, which is made the first time
+#   sign-app --without-identity APP   without one, as the checks do
+# The identity is kept in its own folder, in a keychain that is never added to the user's list: the tools are run with
+# that folder as their home. $HALFSTOP_SIGNING_FOLDER replaces the folder, for the test.
+set -u
+umask 077
+lasting=yes
+[ "${1:-}" = --without-identity ] && { lasting=""; shift; }
+app="$(cd "${1:?which application?}" && pwd)" || exit 1
+entitlements="$(cd "$(dirname "$0")/.." && pwd)/App/Halfstop.entitlements"
+folder="${HALFSTOP_SIGNING_FOLDER:-$HOME/Library/Application Support/Halfstop Signing}"
+identity="$folder/identity"
+making="$folder/making"
+openssl=/usr/bin/openssl  # another one on the path may write a file that the keychain cannot read
+
+say() { echo "sign-app: $*" >&2; }
+
+bounded() { # seconds, command... : stops a command that waits for an answer on the screen
+  limit=$(($1 * 5)); shift
+  { "$@" <&3 3<&- & } 3<&0
+  running=$!
+  while kill -0 "$running" 2>/dev/null; do
+    [ "$limit" -gt 0 ] || { kill -9 "$running" 2>/dev/null; wait "$running" 2>/dev/null; say "gave up waiting for $1"; running=""; return 1; }
+    limit=$((limit - 1)); sleep 0.2
+  done
+  wait "$running"; result=$?; running=""
+  return $result
+}
+
+keychain() { # home, commands on standard input, so that no password is seen in the list of running programs
+  said="$(HOME="$1" bounded 30 /usr/bin/security -i 2>&1)" && [ -z "$said" ] && return
+  say "${said:-the keychain did not answer}"
+  return 1
+}
+
+open_keychain() { # home
+  password="$(cat "$1/password")" && [ -n "$password" ] && [ -f "$1/signing.keychain-db" ] || return 1
+  keychain "$1" <<END
+list-keychains -d user -s "$1/signing.keychain-db"
+unlock-keychain -p $password "$1/signing.keychain-db"
+END
+}
+
+fingerprint() { # home
+  HOME="$1" bounded 30 /usr/bin/security find-identity -p codesigning "$1/signing.keychain-db" </dev/null |
+    sed -n 's/^ *1) \([0-9A-F]\{40\}\) .*/\1/p' | head -1
+}
+
+make_identity() {
+  rm -rf "$making"  # left by a build that was stopped
+  mkdir -p "$making/Library/Preferences" && cd "$making" || return 1
+  password="$($openssl rand -hex 32)" && printf '%s' "$password" >password || return 1
+  printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=name' 'x509_extensions=use' '[name]' 'CN=Halfstop Local Signing' \
+    '[use]' 'basicConstraints=critical,CA:false' 'keyUsage=critical,digitalSignature' \
+    'extendedKeyUsage=critical,codeSigning' >request
+  $openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 36500 -config request -keyout key -out certificate 2>/dev/null &&
+    $openssl pkcs12 -export -inkey key -in certificate -name "Halfstop Local Signing" -passout file:password -out both.p12 &&
+    keychain "$making" <<END &&
+create-keychain -p $password "$making/signing.keychain-db"
+set-keychain-settings "$making/signing.keychain-db"
+END
+    open_keychain "$making" &&
+    HOME="$making" bounded 30 /usr/bin/security -i >/dev/null <<END
+import "$making/both.p12" -k "$making/signing.keychain-db" -f pkcs12 -P $password -T /usr/bin/codesign
+set-key-partition-list -S apple-tool:,apple: -s -k $password "$making/signing.keychain-db"
+END
+  made=$?
+  rm -f key certificate both.p12 request
+  cd "$folder" || return 1
+  [ "$made" = 0 ] && [ -n "$(fingerprint "$making")" ] && mv "$making" "$identity" && return
+  rm -rf "$making"
+  return 1
+}
+
+finish() {
+  [ -n "${running:-}" ] && kill -9 "$running" 2>/dev/null
+  [ -n "${locked:-}" ] && { rm -rf "$making"; rm -f "$folder/lock"; }
+}
+running=""; locked=""
+trap finish EXIT
+trap 'exit 1' HUP INT TERM
+
+without_identity() { codesign --force --sign - --timestamp=none --entitlements "$entitlements" "$app"; }
+[ -n "$lasting" ] || { without_identity; exit; }
+
+make_or_wait() {
+  mkdir -p "$folder" && chmod 700 "$folder" || return 1
+  # One build at a time, from any copy of the source.
+  tries=0
+  until shlock -f "$folder/lock" -p $$; do
+    tries=$((tries + 1)); [ "$tries" -lt 240 ] || { say "another build is still signing"; exit 1; }
+    sleep 0.5
+  done
+  locked=yes
+  [ -e "$identity" ] || make_identity
+}
+
+make_or_wait
+umask 022
+if [ ! -e "$identity" ]; then
+  say "no signing identity could be made, so macOS will ask for Bluetooth again after each build"
+  without_identity; exit
+fi
+# An identity that exists is never made again and never done without: either would lose the permissions.
+if open_keychain "$identity" && print="$(fingerprint "$identity")" && [ -n "$print" ] &&
+  HOME="$identity" bounded 60 /usr/bin/codesign --force --sign "$print" --keychain "$identity/signing.keychain-db" \
+    --timestamp=none --entitlements "$entitlements" "$app" </dev/null; then exit 0; fi
+say "the identity in \"$folder\" could not be used, so the application was not signed"
+exit 1

@@ -18,10 +18,10 @@ import os
 import re
 import sys
 
-# How a test is declared, with {fn} standing for its name. FILL IN when the stack is
-# chosen, so that a name which only appears in a comment or a call is refused.
-# Until then any whole-word occurrence of the name in the cited file passes.
-TEST_DECL = r"\b{fn}\b"
+# How a test is declared, with {fn} standing for its name, so that a name which only
+# appears in a comment or a call is refused: a Swift Testing function, whose @Test may
+# have arguments over several lines, or a shell function at the start of a line.
+TEST_DECL = r"(@Test\b(?:(?!\bfunc\b|@Test\b)[\s\S])*\bfunc {fn}\(|^{fn}\(\) *\{)"
 
 resp = json.load(open(sys.argv[1]))
 schema = json.load(open(sys.argv[2]))["data"]["output_schema"]

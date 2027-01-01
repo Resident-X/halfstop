@@ -5,13 +5,15 @@ title: The owner switches and dims a real light from a running application
 status: active
 priority: must
 level: task
-version: 1
-text: |
+version: 2
+text: |-
   The thinnest application that is of use: add a light, switch it on and off, and set its brightness and warmth, always at hand while working in something else. It remembers the added lights between launches. This is where the first permission is asked for, so it also covers how permissions are requested and what happens when one is declined.
 
   As the first code, it also sets up what later work relies on: a build with one command from a clean clone, a simulated light, checks that run on every pull request, and a local signing identity that stays the same between builds, because otherwise the operating system asks for the permissions again after each build.
 
   It finds out whether a sandboxed application can tell that another application is using a camera, which settles DEC-SANDBOX. Changing this later would be harder.
+
+  What only the owner can show is done in one sitting, when no other application uses a camera. On real lights: answer the Bluetooth question, tell two lights apart by flashing them, add one, and use its switch and sliders for a minute without the light dropping out. Then do the same from within another application, and once more after closing and reopening this one. With simulated lights: use the panel from the keyboard alone, and note how far one press of an arrow key moves a slider. Until that is recorded as evidence, the criteria that need it stay open.
 links:
   - target: DEL-LIGHT-CONTROL.C1
     type: derives-from

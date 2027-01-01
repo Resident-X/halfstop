@@ -1,0 +1,20 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C1-TEST
+type: evidence
+title: test evidence for SOL-FIRST-LIGHT-APP.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T05:21:58.109466Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/AddingTests.swift::bluetoothIsLeftAloneUntilTheUserStarts,aForgottenPermissionIsNotAskedForByItself,whatToDoIsSaidWhenBluetoothCannotBeUsed,supportedLightsAreOfferedInTime,nothingFoundIsSaidAtTheConfiguredTimeAndNotBefore,aHalfTypedNameIsKept,anAddedLightCanBeControlled
+    - Tests/HalfstopCoreTests/FlashTests.swift::aLightFlashesAndIsLeftAsItWas,anInterruptedFlashIsPutBack,aLightThatDoesNotAnswerIsNotFlashed,aLightLostInTheMiddleIsPutBackOrReported,aLightLostAgainWhileBeingPutBack,bluetoothOffInTheMiddleOfAFlash,aFlashWaitsForALostAnswer,anUnwantedLightIsLetGo,theUsersSwitchWinsOverPuttingBack,aLightThatStoppedHearingIsPutBackOrReported,aLightThatSaysItIsDifferentIsSwitchedAgain,aWrongReportOfAReturnDoesNotEndTheFlash,aDragDoesNotHoldUpPuttingBack,aLostLightIsReportedByItsTypedName
+    - Tests/HalfstopCoreTests/KeepingTests.swift::aSimulatedRunStartsAsItsOptionSays
+    - Tests/HalfstopCoreTests/ControlTests.swift::anUnwantedLightIsLeftAlone,quittingInTheMiddleOfADrag
+  artifact_version: 9333139700a5f723180975e37498be4cac9ed628
+attested_by: crun-b390bef667ab8dd5
+links:
+  - target: SOL-FIRST-LIGHT-APP.C1
+    type: satisfies
