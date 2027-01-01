@@ -76,7 +76,8 @@ import Testing
     }
 
     // DEC-OPEN-AFTER-LOGIN: there is nothing to offer while it is on or the system waits for the user.
-    @Test(arguments: [LoginStatus.on, .awaitingApproval]) func nothingIsOfferedThatIsChosenAlready(status: LoginStatus) throws {
+    @Test(arguments: [LoginStatus.on, .awaitingApproval])
+    func nothingIsOfferedThatIsChosenAlready(status: LoginStatus) throws {
         let item = SimulatedLoginItem()
         item.status = status
         #expect(try login(opened(item)).offer == nil)

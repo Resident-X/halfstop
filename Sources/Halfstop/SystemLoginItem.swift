@@ -1,7 +1,8 @@
 import HalfstopCore
 import ServiceManagement
 
-/// The application's place among the system's login items. Only a normal run may create this, as it changes the real list.
+/// The application's place among the system's login items. Only a normal run may create this, as it changes the real
+/// list.
 @MainActor final class SystemLoginItem: LoginItem {
     private let item = SMAppService.mainApp
 
