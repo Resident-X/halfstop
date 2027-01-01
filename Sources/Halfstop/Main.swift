@@ -103,10 +103,12 @@ struct WindowWatcher: NSViewRepresentable {
 
         required init?(coder: NSCoder) { nil }
 
-        /// The window offers Escape to the views in it whichever of them has the keyboard, also when none has.
+        /// The window offers Escape to the views in it whichever of them has the keyboard, also when none has. While letters
+        /// are being composed in a name, as in Japanese, Escape belongs to them.
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
             let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
-            guard event.keyCode == UInt16(kVK_Escape), modifiers.isEmpty else {
+            let isComposing = (window?.firstResponder as? NSTextView)?.hasMarkedText() ?? false
+            guard event.keyCode == UInt16(kVK_Escape), modifiers.isEmpty, !isComposing else {
                 return super.performKeyEquivalent(with: event)
             }
             escaped()

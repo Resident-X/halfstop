@@ -9,10 +9,13 @@
 
 ## I can't click "Add a Light" or "Add Another Light"
 
-Halfstop can't look for lights while Bluetooth is off or not allowed. The panel says which it is.
+Halfstop can't look for lights while Bluetooth is off or not allowed. Do what the message in the panel says:
 
-Click the button under that message, **Open System Settings** or **Ask Again**. The steps for
-[a permission](#halfstop-says-bluetooth-isnt-allowed) and for [Bluetooth](#halfstop-says-bluetooth-is-off) are below.
+- If it shows **Open System Settings**, follow the steps for [a permission](#halfstop-says-bluetooth-isnt-allowed) or
+  for [Bluetooth](#halfstop-says-bluetooth-is-off).
+- If it shows **Ask Again**, click that.
+- If macOS is asking, choose **Allow**.
+
 You can add a light again as soon as Bluetooth is ready.
 
 ## Halfstop says Bluetooth isn't allowed
