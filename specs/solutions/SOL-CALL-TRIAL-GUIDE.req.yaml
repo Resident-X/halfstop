@@ -1,0 +1,53 @@
+id: SOL-CALL-TRIAL-GUIDE
+type: deliverable
+category: solution
+title: A guided trial shows the owner how observing affects a real call
+status: active
+version: 1
+text: |-
+  A guide the owner runs on their own Mac leads them step by step through trying each way of observing a camera during a call, testing whether the end of the call is noticed and whether colour survives in a dim room, keeps their answers, and reports which option the rule fixed beforehand gives.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL.C1
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C2
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C3
+    type: derives-from
+  - target: TSK-CALL-OBSERVATION-TRIAL.C4
+    type: derives-from
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+design_question_answers:
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: new-condition
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: whole-set
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: served-statement
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C1
+    class: existing-capability
+  - answered_by: SOL-CALL-TRIAL-GUIDE.C4
+    class: consumer-intent
+interfaces:
+  - scripts/check
+  - the shared git directory, where scripts/flight keeps its log; the findings are kept there as halfstop-call-trial.json
+locus:
+  - marking: created
+    ref: 'trial/ (self-contained throwaway Swift package: pure trial logic with injected camera, signals, answers and time, plus a thin terminal program)'
+  - marking: created
+    ref: scripts/call-trial
+  - marking: existing
+    ref: scripts/check (also tests trial/)
+plan_provenance:
+  approved_plan_id: PLAN-TSK-CALL-OBSERVATION-TRIAL-1
+  target: TSK-CALL-OBSERVATION-TRIAL

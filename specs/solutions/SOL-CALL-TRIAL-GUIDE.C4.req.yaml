@@ -1,0 +1,12 @@
+id: SOL-CALL-TRIAL-GUIDE.C4
+type: criterion
+title: The result follows the decision's rule
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The guide names an option only when every answer the rule needs is there. It names brief repeated observation if no disturbance was seen on the built-in and on the external camera and the end of the call was noticed on both; otherwise continuous sharing, on the same two conditions; otherwise calibrating before the call only, saying that holding the look during a call has to be reconsidered. Missing, "not sure" or not-counted answers give "not finished" and name the next step. "Not finished" ends only when those answers have been given, and is shown each time the guide reports the result. Only one guide runs at a time: a second one says so and stops, leaving the kept answers unchanged. The result lists the findings it rests on, in plain words that the owner can follow without reading the decision or the code. The dim-room finding is reported beside the result and never changes the option; if colour does not survive, the result says that holding skin colour in a dim room has to be reconsidered. Out of scope: recording the choice in the decision, which the owner's real findings settle.
+links:
+  - target: SOL-CALL-TRIAL-GUIDE
+    type: criterion-of
