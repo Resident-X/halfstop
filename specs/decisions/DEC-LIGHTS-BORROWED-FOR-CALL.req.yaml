@@ -33,7 +33,7 @@ text: |
 
   When a call ends:
   - A light that the user sets by hand after the last selected camera has stopped is the user's. If the call then ends, it is left as the user set it and is owed nothing. If a camera is in use again within the hold, it counts as set by hand during the call and returns at the end. A control still held when the return falls due counts as being set.
-  - A light that was on gets back the setting noted, in white or in colour. If it was never known, the light stays at what it has, because there is nothing to return to. The same holds for a light that was off.
+  - A light that was on gets back the setting noted, in white or in colour. If it was never known, the light stays at what it has, because there is nothing to return to. If the user has set it during the call, it returns with what they set, so that the panel shows what the light gives. The same holds for a light that was off.
   - A light that was off is switched off. The panel shows the setting noted, and the light takes it when the user next switches it on.
   - A return is done when the light itself, asked afterwards, says that it is on or off as noted. Until then it is tried again, because a command that was sent may not have arrived.
   - A light that cannot be reached at that moment is owed its return. It returns when it is next reached, unless the user has set it since or a new call has started. A new call keeps the older note.
