@@ -7,7 +7,7 @@ version: 3
 text: |
   The first version of the application: a native menu bar application that adds, switches, dims and warms TL97C lights, with a simulated light and a build that needs only Apple's command line tools.
 
-  It serves two people. Someone with new lights and no interest in the subject (PER-NEW-OWNER) finds and adds them, in words that need no knowledge of Bluetooth. Someone about to take a call, or on one (PER-CALLER), switches, dims and warms them from the menu bar without leaving the application in front.
+  It serves two people. The new owner, who has lights and no interest in the subject, finds and adds them, in words that need no knowledge of Bluetooth. The caller, about to take a call or on one, switches, dims and warms them from the menu bar without leaving the application in front.
 
   Shape, all new, since the repository holds no code yet:
   - One Swift package at the repository root, for macOS 14 or later, with a library, a thin application and the library's tests.
