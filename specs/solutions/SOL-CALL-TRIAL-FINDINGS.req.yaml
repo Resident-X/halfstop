@@ -42,3 +42,7 @@ links:
     type: justified-by
   - target: DEF-CAMERA-IN-USE
     type: uses-term
+brief_confirmation:
+  confirmer: independent brief reviewer (claude-opus-5-6)
+  fingerprint: d3ba415110849d4c6ba158d2b2c1832ccec0fe1096498d274deda8cb2691ac3e
+  gating_profile: ""
