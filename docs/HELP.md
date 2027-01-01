@@ -19,18 +19,14 @@ If it says "Waiting for Bluetooth", Bluetooth is [off](#halfstop-says-bluetooth-
 2. Close the Neewer app on your phone.
 3. Wait a few seconds. The light comes back by itself.
 
-If the light is on when it comes back, it takes the values shown for it. If it says "Not set", it stays as it is.
-Halfstop switches it off in these cases:
+If the light is on when it comes back, it takes the values shown for it. If it says "Not set", it stays as it is. If the
+light is off when it comes back, it stays off. It takes the values shown when you next switch it on.
 
-- You switched it off in Halfstop just as it was lost.
-- You switched it off during a call that is still going.
+Halfstop switches a light that comes back in these cases:
 
-If the light is off when it comes back, it stays off. It takes the values shown when you next switch it on. Halfstop
-switches it on in these cases:
-
-- A call needs it.
-- You switched it on in Halfstop just as it was lost.
-- You set it yourself during a call that is still going, and it was on when it was lost.
+- A call needs it. Halfstop switches it on.
+- You switched it in Halfstop just as it was lost. Halfstop switches it as you did.
+- You set or added it yourself during a call that is still going. Halfstop switches it on or off, as you left it.
 
 If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call.
 

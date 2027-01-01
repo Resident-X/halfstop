@@ -531,6 +531,25 @@ import Testing
         #expect(bench.commands(to: light) == (chosen == .off ? [Wire.off] : [Wire.on, Wire.white(75, 5600)]))
     }
 
+    // DEC-RETURNING-LIGHT: a light lost in the middle of a flash and added meanwhile is as it was before the flash, whichever
+    // half of the flash it was lost in.
+    @Test(arguments: [true, false], [300, 800]) func aLightLostDuringItsFlashIsAddedDuringACall(wasOn: Bool, after: Int) throws {
+        let light = SimulatedLight("1", isOn: wasOn), other = SimulatedLight("2")
+        let bench = try Bench([light, other], added: [ManagedLight(id: other.id, name: "B")])
+        bench.app.panelOpened()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.perform(.addLight)
+        bench.wait(100)
+        bench.app.perform(.flash(light.id))
+        bench.wait(after)
+        lose(bench, light)
+        bench.app.perform(.add(light.id))
+        bringBack(bench, light, isOn: light.isOn)
+        bench.wait(1000)
+        #expect(isInReach(bench, light) && light.isOn == wasOn && bench.row(light)?.power.isOn == wasOn)
+    }
+
     // DEC-RETURNING-LIGHT: this holds until the light confirms it, also if it is lost once more before that, and also for a
     // light set after the camera stopped, until the call ends. The panel shows the light as it is to be.
     @Test(arguments: [true, false]) func aLightSetDuringACallIsLostTwice(inHold: Bool) throws {
