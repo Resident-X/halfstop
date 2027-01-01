@@ -258,16 +258,13 @@ import Testing
     @Test func whatThePanelSaysAboutTheSetting() throws {
         let lit = SimulatedLight("1", isOn: true), nothing = SimulatedLight("2", isOn: true)
         let bench = try Bench.controlling([lit, nothing], settings: [warm, LightSetting(brightness: 0)])
-        #expect(try setting(bench).text == """
-            Calls use the default setting: 30% and daylight white. \
-            To use your own, set your lights as you like them, then click Keep for Calls.
-            """)
+        #expect(try setting(bench).text
+            == "Calls use 30% and daylight white. Or set your lights and click Keep for Calls.")
         #expect(try setting(bench).keep.title == "Keep for Calls")
         #expect(try setting(bench).keep.spokenValue == "Calls use the default setting")
         bench.app.perform(.keepForCalls)
-        #expect(try setting(bench).text == """
-            Calls use your own setting. To change it, set your lights as you like them, then click Keep for Calls.
-            """)
+        #expect(try setting(bench).text
+            == "Calls use your own setting. To change it, set your lights and click Keep for Calls.")
         #expect(try setting(bench).notes == ["B stays off."])
         #expect(try setting(bench).keep.spokenValue == "Calls use your own setting")
         #expect(try setting(bench).useDefault?.title == "Use the Default")

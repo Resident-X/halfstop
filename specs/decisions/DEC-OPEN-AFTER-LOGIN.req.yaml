@@ -29,7 +29,7 @@ rationale: |
   ## Trade-offs
   A kept copy of the choice would show an answer sooner, and would be wrong as soon as the user changes the list in System Settings.
 
-  The offer stands in the panel and sends no message. A user who never opens the panel after adding a light does not see it. They add the light in the panel, so they see it then.
+  The offer stands in the panel and sends no message. A user who never opens the panel after adding a light does not see it. They add the light in the panel, so they see it then. It stands beside the switch that it is about. With several lights on a small screen that can be below the part of the panel that shows at first. That is accepted, because the offer stays until it is answered, and the texts above it are kept short.
 
   Keeping macOS from opening it again means that a user who leaves it open, and has not chosen this, has to start it after a restart. That is what "until the user chooses it" means.
 
