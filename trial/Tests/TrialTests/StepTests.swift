@@ -84,6 +84,16 @@ func disturbanceCountsOnlyWhenItWasReallySeen(reply: String, pictures: Bool, los
   #expect(mac.answers[1].step.test == (outcome == .notCounted ? .disturbance : .end))
 }
 
+// REQ-CALL-LIGHTS-RETURN.C3: the guide's own use takes 2 seconds to clear, and never passes for the other application's.
+@Test func lostCameraIsSeenOnceOwnUseHasCleared() {
+  let mac = SimulatedMac(briefFailed)
+  mac.onSay = { if $0.contains("using the built-in camera now") { mac.inCall = false } }
+  mac.replies["Was the call disturbed"] = ["yes"]
+  mac.run()
+  #expect(mac.saidAt("Was the call disturbed")! - mac.openings[0].to! == 2_000)
+  #expect(mac.newAnswers.first?.reasons == [.cameraLost])
+}
+
 // DEC-CAMERA-OBSERVATION: an observation has no pictures when none came for 5 seconds.
 @Test(arguments: [(5_000, true), (5_100, false)])
 func picturesAreGivenFiveSeconds(firstAfter: Int, arrived: Bool) {

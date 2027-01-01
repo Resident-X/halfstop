@@ -105,7 +105,7 @@ final class SimulatedMac: Desk {
   func reads(_ sign: Sign, _ camera: Listed) -> Bool {
     // REQ-CALL-LIGHTS-RETURN.C3: the guide's own use must never pass for another application's.
     if sign == .running, isOpen { Issue.record("read while the guide itself used the camera") }
-    let ownUse = now < (openings.last?.to ?? .min / 2) + 1_500
+    let ownUse = now < (openings.last?.to ?? .min / 2) + 2_000
     return self.sign(sign) ?? (othersUse || (sign == .running && ownUse))
   }
 
