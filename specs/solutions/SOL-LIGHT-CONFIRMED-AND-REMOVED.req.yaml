@@ -48,6 +48,10 @@ links:
     type: justified-by
   - target: DEC-LIGHTS-BORROWED-FOR-CALL
     type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, independent brief reviewer
+  fingerprint: 67959a2456567a94466b3722eb45564aff07b81669a9dc1e5c50580b97ad320c
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
     class: new-condition
