@@ -107,6 +107,8 @@ import Testing
         bench.wait(0)
         #expect(bench.radio.isLooking)
         #expect(bench.offers.map(\.name) == ["Lef", "Light 2"])
+        bench.wait(10_000)
+        #expect(bench.panel.search?.text == Texts.offerHelp)
         bench.app.rename(second.id, to: "Light 1")
         bench.app.perform(.add(second.id))
         #expect(bench.offers.map(\.name) == ["Lef"])

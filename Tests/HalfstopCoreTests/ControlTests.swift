@@ -4,7 +4,8 @@ import Testing
 @MainActor struct ControlTests {
     private let low = White(brightness: 20, kelvin: 4000), high = White(brightness: 61, kelvin: 5000)
 
-    // REQ-LIGHT-MANUAL-CONTROL.C1: each setting a light offers reaches it as the bytes it understands.
+    // REQ-LIGHT-MANUAL-CONTROL.C1: each setting the panel offers, across the whole range, reaches the light as the bytes it
+    // understands.
     @Test func everySettingIsSentExactly() throws {
         let light = SimulatedLight("1")
         let bench = try Bench.controlling([light], white: [White(brightness: 7, kelvin: 2500)])
@@ -13,12 +14,15 @@ import Testing
         #expect(bench.bytes(to: light) == [Wire.on, Wire.white(7, 2500)])
         bench.forget()
         var expected: [[UInt8]] = []
-        for brightness in 0...100 {
+        let brightnesses = try #require(bench.slider(light.brightnessControl)?.range)
+        let warmths = try #require(bench.slider(light.warmthControl)?.range)
+        #expect(brightnesses == 0...100 && warmths == 2500...8500)
+        for brightness in Int(brightnesses.lowerBound)...Int(brightnesses.upperBound) {
             bench.app.change(light.brightnessControl, to: Double(brightness))
             bench.wait(60)
             expected.append(Wire.white(brightness, 2500))
         }
-        for kelvin in stride(from: 2600, through: 8500, by: 100) {
+        for kelvin in stride(from: Int(warmths.lowerBound) + 100, through: Int(warmths.upperBound), by: 100) {
             bench.app.change(light.warmthControl, to: Double(kelvin))
             bench.wait(60)
             expected.append(Wire.white(100, kelvin))
@@ -77,6 +81,7 @@ import Testing
         let bench = try Bench.controlling([one, two, three, away], white: [low, high, nil, White(brightness: 99, kelvin: 2500)])
         let all = ControlID(.all, .brightness)
         #expect(bench.slider(all)?.valueText == "Mixed, 41%")
+        #expect(bench.slider(all)?.range == 0...100)
         #expect(bench.panel.all?.power.isOn == true)
 
         bench.app.change(all, to: 50)

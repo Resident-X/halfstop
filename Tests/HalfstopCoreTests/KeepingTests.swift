@@ -58,6 +58,7 @@ import Testing
 
     // REQ-SETTINGS-KEPT.C1: settings that cannot be read are kept aside and the user is told, until the panel was seen.
     @Test(arguments: [("{", true), (#"{"version": 2, "lights": []}"#, true), ("", true),
+                      (#"{"version": 1, "lights": [{"id": "1", "name": "A"}, {"id": "1", "name": "B"}]}"#, true),
                       (#"{"version": 1, "lights": []}"#, false)])
     func unreadableSettingsAreSetAside(text: String, canRead: Bool) throws {
         let store = MemoryStore([UInt8](text.utf8))
