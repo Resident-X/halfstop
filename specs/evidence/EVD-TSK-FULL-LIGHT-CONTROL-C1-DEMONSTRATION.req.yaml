@@ -1,0 +1,21 @@
+id: EVD-TSK-FULL-LIGHT-CONTROL-C1-DEMONSTRATION
+type: evidence
+title: 'Hardware-tested: colour and brightness worked on two real lights, and the tint went the wrong way'
+status: active
+version: 1
+result: fail
+method: demonstration
+observed_at: "2027-01-01T12:30:00Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 57d35516b4e4ea03ab403dbf4e18336b0faac72b
+text: |
+  Hardware-tested, on two real TL97C-2 lights, with the application built by scripts/build-app. The time is approximate. The owner followed written steps: move the tint of one light to each end and back while the other light stays as it is; set red, green and blue and the strength on the same light; set a colour for both lights with All Lights; give the lights different brightness, dim them together and use Match; change a light while another application is in front.
+
+  The tint was reversed. The light turned greener at the Magenta end and redder at the Green end. The owner reported that each light was controlled separately and that everything else worked.
+
+  Not among the steps: the tint of both lights in one action.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C1
+    type: satisfies
