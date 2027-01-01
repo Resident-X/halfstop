@@ -51,6 +51,7 @@ struct HalfstopApp: App {
         model = PanelModel(LightController(
             radio: simulation?.radio(scheduler) ?? BluetoothRadio(),
             cameras: pretended ?? CameraWatch(),
+            login: simulation == nil ? SystemLoginItem() : SimulatedLoginItem(),
             scheduler: scheduler,
             store: simulation?.store() ?? SettingsFile(),
             isSimulated: simulation != nil,
@@ -62,6 +63,8 @@ struct HalfstopApp: App {
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Info.plist says the same; this covers a run without the bundle.
         NSApplication.shared.setActivationPolicy(.accessory)
+        // Otherwise macOS opens it after login if it was open at logout, also for a user who has not chosen that.
+        NSApplication.shared.disableRelaunchOnLogin()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

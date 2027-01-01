@@ -56,6 +56,10 @@ struct PanelView: View {
                 Divider()
                 CallsView(calls: calls, controller: controller)
             }
+            if let login = panel.login {
+                Divider()
+                LoginView(login: login, controller: controller)
+            }
             if let shortcut = panel.shortcut { QuietText(shortcut) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -237,6 +241,34 @@ private struct CallsView: View {
             }
             if let button = calls.pretendCall { PanelButton(button, controller) }
             if let text = calls.onForCall { BodyText(text) }
+        }
+    }
+}
+
+private struct LoginView: View {
+    let login: LoginSection
+    let controller: LightController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle(isOn: Binding { login.isOn } set: { controller.setOpensAfterLogin($0) }) {
+                Text(login.title).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .accessibilityLabel(login.title)
+            .accessibilityValue(login.spokenValue)
+            if let notice = login.notice {
+                BodyText(notice.text)
+                if let button = notice.button { PanelButton(button, controller) }
+            }
+            if let offer = login.offer {
+                BodyText(offer.text)
+                HStack {
+                    PanelButton(offer.accept, controller)
+                    PanelButton(offer.decline, controller)
+                }
+            }
         }
     }
 }

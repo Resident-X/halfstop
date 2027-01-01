@@ -101,7 +101,8 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let light = SimulatedLight("1"), clock = SimulatedClock(), file = SettingsFile(folder: folder)
-        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: SimulatedCameras(), scheduler: clock, store: file)
+        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: SimulatedCameras(),
+                                  login: SimulatedLoginItem(), scheduler: clock, store: file)
         app.panelOpened()
         app.perform(.addLight)
         clock.advance(milliseconds: 0)
@@ -150,7 +151,8 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         for run in [simulation, .ready, simulation] {
             let clock = SimulatedClock()
-            let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(), scheduler: clock, store: run.store(in: folder))
+            let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(),
+                                      login: SimulatedLoginItem(), scheduler: clock, store: run.store(in: folder))
             app.panelOpened()
             app.perform(.addLight)
             if run != .ready { #expect(app.panel.notices.map(\.button?.title) == [button]) }

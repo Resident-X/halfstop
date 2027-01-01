@@ -41,6 +41,7 @@
 
     private let radio: any Radio
     private let cameras: any Cameras
+    private let loginItem: any LoginItem
     private let scheduler: any Scheduler
     private let store: any SettingsStore
     private let isSimulated: Bool
@@ -71,6 +72,12 @@
     private var holding: (any Cancellable)?
     private var nextReading: (any Cancellable)?
 
+    /// As the system said last.
+    private var login = LoginStatus.off
+    /// What the system refused last: switching opening after login on, or off.
+    private var refusedLogin: Bool?
+    private var hasAnsweredLoginOffer = false
+
     private var isPanelOpen = false
     private var isAdding = false
     private var isAsking = false
@@ -84,11 +91,12 @@
 
     /// `openPage` opens the page of System Settings for an action that names one. `quit` asks the application to quit.
     /// `pretendCall` starts or ends the call of a simulated run.
-    public init(radio: any Radio, cameras: any Cameras, scheduler: any Scheduler, store: any SettingsStore,
-                isSimulated: Bool = false, openPage: @escaping (PanelAction) -> Void = { _ in },
+    public init(radio: any Radio, cameras: any Cameras, login: any LoginItem, scheduler: any Scheduler,
+                store: any SettingsStore, isSimulated: Bool = false, openPage: @escaping (PanelAction) -> Void = { _ in },
                 quit: @escaping () -> Void = {}, pretendCall: (() -> Void)? = nil) {
         self.radio = radio
         self.cameras = cameras
+        loginItem = login
         self.scheduler = scheduler
         self.store = store
         self.isSimulated = isSimulated
@@ -97,6 +105,7 @@
         self.pretendCall = pretendCall
         panel = PanelState(addButton: ButtonState(Texts.addFirst, .addLight), quitButton: ButtonState(Texts.quit, .quit))
         load()
+        readLogin()
         cameras.onChange = { [weak self] in
             self?.readCameras()
             self?.publish()
@@ -111,7 +120,9 @@
     // MARK: The panel opens and closes, the computer sleeps, and the application quits
 
     public func panelOpened() {
-        guard !isPanelOpen, !isQuitting else { return }
+        guard !isQuitting else { return }
+        readLogin()
+        guard !isPanelOpen else { return publish() }
         readCameras()  // first, as a camera that is gone keeps its place only while the panel is open
         isPanelOpen = true
         radioChanged()
@@ -203,7 +214,7 @@
             settleSearch()
         case .askForBluetooth:
             openRadio(userAgreed: true)
-        case .openBluetoothPrivacy, .openBluetoothSettings:
+        case .openBluetoothPrivacy, .openBluetoothSettings, .openLoginItems:
             openPage(action)
         case .flash(let id):
             flash(id)
@@ -219,6 +230,11 @@
             keepForCalls()
         case .useDefaultForCalls:
             for index in lights.indices { lights[index].part = nil }
+            save()
+        case .openAfterLogin:
+            askToOpenAfterLogin(true)
+        case .declineLoginOffer:
+            hasAnsweredLoginOffer = true
             save()
         case .quit:
             quit()
@@ -256,6 +272,13 @@
         guard !isQuitting else { return }
         updateCalls { $0.select(camera, isSelected) }
         readCameras()
+        publish()
+    }
+
+    public func setOpensAfterLogin(_ isOn: Bool) {
+        guard !isQuitting else { return }
+        askToOpenAfterLogin(isOn)
+        held = nil
         publish()
     }
 
@@ -553,6 +576,22 @@
         }
     }
 
+    // MARK: After login
+
+    /// The user can change it in System Settings at any time, so it is asked for whenever they may look at it.
+    private func readLogin() {
+        login = loginItem.status
+        if refusedLogin == (login == .on) { refusedLogin = nil }  // it has come about after all
+    }
+
+    private func askToOpenAfterLogin(_ isOn: Bool) {
+        hasAnsweredLoginOffer = true
+        save()
+        loginItem.setOn(isOn)
+        readLogin()
+        refusedLogin = login == (isOn ? .off : .on) ? isOn : nil
+    }
+
     // MARK: Adding
 
     private func flash(_ id: LightID) {
@@ -692,6 +731,7 @@
             let settings = try Settings(bytes: bytes)
             lights = settings.lights
             calls = CallRules(settings.calls ?? KeptCalls(), lights: lights.map(\.id))
+            hasAnsweredLoginOffer = settings.hasAnsweredLoginOffer ?? false
         } catch {
             do {
                 try store.setAside()
@@ -705,7 +745,8 @@
     private func save() {
         guard saving != .blocked else { return }
         do {
-            try store.write(Settings(lights: lights, calls: calls.kept).bytes())
+            try store.write(Settings(lights: lights, calls: calls.kept,
+                                     hasAnsweredLoginOffer: hasAnsweredLoginOffer).bytes())
             saving = .works
         } catch {
             saving = .failed
@@ -749,6 +790,7 @@
         }
         panel.search = held.map(\.search) ?? (isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil)
         panel.calls = lights.isEmpty ? nil : callsSection()
+        panel.login = held.map(\.login) ?? loginSection(isSearching: panel.search != nil)
         panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
     }
@@ -805,6 +847,29 @@
             text: hasOwn ? Texts.usesOwn : Texts.usesDefault, notes: notes, keep: keep,
             useDefault: hasOwn ? ButtonState(Texts.useDefault, .useDefaultForCalls, spokenName: Texts.spokenUseDefault,
                                              spokenValue: value) : nil)
+    }
+
+    private func loginSection(isSearching: Bool) -> LoginSection? {
+        guard !lights.isEmpty || login == .on else { return nil }
+        let notice: Notice? = switch login {
+        case .awaitingApproval:
+            Notice(text: Texts.loginAwaitsApproval, button: ButtonState(Texts.openSettings, .openLoginItems))
+        case .off where refusedLogin == true:
+            Notice(text: Texts.loginRefused)
+        case .on where refusedLogin == false:
+            Notice(text: Texts.loginStaysOn, button: ButtonState(Texts.openSettings, .openLoginItems))
+        case .on, .off:
+            nil
+        }
+        let isOffered = !hasAnsweredLoginOffer && !isSearching && login == .off
+        return LoginSection(
+            title: Texts.opensAfterLogin, isOn: login == .on,
+            spokenValue: login == .on ? Texts.switchedOn : Texts.switchedOff, notice: notice,
+            offer: !isOffered ? nil : LoginSection.Offer(
+                text: Texts.offerLogin,
+                accept: ButtonState(Texts.acceptLogin, .openAfterLogin, spokenValue: Texts.notAnswered),
+                decline: ButtonState(Texts.declineLogin, .declineLoginOffer, spokenName: Texts.spokenDeclineLogin,
+                                     spokenValue: Texts.notAnswered)))
     }
 
     private func notices() -> [Notice] {

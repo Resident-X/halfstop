@@ -26,12 +26,15 @@ public struct Settings: Equatable, Sendable, Codable {
     public var lights: [ManagedLight]
     /// Nothing in a file from before calls were followed. Parts added later have to be optional too.
     var calls: KeptCalls?
+    /// Nothing until the user has answered the offer to open the application after login. The system keeps the choice.
+    var hasAnsweredLoginOffer: Bool?
 
     public init(lights: [ManagedLight] = []) { self.lights = lights }
 
-    init(lights: [ManagedLight], calls: KeptCalls) {
+    init(lights: [ManagedLight], calls: KeptCalls, hasAnsweredLoginOffer: Bool) {
         self.lights = lights
         self.calls = calls
+        self.hasAnsweredLoginOffer = hasAnsweredLoginOffer ? true : nil
     }
 
     public init(bytes: [UInt8]) throws {

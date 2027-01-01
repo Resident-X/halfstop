@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
-    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call }
+    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call, offer }
 
     static func writeIfAsked() -> Bool {
         let arguments = CommandLine.arguments
@@ -39,13 +39,15 @@ import SwiftUI
                                    access: scene == .declined ? .declined : .allowed)
         let cameras = SimulatedCameras([Camera(id: CameraID("1"), name: "FaceTime HD Camera"),
                                         Camera(id: CameraID("2"), name: "Desk camera")])
-        let controller = LightController(radio: radio, cameras: cameras, scheduler: clock, store: MemoryStore())
+        let controller = LightController(radio: radio, cameras: cameras, login: SimulatedLoginItem(), scheduler: clock,
+                                         store: MemoryStore())
         controller.hasShortcut = true
         controller.panelOpened()
+        if scene != .offer { controller.perform(.declineLoginOffer) }
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)
         if scene == .search { clock.advance(milliseconds: 10_000) }
-        if [.lights, .white, .colour, .lost, .call].contains(scene) {
+        if [.lights, .white, .colour, .lost, .call, .offer].contains(scene) {
             for (light, name) in zip(lights, ["Left", "Right"]) {
                 controller.rename(light.id, to: name)
                 controller.perform(.add(light.id))

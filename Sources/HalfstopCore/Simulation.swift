@@ -279,3 +279,14 @@
         (aside, bytes) = (bytes, nil)
     }
 }
+
+/// A list of login items that only this run knows. It can refuse, as the system's can.
+@MainActor public final class SimulatedLoginItem: LoginItem {
+    public var status = LoginStatus.off
+    /// What the status is after asking for it on, and after asking for it off.
+    public var whenAskedOn = LoginStatus.on
+    public var whenAskedOff = LoginStatus.off
+
+    public init() {}
+    public func setOn(_ isOn: Bool) { status = isOn ? whenAskedOn : whenAskedOff }
+}

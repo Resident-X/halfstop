@@ -11,6 +11,9 @@ public enum PanelAction: Hashable, Sendable {
     case match
     /// Keeps the lights as the panel shows them as the user's own setting for calls, or returns to the default.
     case keepForCalls, useDefaultForCalls
+    /// The two answers to the offer to open the application after login.
+    case openAfterLogin, declineLoginOffer
+    case openLoginItems
     case quit
 }
 
@@ -163,6 +166,22 @@ public struct CallsSection: Equatable, Sendable {
     public let pretendCall: ButtonState?
 }
 
+/// Whether the application opens after login, as the system has it.
+public struct LoginSection: Equatable, Sendable {
+    public struct Offer: Equatable, Sendable {
+        public let text: String
+        public let accept: ButtonState
+        public let decline: ButtonState
+    }
+    public let title: String
+    public let isOn: Bool
+    public let spokenValue: String
+    /// What to do where the system does not do as the user asked.
+    public let notice: Notice?
+    /// Until the user has answered it.
+    public let offer: Offer?
+}
+
 public struct PanelState: Equatable, Sendable {
     public var simulationNote: String?
     public var notices: [Notice] = []
@@ -173,6 +192,8 @@ public struct PanelState: Equatable, Sendable {
     public var search: SearchSection?
     /// Nothing while there is no light that a call could light.
     public var calls: CallsSection?
+    /// Nothing while there is no light, unless it is on.
+    public var login: LoginSection?
     /// Names the keyboard shortcut, if there is one.
     public var shortcut: String?
     public var addButton: ButtonState

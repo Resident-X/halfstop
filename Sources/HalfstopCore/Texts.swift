@@ -98,6 +98,21 @@ enum Texts {
     static let startPretendCall = "Start a Pretend Call"
     static let endPretendCall = "End the Pretend Call"
 
+    // After login
+    static let opensAfterLogin = "Open after login"
+    static let offerLogin = "Open Halfstop after login, so your lights come on without you starting it?"
+    static let acceptLogin = "Open After Login"
+    static let declineLogin = "No Thanks"
+    static let spokenDeclineLogin = "No thanks, don't open Halfstop after login"
+    static let notAnswered = "Not chosen yet"
+    static let loginAwaitsApproval = """
+        Halfstop is switched off under Login Items in System Settings. Switch it on there to open it after login.
+        """
+    static let loginRefused = """
+        macOS didn't allow this. Move Halfstop to the Applications folder, open it there, and try again.
+        """
+    static let loginStaysOn = "Switch Halfstop off under Login Items in System Settings."
+
     // Lights
     static let allLights = "All Lights"
     static let lookingForLight = "Looking for this light…"
