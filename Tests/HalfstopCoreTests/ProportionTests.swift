@@ -36,6 +36,9 @@ import Testing
             #expect(zip(lights, levels).allSatisfy { ($0.brightness ?? $1) == $1 }, "\(value)")
             #expect(bench.levels == levels.map { "\($0)%" }, "\(value)")
         }
+        let (nearlyDark, _) = try lit(1, 0)
+        nearlyDark.app.change(all, to: 50)
+        #expect(nearlyDark.levels == ["50%", "0%"])
         let (two, _) = try lit(100, 1)
         two.app.change(all, to: 1)
         #expect(two.panel.all?.match?.isEnabled == false)
@@ -320,20 +323,22 @@ import Testing
         bench.wait(0)
         change(bench)
         #expect(bench.levels == ["80%", "40%", "80%", "90%"])
-        // Filled in at 0, it rises with the brightest, and a light that was away meanwhile still has its part.
-        let (dark, lights) = try lit(80, 40, nil)
-        dark.radio.move(lights[2], inRange: false)
-        dark.wait(0)
-        dark.app.change(all, to: 0)
-        dark.radio.move(lights[2], inRange: true)
-        dark.radio.move(lights[1], inRange: false)
-        dark.wait(2000)
-        change(dark)
-        #expect(dark.levels == ["0%", "0%", "0%"])
-        dark.radio.move(lights[1], inRange: true)
-        dark.wait(2000)
-        dark.app.change(all, to: 80)
-        #expect(dark.levels == ["80%", "40%", "80%"])
+        // Filled in at 0 or 1, it rises with the brightest, and a light that was away meanwhile still has its part.
+        for dimmed in [0, 1] {
+            let (dark, lights) = try lit(80, 40, nil)
+            dark.radio.move(lights[2], inRange: false)
+            dark.wait(0)
+            dark.app.change(all, to: Double(dimmed))
+            dark.radio.move(lights[2], inRange: true)
+            dark.radio.move(lights[1], inRange: false)
+            dark.wait(2000)
+            change(dark)
+            #expect(dark.levels == Array(repeating: "\(dimmed)%", count: 3))
+            dark.radio.move(lights[1], inRange: true)
+            dark.wait(2000)
+            dark.app.change(all, to: 80)
+            #expect(dark.levels == ["80%", "40%", "80%"])
+        }
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C4: a saved level is believed only if it is what the saved brightness shows. Otherwise the
