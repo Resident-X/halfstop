@@ -1,0 +1,17 @@
+id: EVD-SOL-PANEL-SHORTCUT-C3-INSPECTION
+type: evidence
+title: The README, the help and the picture name the shortcut
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-01T08:24:53Z"
+artifact:
+  kind: external
+  reference: docs/HELP.md
+  artifact_version: d74bd663e8d2b51addab344d8cdc84e00e0a570e
+text: |
+  README.md, docs/HELP.md and docs/images/panel.png were read at this version. The README and the help describe the shortcut and closing with Escape. The help says what to do when the shortcut does not work, which key to use on a keyboard with its letters in another order, and why a light cannot be added while Bluetooth is off or not allowed. The picture shows the line that names the shortcut. The README says that the shortcut has not been pressed in the finished application and that macOS 14 and 15 have not been tried.
+links:
+  - target: SOL-PANEL-SHORTCUT.C3
+    type: satisfies

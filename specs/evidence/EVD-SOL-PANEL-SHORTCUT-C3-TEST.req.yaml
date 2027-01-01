@@ -1,0 +1,18 @@
+id: EVD-SOL-PANEL-SHORTCUT-C3-TEST
+type: evidence
+title: test evidence for SOL-PANEL-SHORTCUT.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T08:20:34.005968Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/AddingTests.swift::thePanelNamesTheShortcut
+    - scripts/test-app::access_is_bluetooth_and_nothing_else
+  artifact_version: d74bd663e8d2b51addab344d8cdc84e00e0a570e
+attested_by: crun-f1402859c982ee1d
+links:
+  - target: SOL-PANEL-SHORTCUT.C3
+    type: satisfies
