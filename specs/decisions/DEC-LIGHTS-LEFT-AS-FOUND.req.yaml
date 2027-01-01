@@ -3,10 +3,12 @@ type: decision
 category: operational
 title: The application leaves every light as it is when it opens or closes
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
-text: |
+text: |-
   The application changes a light only when the user, or a function the user has switched on, asks for it. Opening and closing the application change no light. Flashing a light to show which one it is ends with the light switched on or off as it was before.
+
+  The flash is over only when the light itself says that it is as it was, because a command that was sent may not have arrived. Until then the light is not let go. If it has not said so within the configured time from the start of putting it back, however often it was lost meanwhile, the application tells the user how it was. Quitting waits for the light no longer than the configured time for quitting.
 
   When the user switches on a light whose brightness and warmth the application has shown, the light takes the values shown.
 rationale: |
