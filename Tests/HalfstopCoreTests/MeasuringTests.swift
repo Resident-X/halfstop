@@ -131,6 +131,18 @@ import Testing
         #expect(try window(bench).cameras == nil && window(bench).start?.isEnabled == true)
     }
 
+    // REQ-LOOK-LIGHT-RESPONSE.C3: the window says beforehand how long the lights will change, and that is enough.
+    @Test(arguments: 1...3) func itTakesNoLongerThanItSays(count: Int) throws {
+        let bench = try Bench.controlling((1...count).map { SimulatedLight("\($0)") })
+        bench.app.perform(.openMeasuring)
+        let said = try #require([10, 20, 25].first { try window(bench).explanation.contains(Texts.howToSit(seconds: $0)) })
+        bench.app.perform(.startMeasuring)
+        bench.wait(said * 1000 / 2)
+        #expect(isMeasuring(bench))
+        bench.wait(said * 1000 / 2)
+        #expect(try window(bench).results.count == count)
+    }
+
     // MARK: Ends without a result
 
     private enum End: String, CaseIterable {
@@ -517,8 +529,8 @@ import Testing
         expectAsBefore(one, two)
     }
 
-    // DEC-MEASURING-GIVES-WAY: its own use of the camera is no call, for two seconds after it has let go. From then on
-    // a camera in use is one.
+    // REQ-CALL-LIGHTS-RETURN.C3, DEC-MEASURING-GIVES-WAY: its own use of the camera is no call, for two seconds after
+    // it has let go. From then on a camera in use is one.
     @Test(arguments: [(1999, false), (2000, true)]) func itsOwnUseOfTheCameraIsNoCall(after: Int, isCall: Bool) throws {
         let (bench, one, two) = try pair()
         bench.pictures.leaving = 0.5

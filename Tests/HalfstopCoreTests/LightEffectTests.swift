@@ -43,10 +43,10 @@ struct LightEffectTests {
         var isOnEitherSide = false
         var effects: [LightEffect]?
 
-        /// For every figure that could be shown, how far it is off, or nothing where it was said to be unknown.
+        /// For every figure in the window, how far it is off, or nothing where it is said to be unknown.
         var errors: [Double?] {
             zip(effects ?? [], room.truth).flatMap { effect, truth in
-                [effect.left.map { abs($0 - truth[0]) }, effect.right.map { abs($0 - truth[1]) }]
+                zip(Texts.effect(LightID("1"), "", effect).sides, truth).map { side, truth in side.share.map { abs($0 - truth) } }
             }
         }
     }
@@ -171,7 +171,7 @@ struct LightEffectTests {
 
     // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-STARTING-LIMITS: nothing is shown when the room light changed for good, as the last
     // picture shows, or for a while, as with a cloud.
-    @Test(arguments: [(6, 0.127, true), (6, 0.129, false), (3, 0.3, true), (3, 0.5, false)])
+    @Test(arguments: [(6, 0.127, true), (6, 0.128, false), (3, 0.3, true), (3, 0.5, false)])
     func aChangeOfTheRoomLightIsNoticed(picture: Int, change: Double, isShown: Bool) {
         var pictures = Self.exact(MadeUpRoom.daylight, [Self.left, Self.right])
         for part in [0, 2, 4, 6] { pictures.parts[picture][part] *= 1 + change }
