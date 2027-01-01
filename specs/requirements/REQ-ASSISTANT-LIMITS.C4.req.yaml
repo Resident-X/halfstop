@@ -1,0 +1,14 @@
+id: REQ-ASSISTANT-LIMITS.C4
+type: criterion
+title: A refusal says why
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the application refuses a request from an allowed assistant, it changes nothing and tells the assistant the reason.
+links:
+  - target: REQ-ASSISTANT-LIMITS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term

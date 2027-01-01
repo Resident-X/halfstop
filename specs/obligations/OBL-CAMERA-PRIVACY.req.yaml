@@ -4,11 +4,13 @@ category: obligation
 title: Camera pictures stay private
 status: active
 priority: must
-version: 1
+version: 2
 text: |
-  The application shall keep camera pictures only in working memory on the user's computer.
+  The application shall keep camera pictures only in working memory on the user's computer, and give them to nothing else, except to an assistant with which the user has chosen to share them.
 rationale: |
   The camera shows the user at home or at work. The user trusts the application with that picture for one purpose only.
+
+  Sharing with an assistant is the one exception, and it is a real one: many assistants send what they see off the user's computer, where the application has no say over it. The exception is there because the user asks for it, so it is kept as narrow as the request: one camera, one session that the user starts, and a choice about pictures that is separate from letting the assistant set the lights. The application itself still stores no picture and sends none off the computer.
 links:
   - target: PER-CALLER.C5
     type: derives-from
@@ -16,3 +18,9 @@ links:
     type: uses-term
   - target: DEF-AUTOMATIC-LIGHTING
     type: uses-term
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term
+  - target: DEC-PICTURES-TO-ASSISTANT
+    type: justified-by

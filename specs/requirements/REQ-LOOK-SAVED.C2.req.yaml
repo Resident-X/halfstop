@@ -1,0 +1,14 @@
+id: REQ-LOOK-SAVED.C2
+type: criterion
+title: A further look costs no new measurement
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While the light responses for a camera are known, the user can approve a further look for that camera without those light responses being measured again.
+links:
+  - target: REQ-LOOK-SAVED
+    type: criterion-of
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

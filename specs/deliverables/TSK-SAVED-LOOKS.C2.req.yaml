@@ -1,0 +1,13 @@
+id: TSK-SAVED-LOOKS.C2
+type: criterion
+title: Trying a look does not risk the others
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user adds, corrects, restores and deletes a look, and the other looks and the light responses are as they were.
+links:
+  - target: TSK-SAVED-LOOKS
+    type: criterion-of

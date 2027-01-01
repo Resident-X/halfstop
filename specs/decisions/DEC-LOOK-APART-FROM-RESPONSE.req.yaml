@@ -1,0 +1,38 @@
+id: DEC-LOOK-APART-FROM-RESPONSE
+type: decision
+category: operational
+title: An approved look is kept apart from the light responses
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  What is kept for a calibrated camera has two parts that can change separately: the light responses of the camera, and the approved look. The look is described by how the face appears and not only by the light settings that gave it. Nothing is built for several looks until they are due.
+rationale: |
+  ## Context
+  Saved looks come after the first release. They need several looks to share one set of light responses. Calibration is the work that first decides how both are kept, and users' calibrations have to survive every later upgrade.
+
+  ## Trade-offs
+  None of note: a light that is added or removed already has to change the light responses and leave the look alone.
+
+  ## Reversibility
+  Cheap before the first release. Afterwards it means converting what users have saved.
+
+  ## Consequences
+  Calibration settles this for the first release, and saved looks add to it without converting anything.
+options_considered:
+  - option: Keep the look and the light responses as two parts
+    reason_rejected: ""
+  - option: Keep one record per camera that holds both
+    reason_rejected: A second look for the same camera would then need the lights measured again, or a conversion of what users have already saved
+  - option: Build several looks for a camera into the first release
+    reason_rejected: One approved look already makes the user look their best on a call, and naming and choosing looks would delay that
+chosen: Keep the look and the light responses as two parts
+links:
+  - target: REQ-LOOK-SAVED.C2
+    type: addresses
+  - target: REQ-LOOK-CALIBRATION.C2
+    type: addresses
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

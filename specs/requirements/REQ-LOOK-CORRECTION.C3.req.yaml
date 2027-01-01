@@ -1,16 +1,14 @@
 id: REQ-LOOK-CORRECTION.C3
 type: criterion
-title: The look approved at calibration can be restored
+title: A correction can be undone
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  After correcting the look, the user can restore the look that they approved at the last calibration of that camera.
+  After correcting the look, the user can restore it to how it was when they last approved it from a live picture.
 links:
   - target: REQ-LOOK-CORRECTION
     type: criterion-of
   - target: DEF-APPROVED-LOOK
-    type: uses-term
-  - target: DEF-CALIBRATION
     type: uses-term

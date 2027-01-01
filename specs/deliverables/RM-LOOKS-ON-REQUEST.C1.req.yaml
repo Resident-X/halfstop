@@ -1,0 +1,13 @@
+id: RM-LOOKS-ON-REQUEST.C1
+type: criterion
+title: The user changes between looks
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner keeps two looks for one camera, chooses one, and their next call has it.
+links:
+  - target: RM-LOOKS-ON-REQUEST
+    type: criterion-of

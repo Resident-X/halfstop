@@ -1,0 +1,44 @@
+id: DEC-PICTURES-TO-ASSISTANT
+type: decision
+category: strategic
+title: Pictures go to an assistant only in a session in which the user shares them
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  The application gives camera pictures to an assistant only during an assisted session, for the one camera and the one assistant of that session, and only if the user chose to share pictures when starting it. The choice is made again for every session. Without it, the assistant gets measurements and no pictures: a few figures about the face and the background, never so many that a picture could be made from them.
+rationale: |
+  ## Context
+  The promise so far was that no camera picture leaves the application's working memory. The owner asked that an assistant can look at pictures in order to help find the best look. Many assistants do their reasoning on someone else's computers, so a picture given to one may leave the user's computer. The application cannot prevent that or find out whether it happened. The same is true of the measurements, which say something about the user's face and skin, so the user is told about both.
+
+  ## Trade-offs
+  The user is asked at the start of every session. In return, no picture is shared because of a choice they have forgotten.
+
+  ## Reversibility
+  Cheap to narrow. Widening it would break a promise made to users, so it needs the owner.
+
+  ## Consequences
+  The application itself still writes no picture to storage and sends none off the computer.
+
+  No picture is shared while another application uses a camera, so the application has to notice that during a session. DEC-CAMERA-OBSERVATION found that it cannot while it is observing the camera itself, only between looks. A session therefore has to observe by looks with pauses, or by some other way that is shown to notice a call, and this is tried before pictures are shared. The trial includes the time when the user sees a live picture, because there are no pauses then. Each picture is given to the assistant only after a check that no camera is in use.
+
+  What users are told about camera pictures, and the project's own rule about them, have to change in the release that brings this, and not before.
+options_considered:
+  - option: Share pictures only in a session in which the user chose it
+    reason_rejected: ""
+  - option: Never share pictures, only measurements
+    reason_rejected: The owner asked that an assistant can see the pictures, and measurements alone cannot tell it how the user looks
+  - option: Share pictures whenever access for assistants is on
+    reason_rejected: A user who only wants to set the lights by talking would be giving away pictures too
+  - option: Ask once and remember the answer
+    reason_rejected: A choice made once is forgotten, and a later session would share pictures that the user did not expect to share
+chosen: Share pictures only in a session in which the user chose it
+links:
+  - target: OBL-CAMERA-PRIVACY.C2
+    type: addresses
+  - target: REQ-ASSISTANT-HELP.C5
+    type: addresses
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

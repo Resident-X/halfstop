@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-HELP.C6
+type: criterion
+title: Only the user approves a look
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A look that an assistant offers becomes a saved look only when the user accepts it from a live picture.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-SAVED-LOOK
+    type: uses-term

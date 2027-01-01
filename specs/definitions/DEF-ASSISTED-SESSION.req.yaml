@@ -1,0 +1,9 @@
+id: DEF-ASSISTED-SESSION
+type: definition
+title: assisted session
+status: active
+version: 1
+text: |
+  An assisted session is a period in which the application observes one camera so that one assistant, chosen by the user, can help the user find a look. Only the user can start it, in the application, and only while no camera is in use and no call is in progress.
+
+  It ends when the first of these happens: the user ends it, a camera comes into use, access for assistants is switched off, the assistant has made no request for the configured time, the session has lasted the configured longest time, the computer goes to sleep, or the application stops.

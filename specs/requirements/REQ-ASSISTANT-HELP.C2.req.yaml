@@ -1,0 +1,22 @@
+id: REQ-ASSISTANT-HELP.C2
+type: criterion
+title: The assistant can set the lights
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While no call is in progress and no camera is in use, an allowed assistant can give a managed light any setting that the light supports within its comfort limit.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

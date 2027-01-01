@@ -1,0 +1,49 @@
+id: TSK-ASSISTANT-CONNECTS
+type: deliverable
+category: task
+title: An assistant sets the lights when the user asks it to
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  Let the user switch on access, allow an assistant on their own computer, and have it read and set the lights within the limits. No camera is involved.
+
+  Begin with the smallest connection from a real assistant to the sandboxed application, because that is the part that may not work. DEC-ASSISTANT-CONNECTION lists what the trial has to settle. Setting a light goes through the same operations as the panel. The configured safe rate of change needs a starting value, kept with the others in DEC-STARTING-LIMITS.
+links:
+  - target: RM-LOOKS-ON-REQUEST.C3
+    type: derives-from
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: depends-on
+  - target: TSK-CALL-SWITCHING
+    type: depends-on
+  - target: TSK-USER-DOCS
+    type: depends-on
+  - target: DEC-ASSISTANT-CONNECTION
+    type: justified-by
+  - target: OBL-ASSISTANT-ACCESS.C1
+    type: targets
+  - target: OBL-ASSISTANT-ACCESS.C2
+    type: targets
+  - target: OBL-ASSISTANT-ACCESS.C3
+    type: targets
+  - target: OBL-ASSISTANT-ACCESS.C4
+    type: targets
+  - target: OBL-ASSISTANT-ACCESS.C5
+    type: targets
+  - target: OBL-ASSISTANT-ACCESS.C6
+    type: targets
+  - target: REQ-ASSISTANT-LIMITS.C1
+    type: targets
+  - target: REQ-ASSISTANT-LIMITS.C2
+    type: targets
+  - target: REQ-ASSISTANT-LIMITS.C3
+    type: targets
+  - target: REQ-ASSISTANT-LIMITS.C4
+    type: targets
+  - target: REQ-ASSISTANT-HELP.C1
+    type: targets
+  - target: REQ-ASSISTANT-HELP.C2
+    type: targets
+  - target: OBL-LEAST-ACCESS.C3
+    type: targets

@@ -7,7 +7,7 @@ priority: must
 level: task
 version: 1
 text: |
-  Guide the user through setting the comfort limit once and approving a look for each camera, with one light or several. Cover what happens when a light is added or removed afterwards.
+  Guide the user through setting the comfort limit once and approving a look for each camera, with one light or several. Cover what happens when a light is added or removed afterwards. Keep the look apart from the light responses, so that a camera can have further looks in a later release without being measured again.
 links:
   - target: DEL-APPROVED-LOOK.C1
     type: derives-from
@@ -42,4 +42,6 @@ links:
   - target: REQ-PERMISSION-DECLINED.C4
     type: targets
   - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEC-LOOK-APART-FROM-RESPONSE
     type: justified-by

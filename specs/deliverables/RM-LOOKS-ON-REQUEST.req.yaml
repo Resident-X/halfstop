@@ -1,0 +1,19 @@
+id: RM-LOOKS-ON-REQUEST
+type: deliverable
+category: roadmap
+title: 'After the first release: the user can have several looks, and ask for help finding one'
+status: active
+level: roadmap
+version: 1
+text: |
+  The user keeps several looks for a camera and chooses between them, and can ask an assistant they already use to set the lights and to help find a look.
+
+  Three steps, each of use without the next: saved looks, which need no assistant; an assistant that can set the lights; and an assisted session, which has somewhere to put what it finds without replacing the look the user relies on.
+rationale: |
+  ## Why after the first release
+  The first release keeps its promise without any of these steps: one approved look makes the user look their best on every call, and the application advises on placing the lights by itself. An assistant would delay it, would add a way for camera pictures to leave the computer before users have any reason to trust the application, and would have little to work with before looks can be approved, corrected and judged.
+
+  Saved looks and the connection wait for the last work of the first release only because of this choice. What saved looks need is the correction of a look, and what the connection needs is full control of the lights and the lights following calls. The connection holds the most that is unknown. To bring either forward, the owner removes its dependency on that last work.
+
+  ## What the first release does for it
+  Only one thing is settled early: calibration keeps the look apart from the light responses (DEC-LOOK-APART-FROM-RESPONSE). The other parts that are shared are already planned there for their own reasons: one way to set a light, an activity in which the user can see that the camera is observed, approval from a live picture, and advice on placement.

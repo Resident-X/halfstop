@@ -2,13 +2,15 @@ id: REQ-CALL-LIGHTS-ON.C4
 type: criterion
 title: Automatic lighting can be switched off
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  While the user has automatic lighting switched off, a camera coming into use does not cause the application to change the lights.
+  While the user has automatic lighting switched off, a camera coming into use does not cause the application to change the lights, except to put back what an assisted session has changed.
 links:
   - target: REQ-CALL-LIGHTS-ON
     type: criterion-of
   - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
     type: uses-term
