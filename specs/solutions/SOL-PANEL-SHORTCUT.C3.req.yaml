@@ -6,7 +6,8 @@ version: 1
 measurement_type: binary
 verification: test
 text: |
-  Name the shortcut where the user looks for it. Tests show that the panel has one line that names it in words and says that it opens and closes the panel, in every state of the panel, and that the line is left out when macOS has refused the shortcut. The README and the help describe the shortcut, closing with Escape, and why adding a light is not available while Bluetooth is off or not allowed, and the picture in the README shows the line.
+  Name the shortcut where the user looks for it. Tests show that the panel has one line that names it in words and says that it opens and closes the panel, in every state of the panel, and that the line is left out when macOS has refused the shortcut.
+  Reading them in review shows that the README and the help describe the shortcut, closing with Escape, and why adding a light is not available while Bluetooth is off or not allowed, and that the picture in the README shows the line.
   The check of the built application fails if it is signed with any permission other than Bluetooth.
   Out of scope: that the shortcut itself works, which the first criterion holds.
 links:

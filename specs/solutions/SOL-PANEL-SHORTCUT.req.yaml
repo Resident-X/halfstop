@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The panel opens by a keyboard shortcut, and a light is added only when Bluetooth can be used
 status: active
-version: 1
+version: 2
 text: |
   The panel opens from the keyboard within any application, and adding a light is offered only when Bluetooth can be used.
 
@@ -11,7 +11,7 @@ text: |
 
   The shortcut, as DEC-PANEL-SHORTCUT says:
   - Control-Shift-Command-L opens the panel that a click on the menu bar icon opens, in the same place, and the keyboard works in it at once. Pressing it again closes the panel, whether it was opened by the shortcut or by a click.
-  - Escape closes the panel too, as it closes a menu.
+  - Escape closes the panel too, as it closes a menu. A name that is half typed is still there when the panel opens again.
   - The application in front stays in front, and its windows, its contents and its call stay as they were. Once the panel is closed, the keyboard is back with it.
   - Closing in either way does what closing by a click elsewhere does: the last value is sent, a flashed light is put back and the search stops.
   - It needs no permission and nothing that the sandbox blocks. The set of permissions the application is signed with does not change.
@@ -19,10 +19,11 @@ text: |
   - If the panel cannot be opened this way on some version of macOS, pressing the shortcut does nothing. It never ends the application.
 
   Adding a light:
-  - While Bluetooth is off or declined, and no light has been found that could still be added, the button for adding a light is shown but not available. The reason and "Open System Settings" stand in the panel, also for a user who has no light yet and has not pressed anything. The invitation to add a light is left out then.
+  - While Bluetooth is off or its permission is declined, and no light has been found that could still be added, the button for adding a light is shown but not available. The reason and "Open System Settings" stand in the panel, also for a user who has no light yet and has not pressed anything. The invitation to add a light is left out then.
   - The application cannot know that Bluetooth is off before it uses it, and it does not use it before the user adds a light. So a user with no light yet may find the button available, press it, and then see the reason with the button no longer available. When Bluetooth comes back, the search the user asked for goes on by itself.
   - If Bluetooth goes off after lights were found and not yet added, they stay listed with the names typed so far, and "Done" stays available.
-  - Before macOS has asked for the permission, nothing changes: the button is available and leads to the explanation.
+  - If macOS no longer has the permission and a light is already added, the button is not available either. The reason and "Ask Again" are already in the panel, and the button would add nothing to them.
+  - With no light added and the permission not yet asked for, nothing changes: the button is available and leads to the explanation.
 
   The README says how to open the panel from the keyboard. The help says what to do when the shortcut does not work, that a keyboard with its letters in another order uses the key in the place of L, and why a light cannot be added while Bluetooth is off or not allowed. The picture in the README shows the panel as it then is.
 

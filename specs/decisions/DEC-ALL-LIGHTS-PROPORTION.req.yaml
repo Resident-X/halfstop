@@ -12,7 +12,7 @@ text: |
   - The proportion is remembered exactly, also after a restart, so dimming all lights to nothing and back restores it. Until the brightness for all lights reaches 0, a dimmer light stays at 1 percent or more, unless it was at 0 itself.
   - Changing one light by itself sets a new proportion, from the values then shown. If all lights were dimmed to nothing, the others stay at 0 until the user raises them or matches them.
   - While the lights differ, the user is offered one action that sets all of them to the level of the brightest, called "Match". It is not offered when they are equal.
-  - If every light was set to 0 by itself, there is no proportion to restore, and raising the brightness for all lights raises them equally.
+  - If all lights are at 0 and the last change was to one light by itself, there is no proportion to restore, and raising the brightness for all lights raises them equally.
 
   Lights in a special state:
   - A light that is off counts like the others. Its shown brightness follows, and it takes that value when it is switched on. So switching a light on or off never changes the proportion.

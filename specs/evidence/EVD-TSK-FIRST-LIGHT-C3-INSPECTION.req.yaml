@@ -1,0 +1,17 @@
+id: EVD-TSK-FIRST-LIGHT-C3-INSPECTION
+type: evidence
+title: DEC-SANDBOX records the answer and its finding
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-01T07:11:09Z"
+artifact:
+  kind: external
+  reference: specs/decisions/DEC-SANDBOX.req.yaml
+  artifact_version: 10b6974b697348c59d2cbc2d902148b90fd9fa6b
+text: |
+  DEC-SANDBOX was read at version 2. It records that the application runs in the sandbox, and the finding it rests on: a sandboxed application could tell that another application was using a camera.
+links:
+  - target: TSK-FIRST-LIGHT.C3
+    type: satisfies
