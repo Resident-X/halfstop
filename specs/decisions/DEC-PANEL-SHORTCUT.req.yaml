@@ -1,0 +1,44 @@
+id: DEC-PANEL-SHORTCUT
+type: decision
+category: tactical
+title: One fixed keyboard shortcut opens the everyday controls
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  Control-Shift-Command-L opens the everyday controls from within any application, and pressing it again closes them. It works while the application runs. It cannot be changed or switched off in this version. The controls name it where they are shown, and the README and the help name it too. If macOS refuses the shortcut, the controls do not mention it.
+rationale: |
+  ## Context
+  The platform has a shortcut for reaching the menu bar icons. On the owner's Mac, with macOS 26.6.2, it highlighted an icon while the arrow keys still went to the application in front, also with this application closed. So nobody who uses only the keyboard could open the controls, and a user on a call had to reach for the mouse.
+
+  L stands for lights. The combination was compared with the ones in common use. Control with Option is what the screen reader listens to, and it uses L itself. Shift-Command-L and Control-Command with a letter are taken in browsers, editors, call applications and by macOS. With all three keys together, macOS uses only the screenshot keys, and no common call application is known to use L.
+
+  Tried in a small sandboxed application on macOS 26: the shortcut is accepted without a permission, the controls open with the keyboard working in them, and the other application stays the one in front.
+
+  ## Trade-offs
+  Three keys with a letter take two hands. In return the shortcut hardly ever takes a key from another application, which would be a fault that the user could not explain. A setting to change it would need a place for settings, a way to record keys and a way to report a clash, for a case nobody has met yet. Quitting the application frees the shortcut.
+
+  The shortcut belongs to the place of the L key on most keyboards. On a layout that moves L, such as Dvorak, it is the key in that same place. The help says so.
+
+  ## Reversibility
+  Cheap now, less so once people are used to it. Offer a choice when the application has a place for settings anyway, or when a user reports a clash.
+
+  ## Consequences
+  Reading or intercepting other keys is never needed, so the shortcut asks for no permission. Two running copies of the application would both answer to it.
+options_considered:
+  - option: One fixed shortcut, Control-Shift-Command-L
+    reason_rejected: ""
+  - option: Rely on the platform's shortcut for menu bar icons
+    reason_rejected: It did not reach the icons on the owner's Mac
+  - option: A shortcut the user can choose or switch off
+    reason_rejected: It needs settings that nobody has asked for, while the default hardly ever clashes
+  - option: Control-Option-Command-L
+    reason_rejected: Control with Option belongs to the screen reader, which uses L with them
+  - option: A shorter shortcut such as Shift-Command-L
+    reason_rejected: Browsers, editors and call applications already use it
+chosen: One fixed shortcut, Control-Shift-Command-L
+links:
+  - target: OBL-ACCESSIBLE-CONTROLS.C1
+    type: addresses
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: addresses
