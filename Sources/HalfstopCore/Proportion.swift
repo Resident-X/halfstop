@@ -16,14 +16,16 @@ enum Proportion {
         }
     }
 
-    /// The exact levels, unless a brightness was changed without one of these lights: then what they show. A light at 0
-    /// beside one that is not stays there.
+    /// The exact levels, unless a brightness was changed without one of these lights: then what they show. With all at 0,
+    /// nothing shown tells them apart, and the levels remembered count.
     private static func weights(of lights: [LightSetting?]) -> [Double?] {
         let known = lights.compactMap(\.self)
         let isExact = known.allSatisfy { $0.level != nil }
         let areAllAtZero = known.allSatisfy { $0.brightness == 0 }
         return lights.map { light in
-            light.map { isExact && (areAllAtZero || $0.brightness > 0) ? $0.level! : Double($0.brightness) }
+            light.map { light in
+                if areAllAtZero { light.level ?? 0 } else if isExact { light.level! } else { Double(light.brightness) }
+            }
         }
     }
 

@@ -73,6 +73,14 @@ public struct SliderState: Equatable, Sendable {
     public let spokenName: String
     public let spokenValue: String
     public let isEnabled: Bool
+
+    /// Where a control that was moved to `value` comes to stand. The arrow keys and the screen reader move it by a
+    /// twentieth of its range, and such a step stops at a neutral tint instead of passing over it.
+    public func stop(movingTo value: Double) -> Double {
+        let step = (range.upperBound - range.lowerBound) / 20
+        let isStep = abs(abs(value - self.value) - step) < 0.001
+        return isStep && value * self.value < 0 ? 0 : value
+    }
 }
 
 public struct Notice: Equatable, Sendable {

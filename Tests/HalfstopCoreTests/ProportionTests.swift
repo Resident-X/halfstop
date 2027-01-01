@@ -79,6 +79,14 @@ import Testing
         bench.app.change(lights[0].brightnessControl, to: 20)
         bench.app.change(all, to: 100)
         #expect(bench.levels == ["100%", "25%"])
+        // Also when that one light is out of reach by then: 80 and 45 were shown as 8 and 5.
+        let (three, those) = try lit(100, 80, 45)
+        three.app.change(all, to: 10)
+        three.app.change(those[0].brightnessControl, to: 20)
+        three.radio.move(those[0], inRange: false)
+        three.wait(0)
+        three.app.change(all, to: 80)
+        #expect(three.levels == ["20%", "80%", "50%"])
         // Setting a light to what it is set to already is no change.
         bench.app.change(all, to: 0)
         bench.app.change(lights[0].brightnessControl, to: 0)
@@ -194,6 +202,27 @@ import Testing
         #expect(other.slider(all)?.valueText == "80%")
         other.app.change(all, to: 40)
         #expect(other.levels == ["40%", "10%"])
+
+        // 45 was shown as 5 beside 10, and that counts from now on.
+        let (shown, ones) = try lit(100, 45, 80)
+        shown.radio.move(ones[2], inRange: false)
+        shown.wait(0)
+        shown.app.change(all, to: 10)
+        shown.radio.move(ones[2], inRange: true)
+        shown.wait(2000)
+        shown.app.change(all, to: 40)
+        #expect(shown.levels == ["5%", "3%", "40%"])
+
+        // It was at 0 when the others were raised without it, so it stays there.
+        let (third, those) = try lit(80, 40, 20)
+        third.app.change(all, to: 0)
+        third.radio.move(those[2], inRange: false)
+        third.wait(0)
+        for value in [50, 0] { third.app.change(all, to: Double(value)) }
+        third.radio.move(those[2], inRange: true)
+        third.wait(2000)
+        third.app.change(all, to: 80)
+        #expect(third.levels == ["80%", "40%", "0%"])
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: a light lost or returned while the brightness for all is moved keeps its value, also when
@@ -221,6 +250,17 @@ import Testing
         #expect(bench.slider(all)?.valueText == "90%")
         bench.app.change(all, to: 45)
         #expect(bench.levels == ["10%", "5%", "30%", "45%"])
+    }
+
+    // DEC-ALL-LIGHTS-PROPORTION: letting go of the brightness for all does not undo what was done to one light meanwhile.
+    @Test func lettingGoChangesNothing() throws {
+        let (bench, lights) = try lit(80, 40)
+        bench.app.beginDrag(all)
+        bench.app.change(all, to: 50)
+        bench.app.change(lights[0].brightnessControl, to: 30)
+        bench.app.endDrag(all)
+        bench.wait(200)
+        #expect(lights.map(\.brightness) == [30, 25])
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: a light never set gets the level of the brightest from the first change of brightness for
@@ -252,15 +292,18 @@ import Testing
         let (bench, _) = try lit(80, 40, nil)
         change(bench)
         #expect(bench.levels == ["80%", "40%", "80%"])
-        // Filled in at 0, it rises with the brightest.
+        // Filled in at 0, it rises with the brightest, and a light that was away meanwhile still has its part.
         let (dark, lights) = try lit(80, 40, nil)
         dark.radio.move(lights[2], inRange: false)
         dark.wait(0)
         dark.app.change(all, to: 0)
         dark.radio.move(lights[2], inRange: true)
+        dark.radio.move(lights[1], inRange: false)
         dark.wait(2000)
         change(dark)
         #expect(dark.levels == ["0%", "0%", "0%"])
+        dark.radio.move(lights[1], inRange: true)
+        dark.wait(2000)
         dark.app.change(all, to: 80)
         #expect(dark.levels == ["80%", "40%", "80%"])
     }

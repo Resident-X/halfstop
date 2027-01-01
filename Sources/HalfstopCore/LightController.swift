@@ -211,13 +211,14 @@
 
     public func endDrag(_ control: ControlID) {
         guard let drag = drags[control] else { return }
-        if drag.moved { set(control, drag.value) { $0.takeLast($1) } }
+        // Brightness for all has reached its lights already, and one of them may have been changed by itself since.
+        if drag.moved, control != ControlID(.all, .brightness) { set(control, drag.value) { $0.takeLast($1) } }
         drags[control] = nil
         if drag.moved { save() }
         publish()
     }
 
-    /// In the order they began, so that the result is always the same.
+    /// In the order they began, so that the one moved last has the last word.
     private func endDrags() {
         for control in drags.sorted(by: { $0.value.order < $1.value.order }).map(\.key) { endDrag(control) }
     }

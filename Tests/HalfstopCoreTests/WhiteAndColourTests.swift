@@ -120,6 +120,21 @@ import Testing
         #expect(try Settings(bytes: #require(bench.store.bytes)).lights.first?.setting?.hue == 150)
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C2: when closing the panel ends two drags at once, the one begun last has the last word.
+    @Test(arguments: [true, false]) func theDragBegunLastWins(oneLightLast: Bool) throws {
+        let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([light, other], settings: [white, white])
+        let drags = [(all(.warmth), 3000.0), (light.warmthControl, 4500.0)]
+        for (control, value) in oneLightLast ? drags : drags.reversed() {
+            bench.app.beginDrag(control)
+            bench.app.change(control, to: value)
+        }
+        bench.app.panelClosed()
+        bench.wait(200)
+        #expect(light.output == .white(brightness: 20, kelvin: oneLightLast ? 4500 : 3000, tint: -10))
+        #expect(other.output == .white(brightness: 20, kelvin: 3000, tint: -10))
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C3: what is set for one light changes no other.
     @Test func oneLightIsSetByItself() throws {
         let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true)
@@ -358,6 +373,21 @@ import Testing
         bench.app.choose(.all, .colour)
         #expect(bench.panel.all?.details.map(\.spokenName) == ["All Lights, colour", "All Lights, strength"])
         #expect(bench.panel.all?.details.map(\.spokenValue) == ["Mixed", "Mixed"])
+    }
+
+    // OBL-ACCESSIBLE-CONTROLS.C1: a step with an arrow key, a twentieth of the range, stops at a neutral tint instead of
+    // passing over it. The mouse goes anywhere.
+    @Test func theArrowKeysReachANeutralTint() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light], settings: [LightSetting(tint: 3)])
+        func stop(_ kind: ControlID.Kind, _ value: Double) -> Double? {
+            bench.slider(ControlID(.light(light.id), kind))?.stop(movingTo: value)
+        }
+        #expect(stop(.tint, -1.999999999999993) == 0)
+        #expect(stop(.tint, 8) == 8 && stop(.tint, -12) == -12 && stop(.tint, -1.9) == -1.9)
+        #expect(stop(.warmth, 5300) == 5300)
+        bench.app.change(light.tintControl, to: -3)
+        #expect(stop(.tint, 2) == 0 && stop(.tint, -8) == -8)
     }
 
     // OBL-ACCESSIBLE-CONTROLS.C2: a place in the rainbow is said as a colour, and red is found at both ends.

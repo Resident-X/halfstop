@@ -1,9 +1,9 @@
 # Halfstop
 
 Halfstop is a Mac menu bar app for your video lights. It will run them for you on calls. This first version lets you
-switch, dim and warm them by hand.
+switch and dim them by hand, and choose their white or colour.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a switch, brightness and warmth for two lights">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with two lights. Left gives white, with warmth and tint. Right gives orange, with colour and strength. Each has a switch and a brightness, and so do all lights together.">
 
 *The panel with two simulated lights.*
 
@@ -13,7 +13,7 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
 
-**Not tried yet:** the original TL97C, and macOS 14 and 15.
+**Not tried yet:** tint and colour set from Halfstop on real lights, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -38,6 +38,13 @@ A light bulb appears in the menu bar.
 4. Click **Flash** to see which light is which, and type a name.
 5. Click **Add**, then **Done**.
 
+## Set your lights
+
+- Choose **White** to set the warmth and the tint, from green to magenta. Choose **Colour** to set the colour and its
+  strength.
+- **All Lights** sets them together. Its brightness keeps one light dimmer than the other, as you set them.
+- Click **Match** to make all lights as bright as the brightest.
+
 ## Open it from the keyboard
 
 Press Control-Shift-Command-L in any application to open the panel. Press it again, or press Escape, to close it.
@@ -48,7 +55,7 @@ If something doesn't work, see [Help](docs/HELP.md).
 
 - The Neewer app on your phone can't use a light while Halfstop is running.
 - You can't remove or rename a light yet, or change the keyboard shortcut.
-- Halfstop doesn't react to your camera yet, and has no colour or effects.
+- Halfstop doesn't react to your camera yet, and has no effects.
 
 ## Privacy
 
