@@ -38,9 +38,9 @@ public final class Guide {
     do {
       try lead()
     } catch is Stopped {
-      desk.say("Stopped. The camera is off. Your answers are kept.\nStart the guide again to go on.\n\n" + findings.result.text)
+      desk.say("Stopped. The guide is not using the camera. Your answers are kept.\nStart the guide again to go on.\n\n" + findings.result.text)
     } catch {
-      desk.say("Your last answer could not be kept, so the guide has stopped. The camera is off.\nThe file is:\n\(desk.keptPath)")
+      desk.say("Your last answer could not be kept, so the guide has stopped. It is not using the camera.\nThe file is:\n\(desk.keptPath)")
     }
   }
 
@@ -95,12 +95,14 @@ public final class Guide {
     let tries = findings.uncounted(step)
     if tries.count >= Limits.tries {
       let answer = try choose(
-        "This step has not counted \(tries.count) times in a row.\nYou can try again or give it up.\n"
+        "\(tries.count) tries of this step in a row did not count.\nYou can try again or give it up.\n"
           + "Giving up is kept as \"could not be shown\". It never counts as good.", Retry.self)
       if answer == .giveUp {
         var reasons: [Reason] = []
         for reason in tries.flatMap(\.reasons) where !reasons.contains(reason) { reasons.append(reason) }
-        return try keep(Answer(step: step, outcome: .notShown, reasons: reasons))
+        let given = Answer(step: step, outcome: .notShown, reasons: reasons)
+        try keep(given)
+        return desk.say(given.finding)
       }
     }
     defer { eye.release() }
@@ -134,7 +136,7 @@ public final class Guide {
         + "Join the same call from a second device.")
     guard try inUse(camera) else { return notCounted(.notInUse) }
     let application = try choose(
-      "Where is the call?\nType facetime for FaceTime, browser for a page in a web browser, or application for anything else.",
+      "Where is the call?\nBrowser means a page in a web browser. Application means any other application than FaceTime.",
       CallApplication.self)
     guard try yes("Do you really use this for your calls?") else { return notCounted(.notReallyUsed) }
     guard try yes("Has the second device joined the call?") else { return notCounted(.noSecondDevice) }

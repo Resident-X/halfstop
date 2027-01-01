@@ -47,7 +47,7 @@ func stoppingReleasesTheCamera(moment: String) {
   }
   mac.run()
   #expect(!mac.openings.isEmpty && !mac.isOpen)
-  #expect(mac.keeps == kept && mac.said.last!.text.contains("Stopped. The camera is off."))
+  #expect(mac.keeps == kept && mac.said.last!.text.contains("Stopped. The guide is not using the camera."))
 }
 
 // OBL-CAMERA-PRIVACY.C1: the kept file holds words from fixed lists, numbers and the result, and nothing about the devices.
