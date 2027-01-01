@@ -2,11 +2,11 @@ id: SOL-CALL-TRIAL-GUIDE.C3
 type: criterion
 title: Colour in a dim room is measured and seen
 status: active
-version: 3
+version: 4
 measurement_type: binary
 verification: test
 text: |-
-  For both the built-in and the external camera, in a dim room and with no call needed, the owner changes the colour of a light by hand while watching the camera's picture in another application, which the guide names because it shows no picture itself. The step starts only when the guide has found, before it observes, that another application is using the camera being tested; until then it asks the owner to choose that camera in the other application. The guide records, as numbers, the average colour of the picture before the change, at its greatest difference from that, and once it has settled, and records the owner's answer whether the change stayed visible in the picture or faded as the camera adjusted. "Not sure" is asked again by repeating the step. A step in which the guide received no pictures is not counted. Out of scope: judging skin colour, and setting any tolerance for it.
+  For both the built-in and the external camera, in a dim room and with no call needed, the owner changes the colour of a light by hand while watching the camera's picture in another application, which the guide names because it shows no picture itself. The step starts only when the guide has found, before it observes, that another application is using the camera being tested; until then it asks the owner to choose that camera in the other application. The guide records, as numbers, the average colour of the picture before the change, at its greatest difference from that, and once it has settled, and records the owner's answer whether the change stayed visible in the picture or faded as the camera adjusted. "Not sure" is asked again by repeating the step. A step in which the guide received no pictures is not counted; after two in a row on the same camera, the step is run without observing, and the owner's answer is kept without numbers, with the finding that no pictures arrived. Out of scope: judging skin colour, and setting any tolerance for it.
 links:
   - target: SOL-CALL-TRIAL-GUIDE
     type: criterion-of
