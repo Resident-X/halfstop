@@ -14,7 +14,7 @@ text: |
   - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call lights the light or gives it back, or when the application quits. Other changes and sleep do not end it, nor does a call that never reached the light.
   - Switching all lights covers those that are away. Only the last such switch counts. It is forgotten when the application quits.
   - All other changes for all lights leave out the lights that are away, which keep their values.
-  - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile.
+  - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile. That also holds during a call for a light the user has set by hand.
 
   While the lights are on for a call:
   - A light the call has lit, and one still to be lit, takes the call setting: switched on, or off if the user keeps it off for calls.

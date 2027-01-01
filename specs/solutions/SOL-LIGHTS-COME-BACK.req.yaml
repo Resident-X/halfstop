@@ -45,8 +45,8 @@ links:
   - target: DEC-LIGHTS-BORROWED-FOR-CALL
     type: justified-by
 brief_confirmation:
-  confirmer: claude-opus-5-6, independent brief reviewer
-  fingerprint: a9c17ea0da08e8afb8afe111a53a695f02892cb52aa3eea2935ce8696c82fd7c
+  confirmer: claude-opus-5-6, dispatched independent brief reviewer
+  fingerprint: 8cfba14a7131ca0175605bf6ee25c767533dfbf90a64ce6b8d5292b90dfb8014
   gating_profile: ""
 design_question_answers:
   - answered_by: SOL-LIGHTS-COME-BACK.C1
