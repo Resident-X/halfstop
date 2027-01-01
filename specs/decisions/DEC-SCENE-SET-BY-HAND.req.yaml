@@ -3,13 +3,13 @@ type: decision
 category: operational
 title: Each light in a chosen scene is treated as set by hand
 status: active
-version: 2
+version: 3
 decided_by: delegate of the owner
 text: |
   A scene keeps, for each of its lights, whether it is off, or on with its brightness and its white or colour. Choosing it counts as the user setting each of those lights by hand at that moment.
 
   Saving:
-  - A scene keeps what the panel shows at the moment the user confirms the save. A light at 0% is kept as off. A light in reach that has not yet confirmed its return after a call counts as what it returns to.
+  - A scene keeps what the panel shows at the moment the user confirms the save. A light at 0% is kept as off. A light that is just being switched back after a call, or that a call is just about to light, counts as what it was before the call. One that missed its return and now gets none, because automatic lighting is off, counts as the panel shows it.
   - A light that is out of reach, or is on with a setting that was never known, is left out of a new scene, and the panel says so before the user saves. In a scene that is replaced, it keeps the part it had.
   - A scene needs at least one light that is on, because switching everything off has its own control.
   - The user names the scene. A name is suggested and used when none is typed. The name of a scene that exists, in capitals or not, replaces that scene, and the control says so before it is used. The scene keeps its place and takes the name as it was now typed. Spaces at the ends of a name do not count. That is the only way to change a scene or its name.
@@ -24,7 +24,7 @@ text: |
 
   Deleting and removing:
   - Deleting a scene is asked first, changes no light, and cannot be undone. Closing the panel, sleep and quitting answer the question with no, and drop a name that was being typed. Only one thing is asked at a time: asking to delete a scene, to save one or to remove a light closes the other two.
-  - A light that is removed is taken out of every scene (DEC-REMOVED-LIGHT). A scene in which no light is on any more is gone, as it could only switch lights off.
+  - A light that is removed is taken out of every scene (DEC-REMOVED-LIGHT), and the question before the removal says so. A scene in which no light is on any more is gone, as it could only switch lights off.
 rationale: |
   ## Context
   REQ-LIGHT-SCENES asks for saved settings that come back in one action. It does not say what happens to lights that are away, to lights a call has lit, or to scenes when a light is removed. Someone who chooses a scene expects all of its lights to follow, and does not want to think about why one did not.

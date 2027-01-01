@@ -3,13 +3,15 @@ type: deliverable
 category: solution
 title: The user saves the present light as a scene and chooses it again
 status: active
-version: 2
+version: 3
 text: |
   The user saves the present light under a name and brings it back with one action in the panel, also during a call or from within another application. Choosing a scene sets its lights through the one place that already hands a light to the user, and scenes are kept as an optional part of the same settings file.
 
   What a scene holds and the rules for its name belong in the library, in a file of their own, and are free of devices and time. What a light is giving is read where the user's setting for calls already reads it, and a light that is set comes from the place that keeps what the user sets. Each light of the scene, in reach or away, is switched as the user's own switch is. A second way to send to a light, a separate file for scenes, and the setting a call makes, which applies the comfort limit, were considered and rejected.
 
-  In the panel, scenes stand in a section of their own right below the lights, in the order they were first saved. Opening and closing the naming of a scene, and the notes in it, move no light's controls.
+  In the panel, scenes stand in a section of their own right below the lights, in the order they were first saved. The naming of a scene, its notes and the question before deleting one open below the lights, so they move no light's controls.
+
+  This serves the person who has a favourite light for the day and wants it back in one action, also when they are on a call, and the new owner who sets the lights up without knowing about lighting.
 links:
   - target: TSK-SCENES-AND-EFFECTS.C1
     type: derives-from

@@ -2,15 +2,16 @@ id: SOL-LIGHT-SCENES.C4
 type: criterion
 title: Scenes are kept and follow the lights
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
   Scenes are kept with the other settings, and what is there already is used to keep them and to set the lights. Tests show:
   - every scene the same after a restart, with its name and the part of each of its lights
-  - settings saved by earlier versions still read, with nothing lost; a kept scene that holds a light no longer managed, no light that is on, or the name of an earlier scene put right in the same way when it is read
+  - settings saved by earlier versions still read, with nothing lost; a kept scene that holds a light no longer managed, no light that is on, or the name of an earlier scene, put right when it is read: the light is taken out, the scene is dropped, and of two scenes with one name the first stays
   - the panel saying so when a scene could not be saved for good, as it does for other settings
-  - a removed light taken out of every scene, a scene in which no light is on any more gone, and a removed light that is added again in no scene
+  - a removed light taken out of every scene, a scene in which no light is on any more gone, and a removed light that is added again in no scene; the question before the removal of a light that is in a scene saying so, and saying when a scene goes with it
+  - the notice that the settings could not be read and were put aside covering scenes
   Reading the change shows that scenes send to a light, note a light for a call and store settings only through the places that do so already.
   Out of scope: moving scenes to another computer, and a limit on how many scenes there are.
 links:
