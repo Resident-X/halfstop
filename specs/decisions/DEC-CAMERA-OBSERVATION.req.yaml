@@ -40,7 +40,7 @@ text: |
   - The kind of call application is not recorded for the two end-of-call tries.
   - Continuous sharing during a call and calibrating before the call only were not tried, because the first option passed.
 
-  Colours measured in the dim room, as red / green / blue from 0 to 1, averaged over the whole picture and not over the skin:
+  Colours measured in the dim room, as sRGB red / green / blue from 0 to 1, averaged over the whole picture and not over the skin:
 
   | Camera | Before the change | Greatest difference | Settled |
   |---|---|---|---|
@@ -56,10 +56,12 @@ text: |
   - Both signs were read about every tenth of a second:
     - "Running at all" is the system-wide camera property kCMIODevicePropertyDeviceIsRunningSomewhere. It includes the reader's own use. The guide therefore read it only between looks, from 2 seconds after it had released the camera.
     - "In use by another application" is isInUseByAnotherApplication of AVCaptureDevice. It was read during looks as well.
+    - Between readings the guide let its main run loop turn, because according to its code the signs change only while it does. Reading them in any other way was not tried.
+    - A reading that failed counted as "not in use". The result does not show whether any reading failed.
   - Way of looking, in the call and end-of-call tries: about 1 second of pictures, every 10 seconds from start to start, with the camera released in between.
   - Call: the owner confirmed that they really use this application for calls, that a second device had joined, and that the call looked normal on both screens. They then watched both screens for 1 minute and were asked whether the call was disturbed on either, for example froze, went dark, flickered or lost the picture. They were told that something they did themselves, such as ending the call, does not count. Afterwards the camera was still in use by the other application.
   - End of the call: the guide looked for 20 seconds, the owner confirmed that they were still in the call, and only then were they asked to leave, to close the call's window too if it still showed their camera, and to say when they had done so. The result does not record whether a window had to be closed, so leaving the call without closing it may not always be enough. Looks went on until 10 seconds after they had said so, the time allowed for noticing. A sign counted only if it had not reported an end before the owner was asked to leave, and then reported one and did not take it back. Once the guide had stopped, the camera was released within the 5 seconds allowed. In this step the guide did not ask again about a second device or whether the owner really uses the application.
-  - Dim room: this step had no call, and the guide observed the camera all the time, which is not the way chosen. The guide asked the owner to dim the room, open Photo Booth on that camera watch their face there, change one light to a clearly different colour and then leave it alone. Of this it checked only that another application was using the camera. It then asked whether the new colour stayed visible or faded as the camera adjusted.
+  - Dim room: this step had no call, and the guide observed the camera all the time, which is not the way chosen. The guide asked the owner to dim the room, open Photo Booth on that camera, watch their face there, change one light to a clearly different colour and then leave it alone. Of this it checked only that another application was using the camera. It then asked whether the new colour stayed visible or faded as the camera adjusted.
     - "Before" is the average over the second before the owner was asked to change the light.
     - "Settled" is the average over the second that ended 15 seconds after the owner said that it was changed.
     - "Greatest difference" is the one-second average, from being asked until then, that differed most from "before".
