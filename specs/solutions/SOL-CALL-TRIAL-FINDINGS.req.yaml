@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The owner's findings settle how a camera is observed during a call
 status: active
-version: 3
+version: 4
 text: |
   What the owner found when they ran the guide on real calls is recorded, the decision on how a camera is observed is made from it, and the guide is deleted.
 
@@ -11,12 +11,12 @@ text: |
 
   How it is recorded:
   - The decision on camera observation is amended in place and holds the whole record: the findings for each camera, what was not shown, the option chosen by the rule, and what the later work that observes a camera has to respect. Its rule and its description of the test stay as they were fixed before the test.
-  - The conditions that were tried are recorded with the findings. The result does not hold them, so they come from the guide's configured values before it is deleted. Whoever builds on the decision must be able to follow it without the guide.
+  - One rule decides what is recorded: everything the result gives, and every condition of the guide that bears on what a finding means. The result does not hold the conditions, so they are taken from the guide's code before it is deleted. Three are easily missed. The step in a dim room ran without a call and observed the camera all the time, which is not the way chosen. The guide ran from Terminal and not inside the App Sandbox, where the application runs. The sign that showed the end was read only between looks, once the guide's own use had cleared.
   - Evidence for the task points to that decision, by demonstration for the three findings and by inspection for the choice. Each demonstration is labelled hardware-tested.
   - A time of 0.0 seconds is recorded as "already noticed when the owner said that they had left", because the guide never counts below zero. It is not a measured delay.
   - A sign that the result does not list is recorded as not having shown the end, without a cause, because the result cannot tell why.
   - The call application is recorded only for the steps where the result gives it.
-  - The owner's answer on colour is the finding. The measured numbers stand beside it as explanation, with what they do not show.
+  - The owner's answer on colour is the finding. The measured colours before, at their greatest difference and after settling stand beside it as explanation. Where part of the change was gone after settling, the decision says so, without naming a cause.
 
   Every statement elsewhere that this makes untrue is corrected in the same change: that the question is open, that colour in a dim room is untested, that the work which holds the look waits for this trial, and that the owner has still to run the guide. The finished guide's own nodes stay as history. The work that holds the look is linked to the decision, so that whoever slices it meets the limits.
 
