@@ -178,7 +178,8 @@ The window says what went wrong, and your lights go back to how they were. Do th
 - If another app started to use a camera, wait until it has finished. On a call, your lights stay on for the call.
 
 If you can't click **Start**, the window says why. Halfstop doesn't measure during a call, while another app uses the
-camera, or when it can't reach any of your lights.
+camera, or when it can't reach any of your lights. After each measurement, the button is also grey for about 2 seconds
+while the camera switches off.
 
 ## The result says "Not known"
 
