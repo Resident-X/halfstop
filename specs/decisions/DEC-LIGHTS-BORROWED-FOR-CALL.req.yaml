@@ -12,12 +12,13 @@ text: |
   - Every managed light takes part, also one that is off, and takes the default light setting at once: on, at the default comfort limit of DEC-STARTING-LIMITS and at daylight, 5600 K.
   - What is noted is whether the light was on, and the brightness and warmth last known. The light is asked first whether it is on, because someone may have switched it at the light itself. If it has not answered within half a second, the last answer counts.
   - A light that cannot be reached at the start is noted and lit when it is reached during the call. Until it has been lit, nothing is owed to it.
+  - A light that the user sets by hand, or whose control the user is holding, after the call has started and before it has been lit, is left to the user and is owed nothing.
   - A light added during a call takes part from the next call.
   - What is noted is saved before the light is commanded. If it cannot be saved, the lights come on all the same and return from memory, and the panel says that saving failed.
   - Opening the application, waking the computer, switching automatic lighting on or selecting a camera while a selected camera is in use starts a call, as a camera coming into use does.
 
   During a call:
-  - A light that was lost and is reached again takes the call setting again.
+  - While automatic lighting is on, a light that was lost and is reached again takes the call setting again.
   - A light the user sets by hand keeps what the user chose until the call ends. The application does not set it again in that call, also when the light was lost and found or automatic lighting was switched off and on. It still returns at the end.
   - Switching automatic lighting off leaves every light as it is until the call ends. Until it is switched on again, no further light is lit.
   - Deselecting the camera in use, and unplugging it, count as that camera no longer being in use. The hold applies.

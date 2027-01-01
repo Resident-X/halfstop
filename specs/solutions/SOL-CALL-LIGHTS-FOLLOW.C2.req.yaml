@@ -8,7 +8,7 @@ verification: test
 text: |
   During a call:
   - A light that the user sets by hand keeps what the user chose until the call ends, also when it was lost and found or automatic lighting was switched off and on.
-  - A light that was lost and is reached again, and that the user has not set by hand, takes the call setting again.
+  - While automatic lighting is on, a light that was lost and is reached again, and that the user has not set by hand, takes the call setting again.
   - Switching automatic lighting off changes no light at once, and no further light is lit until it is switched on again. The lights still return when the call ends.
   - If every selected camera stops and one is in use again before the configured hold has passed, no light changes because of it.
   - Deselecting or unplugging the camera in use counts as that camera no longer being in use, and the hold applies.
