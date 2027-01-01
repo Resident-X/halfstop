@@ -1,0 +1,57 @@
+id: DEC-RETURNING-LIGHT
+type: decision
+category: operational
+title: A light that comes back takes what was last chosen for it, and is not switched by its return alone
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  The application knows what was last chosen for each light. When a light that was lost is reached again, it takes that choice without the user doing anything. No light is switched on or off by its return alone.
+
+  Outside a call:
+  - A light that says it is on takes the white or colour and the brightness shown for it. If none is shown, nothing is sent.
+  - A light that says it is off stays off and is sent nothing. It takes the values shown when it is next switched on.
+  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights while it was away, or one made just before it was lost. That switch is carried out on its return.
+  - Switching all lights covers those that are away. Only the last such switch counts. It is forgotten when the application quits.
+  - All other changes for all lights leave out the lights that are away, which keep their values.
+  - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile.
+
+  While the lights are on for a call:
+  - A light the call has lit, and one still to be lit, takes the call setting, switched on.
+  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. Switching all lights sets a light that is away by hand too.
+  - If automatic lighting has been switched off, the rules for outside a call apply.
+
+  After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since.
+rationale: |
+  ## Context
+  A light is lost when the computer sleeps, when it is switched off at the light or unplugged, and for a few seconds when the connection drops. The first supported lights say only whether they are on. The application cannot tell a power cut from a hand on the light's own switch, nor whether the light kept its brightness. REQ-LIGHT-RECONNECT asks that the light takes the setting wanted at that moment; this decision says which setting that is.
+
+  Someone who presses "off" for all lights and leaves the room wants all of them off, also the one whose connection had just dropped. Someone who switches a light off at the light does not want it to come on again by itself.
+
+  ## Trade-offs
+  After a power cut, a light that starts up switched off stays off until the user switches it on, except in a call, where being lit matters more. Switching it on by itself would light an empty room at night.
+
+  Brightness that was changed at the light itself is overwritten when the connection drops and comes back. It cannot be seen, so it cannot be kept.
+
+  A light that was away when all lights were switched on comes on when it is next reached, perhaps hours later.
+
+  ## Reversibility
+  Cheap. It is a matter of what is sent when a light is reached.
+
+  ## Consequences
+  DEC-LIGHTS-LEFT-AS-FOUND still holds: opening the application sends nothing, and what a returning light takes is what the user asked for.
+
+  A scene or an effect that is chosen later becomes part of what was last chosen for a light, and returns in the same way.
+options_considered:
+  - option: Send the values last chosen to a light that is on, and switch it only if the user asked while it was away or a call needs it
+    reason_rejected: ""
+  - option: Always restore on or off as it was when the light was lost
+    reason_rejected: A light switched off at the light itself would come on again, and one switched on there would go off
+  - option: Send nothing to a returning light
+    reason_rejected: A light that lost its power would come back with other light than the panel shows, and a light missed by switching all off would stay on
+chosen: Send the values last chosen to a light that is on, and switch it only if the user asked while it was away or a call needs it
+links:
+  - target: REQ-LIGHT-RECONNECT.C2
+    type: addresses
+  - target: REQ-LIGHT-RECONNECT.C1
+    type: addresses
