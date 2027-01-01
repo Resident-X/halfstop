@@ -42,6 +42,13 @@ public enum Limits {
     /// any answer takes, and short enough that a lost one is hardly noticed.
     public static let askingAgain: Double = 2
 
+    /// A light that has answered is asked again at this interval while the panel is open (DEC-LIGHT-STATE-SHOWN): a judged
+    /// value. Together with `silence` it is less than the time within which a lost light is to be shown as out of reach.
+    public static let askingRegularly: Double = 3
+    /// A connected light that has answered nothing for this long is out of reach, and is connected anew
+    /// (DEC-LIGHT-STATE-SHOWN): a judged value, long enough for three questions, so that a lost answer is made good.
+    public static let silence: Double = 5
+
     /// The pause before trying again when a connection is refused or lost, so that a light that refuses, or fails each
     /// time, is not asked without rest.
     public static let retryPause: Double = 1

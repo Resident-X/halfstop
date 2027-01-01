@@ -146,6 +146,7 @@
         guard !isQuitting else { return }
         calls.mayStart = true
         readCameras()
+        for light in lights { links[light.id]?.askAfterWaking() }
         publish()
     }
 
@@ -228,12 +229,11 @@
         publish()
     }
 
+    /// Switching all lights counts for those that are away too. Everything else the user sets leaves them out.
     public func setSwitch(_ target: ControlTarget, on: Bool) {
-        guard !isQuitting else { return }
-        for light in reachable(target) {
-            setByHand(light.id)
-            links[light.id]?.switchPower(on, output: light.setting?.output)
-        }
+        let inReach = reachable(target)
+        guard !isQuitting, !inReach.isEmpty else { return }
+        for light in target == .all ? lights : inReach { setByHand(light.id, switching: on) }
         publish()
     }
 
@@ -242,7 +242,7 @@
         let wasRunning = calls.isRunning
         updateCalls { $0.setAutomatic(isOn) }
         readCameras()
-        if wasRunning { for light in lights { serveCall(light.id) } }
+        if wasRunning { for light in lights { serve(light.id) } }
         publish()
     }
 
@@ -342,8 +342,9 @@
         return start
     }
 
-    private func set(_ control: ControlID, _ value: Double, send: @escaping (LightLink, Output) -> Void) {
-        let targets = targets(of: control)
+    private func set(_ control: ControlID, _ value: Double, for lights: [ManagedLight]? = nil,
+                     send: @escaping (LightLink, Output) -> Void) {
+        let targets = lights ?? targets(of: control)
         if control == ControlID(.all, .brightness) {
             let settings = Proportion.setting(targets.map(\.setting) + (drags[control]?.lost ?? []), brightestTo: Int(value))
             drags[control]?.lost = Array(settings.dropFirst(targets.count))
@@ -420,7 +421,7 @@
             holding?.cancel()
             holding = calls.isHolding ? scheduler.after(Limits.hold) { [weak self] in self?.holdPassed() } : nil
         }
-        if calls.isRunning, !wasRunning { for light in lights { serveCall(light.id) } }
+        if calls.isRunning, !wasRunning { for light in lights { serve(light.id) } }
     }
 
     /// The cameras are read once more, so that one that is back at this very moment keeps the call going.
@@ -438,32 +439,59 @@
             for index in lights.indices {
                 guard let note = calls.note(lights[index].id), [.lit, .setDuringCall].contains(note.stand) else { continue }
                 if let setting = note.before?.setting { lights[index].setting = setting }
+                links[note.light]?.forgetSwitch()  // the light returns to what it was, whatever was asked during the call
             }
             calls.end()
         }
-        for light in lights { serveCall(light.id) }
+        for light in lights { serve(light.id) }
     }
 
-    /// The only place that lights a light for a call or gives it back. It does what is due for the light now, if it can be
-    /// reached; `LightLink.ready` leads here again when it is. What was due before and is not done yet ends here.
-    private func serveCall(_ id: LightID, hasAnswered: Bool = false) {
-        links[id]?.dropOrder()
-        guard let note = calls.note(id), let link = links[id], link.isReachable, !link.isFlashing else { return }
-        let isDue = switch note.stand {
+    /// The only place that says what a light is due without the user touching it now: a call's setting or its return,
+    /// otherwise the user's switch, and after it was lost also what is shown for it. It does so now, if the light can be
+    /// reached; `LightLink.ready` leads here again when it is. What a call was due before and is not done yet ends here.
+    private func serve(_ id: LightID, hasAnswered: Bool = false) {
+        guard let link = links[id] else { return }
+        link.dropOrder()
+        guard link.isReachable, !link.isFlashing else { return }
+        let wasOnWhenLost = link.takeLost()
+        if let note = calls.note(id), isDue(note) {
+            if isHeld(id) {
+                setByHand(id)
+            } else if note.stand == .owed, let before = note.before {
+                return link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
+            } else if note.stand == .waiting, !hasAnswered {
+                return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
+            } else {
+                return link.take(LightState(isOn: true, setting: .forCall(after: nil)),
+                                 sending: { [weak self] in self?.lighting(id, $0) })
+            }
+        }
+        if let wasOnWhenLost, wasOnWhenLost != link.isOn, calls.isLighting, calls.isSetByHand(id),
+           link.unconfirmedSwitch == nil {
+            link.switchPower(wasOnWhenLost)
+        } else {
+            link.carryOutSwitch()
+        }
+        if wasOnWhenLost != nil { takeShown(id) }
+    }
+
+    private func isDue(_ note: CallNote) -> Bool {
+        switch note.stand {
         case .waiting, .lit: calls.isLighting
         case .owed: true
         case .setDuringCall, .setAfterStop, .leftToUser: false
         }
-        guard isDue else { return }
-        if isHeld(id) { return setByHand(id) }
-        if note.stand == .owed, let before = note.before {
-            link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
-        } else if note.stand == .waiting, !hasAnswered {
-            link.askFirst { [weak self] in self?.serveCall(id, hasAnswered: true) }
-        } else {
-            link.take(LightState(isOn: true, setting: .forCall(after: nil)), sending: { [weak self] in self?.lighting(id, $0) })
-        }
     }
+
+    /// A light that is back takes what is shown for it, and the value of a control for all lights that is being moved.
+    private func takeShown(_ id: LightID) {
+        for (control, drag) in drags where drag.moved && control.target == .all && control.kind != .brightness {
+            set(control, drag.value, for: lights.filter { $0.id == id }) { $0.take($1) }
+        }
+        if let output = shown(id) { links[id]?.take(output) }
+    }
+
+    private func shown(_ id: LightID) -> Output? { lights.first { $0.id == id }?.setting?.output }
 
     /// A light counts as lit, and is shown with the white of the call, from when it is sent so and not before.
     private func lighting(_ id: LightID, _ output: Output?) {
@@ -471,6 +499,7 @@
         if calls.note(id)?.stand == .waiting {
             if isHeld(id) { return setByHand(id) }
             updateCalls { $0.lit(id, before: LightState(isOn: link.isOn, setting: lights[index].setting)) }
+            link.forgetSwitch()  // it is noted now
         }
         let setting = LightSetting.forCall(after: lights[index].setting)
         if output != nil, lights[index].setting != setting {
@@ -480,9 +509,10 @@
     }
 
     /// The only place that hands a light over to the user, whichever control they use.
-    private func setByHand(_ id: LightID) {
+    private func setByHand(_ id: LightID, switching on: Bool? = nil) {
         links[id]?.dropOrder()
         updateCalls { $0.setByHand(id) }
+        if let on { links[id]?.switchPower(on) } else { links[id]?.carryOutSwitch() }
     }
 
     /// A control still held when the lights return counts as being set.
@@ -628,7 +658,9 @@
         let link = LightLink(id: id, radio: radio, scheduler: scheduler,
                              changed: { [weak self] in self?.publish() },
                              trouble: { [weak self] in self?.report($0, for: id) },
-                             ready: { [weak self] in self?.serveCall(id, hasAnswered: true) })
+                             ready: { [weak self] in self?.serve(id, hasAnswered: true) },
+                             shown: { [weak self] in self?.shown(id) },
+                             isWatched: { [weak self] in self?.isPanelOpen == true })
         links[id] = link
         link.radioChanged(ready: radio.access == .ready)
         return link
@@ -740,7 +772,7 @@
                     spokenValue: isSelected ? Texts.cameraUsed : Texts.cameraLeftOut, isSelected: isSelected)
             },
             noCameras: listed.isEmpty ? Texts.noCameras : nil,
-            onForCall: isOnForCall ? Texts.onForCall : nil,
+            onForCall: held.map { $0.calls?.onForCall } ?? (isOnForCall ? Texts.onForCall : nil),
             pretendCall: pretendCall.map { _ in
                 ButtonState(connected.contains(where: \.isInUse) ? Texts.endPretendCall : Texts.startPretendCall, .pretendCall)
             })

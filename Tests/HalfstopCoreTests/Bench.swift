@@ -55,6 +55,9 @@
     func wait(_ milliseconds: Int) { clock.advance(milliseconds: milliseconds) }
     func forget() { sent = [] }
     func bytes(to light: SimulatedLight) -> [[UInt8]] { sent.filter { $0.light == light.id }.map(\.bytes) }
+    /// What could change the light: everything but the question whether it is on.
+    func commands(to light: SimulatedLight) -> [[UInt8]] { bytes(to: light).filter { $0 != Wire.question } }
+    var hasSentCommands: Bool { sent.contains { $0.bytes != Wire.question } }
 
     var panel: PanelState { app.panel }
     var offers: [OfferRow] { panel.search?.offers ?? [] }

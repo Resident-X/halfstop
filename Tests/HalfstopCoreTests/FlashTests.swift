@@ -47,9 +47,9 @@ import Testing
             #expect(light.isOn == isOn, "after \(moment) ms")
             #expect(light.isConnected == (ending == .adding), "after \(moment) ms")
             #expect(hasQuit == (ending == .quitting))
-            let commands = light.received.count
+            bench.forget()
             bench.wait(5000)
-            #expect(light.received.count == commands, "after \(moment) ms")
+            #expect(!bench.hasSentCommands, "after \(moment) ms")
         }
     }
 

@@ -48,6 +48,8 @@
     /// The white or the colour it was sent last.
     private(set) var output: Output?
     public var answersPower = true
+    /// It stays connected, but neither hears nor answers until it is connected anew.
+    public var isStuck = false
     /// Commands that will be lost on the way: of the next ones, those for which this says so.
     public var loses: (([UInt8]) -> Bool)?
     /// Every command, as it arrived.
@@ -186,9 +188,10 @@
 
     public func send(_ bytes: [UInt8], to id: LightID) {
         onSend?(id, bytes)
-        guard let light = light(id), light.isConnected, light.isInRange, let answer = light.take(bytes) else { return }
+        guard let light = light(id), light.isConnected, light.isInRange, !light.isStuck,
+              let answer = light.take(bytes) else { return }
         later(delays.answering) { radio in
-            if light.isConnected, light.isInRange { radio.onEvent?(.received(id, answer)) }
+            if light.isConnected, light.isInRange, !light.isStuck { radio.onEvent?(.received(id, answer)) }
         }
     }
 
@@ -223,6 +226,7 @@
                 radio.onEvent?(.disconnected(light.id))
                 return
             }
+            if !light.isConnected { light.isStuck = false }
             light.isConnected = true
             radio.onEvent?(.connected(light.id))
         }
