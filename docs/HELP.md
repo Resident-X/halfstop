@@ -176,6 +176,7 @@ cameras has seen a built-in and an external camera start and stop. These haven't
 - a real light that comes back after it had no power, was out of range or your Mac slept
 - sleep, quitting or shutting down during a real call
 - a real login with **Open after login** switched on
+- **Tint**, since its direction was corrected: **Green** should make the light greener
 - an iPhone used as a camera, and cameras that are made by an app
 
 ## A slider says "Not set"
