@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: Lights come back by themselves and take what was last chosen
 status: active
-version: 1
+version: 2
 text: |-
   The user sees which lights can be reached, and a light that was away comes back by itself with what was last chosen for it. Switching all lights also counts for those that are away.
 
@@ -12,7 +12,7 @@ text: |-
   Design settled before the build:
   - The connection to each light keeps one record, the user's switch that is not yet confirmed, whether the light is reachable or away, in memory only. It is sent as an order when the light can be reached. The rules of a call in Sources/HalfstopCore/CallRules.swift are read for this and changed only if what they note is not enough. A new order kind, a second record beside it or a second sender is not added.
   - A switch goes out before values that are waiting. What is repeated is the values shown now, not those of the moment the order was made.
-  - One place decides what is due for a light when it is reached: first what a call needs or owes, then the user's switch, then what a light lost and reached again in this run takes: the values shown if it is on, and during a call, if the user has it, first the power it had when it was lost. That power is kept aside before the light's answer replaces it.
+  - One place decides what is due for a light when it is reached: first what a call needs or owes, then the user's switch, then what a light lost and reached again in this run takes: the values shown if it is on, and during a call while automatic lighting is on, if the user has it, first the power it had when it was lost. That power is kept aside before the light's answer replaces it.
   - A light that leaves a question unanswered for the configured time is let go and connected again, by the one place that connects and lets go. Any answer ends that wait, and repeating the question does not start it again. A flash keeps its own time limit.
   - Sleep and quitting wait for a reachable light's switch within their own limits, and not for a light that is away.
   - Two limits are added beside the others: how often a light is asked while the panel is open (3 s), and how long it may stay silent (5 s). Together they keep within the time in which a lost light has to be shown.
