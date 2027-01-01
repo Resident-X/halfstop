@@ -7,10 +7,10 @@ measurement_type: binary
 verification: test
 text: |
   The user sets the lights by hand as they like them on a call and keeps that for calls with one button in the panel. From then on each light takes its part of that setting when a call starts, in place of the default light setting, also after a restart. It lasts until the user keeps another or returns to the default with a second button.
-  - A part is what the panel shows for the light: on or off, its brightness, and its white or colour. A light kept as off stays off on calls, and is switched off for the call if it was on.
+  - A part is what the panel shows for the light: on or off, its brightness, and its white or colour. A light shown as off is kept as off, also when it was never set. It stays off on calls, and is switched off for the call if it was on.
   - Every part of the setting above the default comfort limit is held to that limit, and the panel says so. What was kept is not changed by it.
-  - A light added later takes the default light setting. So does one that could not be reached, or whose setting was not known, when the setting was kept, unless it had a part already. The panel names every light that stays off or uses the default.
-  - A setting in which no light would be lit cannot be kept, and the button is not offered for pressing when it would change nothing.
+  - A light added later takes the default light setting. So does one that could not be reached when the setting was kept, or was on with a setting that was not known, unless it had a part already. The panel names every light that stays off or uses the default.
+  - The button can be pressed while at least one light in reach is on, above 0 percent, with its setting known, and pressing would change something. So a setting with no light on cannot be kept. The panel always says how to keep one: set the lights as you like them, then press the button.
   - Keeping a setting, or returning to the default, changes no light by itself, also during a call. It counts from the next call, and the panel says so during one. The call goes on with the setting it began with, also for a light that is lost and found. What was noted before the call stays as it was, and the lights still return to it.
   Out of scope: a comfort limit of the user's own, a setting for each camera, and scenes.
 links:

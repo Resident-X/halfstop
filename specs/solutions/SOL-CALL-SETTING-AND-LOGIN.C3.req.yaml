@@ -7,7 +7,7 @@ measurement_type: binary
 verification: test
 text: |
   The panel offers to have the application available after login once, after the first light is added and the search is closed, and once to a user who already has lights. It stays until the user answers, also when the panel is closed. Whether the user accepts or declines, the offer does not come back, also after a restart. Using the switch is an answer too.
-  A switch for it stays in the panel. It shows what the system really has, also when that was changed in System Settings or the system refused or still awaits the user's approval, and the panel then says what to do.
+  A switch for it stays in the panel as soon as there is a light, and without one while it is on. It shows what the system really has, also when that was changed in System Settings or the system refused or still awaits the user's approval, and the panel then says what to do. What it says after a refusal is still there when the panel is opened again.
   Out of scope: any message outside the panel.
 links:
   - target: SOL-CALL-SETTING-AND-LOGIN

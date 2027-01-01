@@ -10,8 +10,9 @@ text: |
 
   - The system's list is the only record of the choice. The settings file does not repeat it. The panel shows what the system says, asked again when the application opens, each time the panel opens, and after each change made in the panel.
   - After the user switches it on or off, the panel shows what the system then says, not what was asked for or whether an error came back.
-  - If the system refuses, waits for the user's approval, or the user switched it off in System Settings, the switch shows off and the panel says what to do. Where System Settings is the answer, a button opens the right page.
-  - The application also tells the system not to open it again after login by itself, which macOS does for applications that were open at logout. Otherwise an application the user never chose would open.
+  - If the system refuses, waits for the user's approval, or the user switched it off in System Settings, the switch shows off and the panel says what to do. Where System Settings is the answer, a button opens the right page. A refusal is remembered until the application is quit or the switch goes on, so that the advice is still there when the user comes back to the panel. Before the user has tried, an application the system does not know is plainly off.
+  - The switch is there as soon as there is a light, and without one while it is on.
+  - The application also tells the system not to open it again after login by itself, which macOS does for applications that were open at logout. Otherwise an application the user never chose would open. This holds for a simulated run too.
 
   The offer:
   - The panel offers it once: when there is a light, no search is open, and the switch is off. It does not offer it while the system waits for approval.
