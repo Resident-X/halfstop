@@ -95,11 +95,13 @@ public struct SearchSection: Equatable, Sendable {
 public struct PanelState: Equatable, Sendable {
     public var simulationNote: String?
     public var notices: [Notice] = []
-    /// Shown when there is no light yet and none is being added.
+    /// Shown when there is no light yet, none is being added and one could be.
     public var welcome: String?
     public var all: LightRow?
     public var lights: [LightRow] = []
     public var search: SearchSection?
+    /// Names the keyboard shortcut, if there is one.
+    public var shortcut: String?
     public var addButton: ButtonState
     public var quitButton: ButtonState
 }

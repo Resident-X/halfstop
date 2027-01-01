@@ -184,6 +184,18 @@ import Testing
         #expect(hasGivenUp)
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C1: the keyboard can close the panel in the middle of a drag, which still sends its last value.
+    @Test func closingInTheMiddleOfADrag() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.app.beginDrag(light.brightnessControl)
+        for value in [10, 20, 30] { bench.app.change(light.brightnessControl, to: Double(value)) }
+        bench.app.panelClosed()
+        bench.wait(200)
+        #expect(light.brightness == 30)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.first?.white?.brightness == 30)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: nothing but the user's hand moves a control being dragged, or reorders the lights.
     @Test func aDraggedControlStaysPut() throws {
         let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true), new = SimulatedLight("3")

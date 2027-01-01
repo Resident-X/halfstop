@@ -157,6 +157,8 @@ import Testing
             #expect(app.panel.lights.count == ([.ready, .notAsked].contains(run) ? 0 : 1))
             app.perform(.askForBluetooth)
             clock.advance(milliseconds: 5000)
+            app.perform(.addLight)
+            clock.advance(milliseconds: 5000)
             for offer in app.panel.search?.offers ?? [] { app.perform(.add(offer.id)) }
             #expect(app.panel.lights.count == ([.declined, .off].contains(run) ? 1 : 2))
         }

@@ -38,6 +38,7 @@ import SwiftUI
         let radio = SimulatedRadio(scene == .search ? [] : lights, scheduler: clock,
                                    access: scene == .declined ? .declined : .allowed)
         let controller = LightController(radio: radio, scheduler: clock, store: MemoryStore())
+        controller.hasShortcut = true
         controller.panelOpened()
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)

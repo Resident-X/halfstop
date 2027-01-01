@@ -17,6 +17,7 @@ struct HalfstopApp: App {
     var body: some Scene {
         MenuBarExtra("Halfstop", systemImage: "lightbulb") {
             PanelView(model: delegate.model)
+                .onExitCommand(perform: MenuBarPanel.close)
                 .background(WindowWatcher(opened: delegate.model.controller.panelOpened,
                                           closed: delegate.model.controller.panelClosed))
         }
@@ -54,6 +55,13 @@ struct HalfstopApp: App {
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Info.plist says the same; this covers a run without the bundle.
         NSApplication.shared.setActivationPolicy(.accessory)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let controller = model.controller
+        controller.hasShortcut = PanelShortcut.register {
+            if !controller.isQuitting { MenuBarPanel.toggle() }
+        }
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

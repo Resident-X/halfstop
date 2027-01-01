@@ -36,6 +36,8 @@
     /// Called with each new state of the panel.
     public var onChange: ((PanelState) -> Void)?
     public private(set) var panel: PanelState
+    /// Whether macOS has accepted the keyboard shortcut. The panel names it only then.
+    public var hasShortcut = false { didSet { publish() } }
 
     private var lights: [ManagedLight] = []
     private var links: [LightID: LightLink] = [:]
@@ -52,7 +54,7 @@
     private var saysNothingFound = false
     private var findingTimer: (any Cancellable)?
     private var whenQuiet: (() -> Void)?
-    private var isQuitting = false
+    public private(set) var isQuitting = false
 
     /// `openPage` opens the page of System Settings for an action that names one. `quit` asks the application to quit.
     public init(radio: any Radio, scheduler: any Scheduler, store: any SettingsStore, isSimulated: Bool = false,
@@ -118,6 +120,7 @@
         guard !isQuitting else { return }
         switch action {
         case .addLight:
+            guard !isAddingUnavailable else { break }
             isAdding = true
             radioChanged()
         case .finishAdding:
@@ -273,6 +276,17 @@
         radio.look()
     }
 
+    /// Nothing can be found without Bluetooth, and nothing that was found is waiting. A user with no light yet may still
+    /// start, as that is what leads to the question for the permission.
+    private var isAddingUnavailable: Bool {
+        guard offers.isEmpty else { return false }
+        return switch radio.access {
+        case .off, .declined: true
+        case .notAsked: !lights.isEmpty
+        case .allowed, .starting, .ready: false
+        }
+    }
+
     // MARK: The radio
 
     /// The only place that opens the radio. It needs a reason, and the user's word before macOS asks them anything.
@@ -374,12 +388,13 @@
 
     private func describe() -> PanelState {
         var panel = PanelState(
-            addButton: isAdding ? ButtonState(Texts.done, .finishAdding)
-                : ButtonState(lights.isEmpty ? Texts.addFirst : Texts.addAnother, .addLight),
+            addButton: isAdding && !isAddingUnavailable ? ButtonState(Texts.done, .finishAdding)
+                : ButtonState(lights.isEmpty ? Texts.addFirst : Texts.addAnother, .addLight,
+                              isEnabled: !isAddingUnavailable),
             quitButton: ButtonState(Texts.quit, .quit))
         panel.simulationNote = isSimulated ? Texts.simulated : nil
         panel.notices = notices()
-        panel.welcome = lights.isEmpty && !isAdding ? Texts.welcome : nil
+        panel.welcome = lights.isEmpty && !isAdding && !isAddingUnavailable ? Texts.welcome : nil
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
         let canSearch = switch radio.access {
@@ -387,6 +402,7 @@
         case .notAsked, .declined, .off: false
         }
         panel.search = isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil
+        panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
     }
 
@@ -402,7 +418,7 @@
         case .failed: notices.append(Notice(text: Texts.cannotSave))
         case .blocked: notices.append(Notice(text: Texts.cannotSetAside))
         }
-        if needsRadio, let notice = bluetoothNotice() { notices.append(notice) }
+        if needsRadio || isAddingUnavailable, let notice = bluetoothNotice() { notices.append(notice) }
         return notices
     }
 
