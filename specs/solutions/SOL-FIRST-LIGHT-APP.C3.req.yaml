@@ -2,11 +2,14 @@ id: SOL-FIRST-LIGHT-APP.C3
 type: criterion
 title: Added lights are there again after a restart
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  Build the storage of added lights with their names and last values, and the return to them at start. With simulated lights, tests show: lights and values as before after a restart, with nothing but a request for power state sent; a light out of reach shown as not found at the configured time and not before, and controllable when it returns; settings that cannot be read set aside and not overwritten.
+text: |
+  Build the storage of added lights with their names and last values, and the return to them at start. With simulated lights, tests show:
+  - lights and values as before after a restart, with nothing but a request for power state sent
+  - a light out of reach shown as not found at the configured time and not before, and controllable when it returns
+  - settings that cannot be read set aside and the panel saying so, and, when they cannot be set aside, nothing saved over them and the panel saying that
   Out of scope: moving settings between versions, and proof on a real light of reconnecting after sleep.
 links:
   - target: SOL-FIRST-LIGHT-APP
