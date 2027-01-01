@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: See what each light does to your face
 status: active
-version: 3
+version: 4
 text: |
   The user opens a window from the panel, sits as on a call and presses one button, and after about as long as the window says sees for each light which side of their face it lights and how strongly. It is for the new owner who cannot say what each light is for, and for anyone whose desk has changed. It is the first work that uses the camera's picture, and later work calibrates and holds the look on top of it.
 
@@ -13,6 +13,8 @@ text: |
   - The lights are noted, commanded and given back through the same code as for a call. The measurement is a part of its own with thin connections to it, and every change that could end a measurement is judged in one place.
   - The measurement has a window of its own. The panel has the button for it in the part about the lights.
   - The simulated room stands beside the simulated lights and cameras, for tests and for a simulated run, and takes what each light does from what the simulated lights really give. Later work uses the same room.
+  - Following calls by itself still asks for no camera permission and starts no camera. The check of the built application for that is replaced by the one this work brings.
+  - Whichever is merged second, this or the work that lets a light be removed, sees to it that removing a light ends a measurement and takes the light out of the result.
   - The help and the README say what it is for, and what the camera is used for.
 links:
   - target: TSK-LIGHT-RESPONSE.C1
@@ -70,4 +72,6 @@ links:
   - target: DEF-COMFORT-LIMIT
     type: uses-term
   - target: SOL-CALL-LIGHTS-FOLLOW
+    type: depends-on
+  - target: SOL-LIGHTS-COME-BACK
     type: depends-on
