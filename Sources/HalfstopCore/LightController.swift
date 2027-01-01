@@ -16,9 +16,11 @@
     private struct Drag {
         var value: Double
         var moved = false
-        /// The lights in reach ever since it began. Brightness for all is shared between these only, so that no light
-        /// jumps when one is lost or returns.
+        /// The lights in reach ever since it began. Only these are given a brightness for all.
         var lights: Set<LightID>
+        /// What the others would be set to now. They still count in a brightness for all, so that no light jumps when the
+        /// brightest is lost.
+        var lost: [LightSetting?] = []
         let order: Int
     }
 
@@ -262,7 +264,9 @@
     private func set(_ control: ControlID, _ value: Double, send: @escaping (LightLink, Output) -> Void) {
         let targets = targets(of: control)
         if control == ControlID(.all, .brightness) {
-            keep(Proportion.setting(targets.map(\.setting), brightestTo: Int(value)), for: targets, isNewProportion: true)
+            let settings = Proportion.setting(targets.map(\.setting) + (drags[control]?.lost ?? []), brightestTo: Int(value))
+            drags[control]?.lost = Array(settings.dropFirst(targets.count))
+            keep(Array(settings.prefix(targets.count)), for: targets, isNewProportion: true)
         } else {
             let start = start(for: control.target)
             keep(targets.map { light in
@@ -466,7 +470,11 @@
 
     private func publish() {
         links = links.filter { !$0.value.isIdle }
-        for control in drags.keys { drags[control]?.lights.formIntersection(reachable(control.target).map(\.id)) }
+        for (control, drag) in drags {
+            let lost = drag.lights.subtracting(reachable(control.target).map(\.id))
+            drags[control]?.lights.subtract(lost)
+            drags[control]?.lost += lights.filter { lost.contains($0.id) }.map(\.setting)
+        }
         if drags.isEmpty { held = nil }
         let now = describe()
         if !drags.isEmpty, held == nil { held = now }
@@ -479,9 +487,9 @@
 
     private func describe() -> PanelState {
         var panel = PanelState(
-            addButton: isAdding && !isAddingUnavailable ? ButtonState(Texts.done, .finishAdding)
+            addButton: held?.addButton ?? (isAdding && !isAddingUnavailable ? ButtonState(Texts.done, .finishAdding)
                 : ButtonState(lights.isEmpty ? Texts.addFirst : Texts.addAnother, .addLight,
-                              isEnabled: !isAddingUnavailable),
+                              isEnabled: !isAddingUnavailable)),
             quitButton: ButtonState(Texts.quit, .quit))
         panel.simulationNote = isSimulated ? Texts.simulated : nil
         panel.notices = held?.notices ?? notices()

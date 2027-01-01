@@ -70,7 +70,7 @@ The brightness of **All Lights** keeps the difference you set. Lights at 80% and
 the brightest light.
 
 To make them equal, click **Match** beside **Brightness**. All lights then get as bright as the brightest. You see
-**Match** only while your lights differ.
+**Match** only while your lights differ, or while one of them still says "Not set".
 
 ## One light stays dark when I raise All Lights
 

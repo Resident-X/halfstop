@@ -105,7 +105,9 @@ import Testing
         switch ending {
         case 0: bench.app.endDrag(light.hueControl)
         case 1: bench.app.panelClosed()
-        case 2: bench.app.prepareToQuit {}
+        case 2:
+            bench.app.prepareToQuit {}
+            bench.app.choose(.light(light.id), .white)  // too late to count
         default:
             bench.app.choose(.light(light.id), .white)
             // The control is gone, and whatever it still reports is ignored.
@@ -258,10 +260,11 @@ import Testing
         let bench = try Bench.controlling([one, two, three], settings: [white, white, colour])
         let control = forAll ? all(.warmth) : one.warmthControl
         func layout() -> [String] {
-            bench.notices + bench.panel.rows.map { row in
+            bench.notices + [bench.panel.addButton.title, bench.panel.search?.title ?? ""] + bench.panel.rows.map { row in
                 "\(row.status ?? "") \(row.match?.isEnabled == true) \(String(describing: row.choice.chosen)) \(row.sliders.map(\.control))"
             }
         }
+        bench.app.perform(.addLight)
         bench.app.beginDrag(control)
         bench.app.change(control, to: 4500)
         let before = layout()
@@ -289,17 +292,22 @@ import Testing
         #expect(layout() != before)
     }
 
-    // DEC-WHITE-OR-COLOUR: a light that returns while a value for all lights is being moved gets that value too.
-    @Test func aReturningLightGetsTheValueBeingMoved() throws {
+    // DEC-WHITE-OR-COLOUR: a light that returns while a value for all lights is being moved gets that value too, as white or
+    // as colour according to the control.
+    @Test(arguments: [(ControlID.Kind.warmth, 3500, Wire.white(60, 3500, tint: 5)), (.tint, 3, Wire.white(60, 3000, tint: 3)),
+                      (.hue, 200, Wire.colour(20, 200, 90)), (.strength, 70, Wire.colour(20, 240, 70))])
+    func aReturningLightGetsTheValueBeingMoved(kind: ControlID.Kind, value: Double, bytes: [UInt8]) throws {
+        let isWhite = [.warmth, .tint].contains(kind)
         let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true, isInRange: false)
-        let bench = try Bench.controlling([one, two], settings: [white, colour])
-        bench.app.beginDrag(all(.tint))
-        bench.app.change(all(.tint), to: 3)
+        let bench = try Bench.controlling([one, two], settings: isWhite ? [white, colour] : [colour, white])
+        bench.app.beginDrag(all(kind))
+        bench.app.change(all(kind), to: value)
         bench.radio.move(two, inRange: true)
         bench.wait(2000)
-        bench.app.endDrag(all(.tint))
+        bench.app.endDrag(all(kind))
         bench.wait(200)
-        #expect(two.output == .white(brightness: 60, kelvin: 3000, tint: 3))
+        #expect(bench.bytes(to: two) == [Wire.question, bytes])
+        #expect(bench.row(two)?.choice.chosen == (isWhite ? .white : .colour))
     }
 
     // REQ-SETTINGS-KEPT.C1: white, colour, the choice and the values behind it are as before after a restart, and the lights

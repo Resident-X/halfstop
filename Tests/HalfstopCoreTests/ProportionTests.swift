@@ -152,6 +152,21 @@ import Testing
         #expect(none.panel.lights.allSatisfy { $0.match == nil })
         none.app.perform(.match)
         #expect(none.levels == [Texts.notSet, Texts.notSet])
+
+        // With all at 0, no light away meanwhile keeps an old proportion either.
+        let (dark, those) = try lit(80, 40, 20, nil)
+        func move(_ lights: ArraySlice<SimulatedLight>, inRange: Bool) {
+            for light in lights { dark.radio.move(light, inRange: inRange) }
+            dark.wait(2000)
+        }
+        move(those[3...], inRange: false)
+        dark.app.change(all, to: 0)
+        move(those[3...], inRange: true)
+        move(those[1...2], inRange: false)
+        dark.app.perform(.match)
+        move(those[1...2], inRange: true)
+        dark.app.change(all, to: 60)
+        #expect(dark.levels == ["60%", "60%", "60%", "60%"])
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: two lights shown alike, at levels that differ in fractions, are equal after Match, also
@@ -261,7 +276,7 @@ import Testing
         bench.radio.move(lights[3], inRange: true)
         bench.wait(0)
         bench.app.change(all, to: 40)
-        #expect(bench.levels == ["40%", "20%", "60%", "90%"])
+        #expect(bench.levels == ["20%", "10%", "60%", "90%"])
         bench.radio.move(lights[2], inRange: true)
         bench.wait(2000)
         #expect(bench.slider(all)?.value == 40)
@@ -269,11 +284,33 @@ import Testing
         bench.forget()
         bench.app.endDrag(all)
         bench.wait(200)
-        #expect(bench.levels == ["20%", "10%", "60%", "90%"])
+        #expect(bench.levels == ["10%", "5%", "60%", "90%"])
         #expect(bench.bytes(to: lights[2]).isEmpty && bench.bytes(to: lights[3]).isEmpty)
         #expect(bench.slider(all)?.valueText == "90%")
         bench.app.change(all, to: 45)
-        #expect(bench.levels == ["10%", "5%", "30%", "45%"])
+        #expect(bench.levels == ["5%", "3%", "30%", "45%"])
+    }
+
+    // DEC-ALL-LIGHTS-PROPORTION: when the brightest light is lost during a drag, here before the first move, the others go
+    // on as if it were still there, also if it is back at once. One changed by itself still sets a new proportion.
+    @Test(arguments: [true, false]) func theOthersGoOnWithoutTheBrightest(returns: Bool) throws {
+        let (bench, lights) = try lit(60, 30, 15)
+        bench.app.beginDrag(all)
+        bench.radio.move(lights[0], inRange: false)
+        bench.wait(0)
+        if returns { bench.radio.move(lights[0], inRange: true) }
+        bench.wait(2000)
+        bench.forget()
+        for (value, levels) in [(59, ["60%", "30%", "15%"]), (0, ["60%", "0%", "0%"]), (40, ["60%", "20%", "10%"])] {
+            bench.app.change(all, to: Double(value))
+            #expect(bench.levels == levels, "\(value)")
+        }
+        bench.app.change(lights[2].brightnessControl, to: 30)
+        bench.app.change(all, to: 20)
+        bench.app.endDrag(all)
+        bench.wait(200)
+        #expect(bench.levels == ["60%", "10%", "15%"])
+        #expect(bench.bytes(to: lights[0]).isEmpty)
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: letting go of the brightness for all does not undo what was done to one light meanwhile.
