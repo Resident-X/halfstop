@@ -5,9 +5,9 @@ status: active
 version: 1
 measurement_type: binary
 verification: test
-text: |-
-  The application notices a call without asking for the camera permission, and the lights follow calls just the same when that permission is declined. It takes no picture and starts no camera. The only access added to what the application is signed with is the camera entitlement that DEC-SANDBOX calls for. It offers no means by which another device can control it or view its camera readings.
-  Out of scope: observing the picture, and asking for the camera permission.
+text: |
+  The application never asks for the camera permission, and nothing in it depends on that permission, so the lights follow calls without it. This is shown with the permission never granted. It takes no picture and starts no camera. The only access added to what the application is signed with is the camera entitlement that DEC-SANDBOX calls for. It offers no means by which another device can control it or view its camera readings.
+  Out of scope: observing the picture, asking for the camera permission, and a trial with the permission declined.
 links:
   - target: SOL-CALL-LIGHTS-FOLLOW
     type: criterion-of

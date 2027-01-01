@@ -15,6 +15,7 @@ text: |
   Around a call:
   - lights on within 2 seconds of a camera coming into use
   - hold of 10 seconds, and lights returned within 2 seconds after that
+  - cameras read again every second while automatic lighting is on or a call is running, once a light has been added
   - a light asked whether it is on waited for at most half a second before it is lit
   - sleep, and quitting, each held back for the lights for at most 1.5 seconds
 

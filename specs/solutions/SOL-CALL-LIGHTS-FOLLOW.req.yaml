@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The lights come on with the camera and go back after the call
 status: active
-version: 1
+version: 2
 text: |
   When a selected camera comes into use, the lights take the default light setting. When the call ends they go back once, also at sleep, on quitting and after a crash. The panel has a switch for automatic lighting and the choice of cameras.
 
@@ -23,11 +23,15 @@ text: |
   - The values that a light had before the call may lie above the default comfort limit. Going back to them is the user's own setting and is not limited.
   - Switching, brightness and warmth for a call go through the same path to a light as the panel's controls. A light that is being flashed is lit once the flash has ended.
   - Sleep is announced by the system before it happens and waits for the answer. Idle sleep that is only asked about is never refused.
-  - Camera changes are notified by the system. The state is read again on opening the panel and on waking, in case a notification was missed.
+  - Camera changes are notified by the system, and the state is also read at the configured interval while automatic lighting is on or a call is running, once a light has been added. Reading the same state again changes nothing.
+  - What is noted for a light is its whole setting as one value, and the call setting is given at one point, so that colour and the user's own call setting can join there.
+  - A return sends the brightness and warmth before it asks the light, so that a lost one is not taken for done. Tries are spaced.
   - Cameras are kept by the identity the system gives them, which like a light's is never logged.
   - A simulated run has a simulated camera and a button in the panel that starts and ends a pretended call. It never reads the real cameras and never holds back the real computer's sleep.
 
-  Documents: the README and the help no longer say that the application does not react to the camera, and say what it does, how to leave a camera out, how to switch it off, and why a light may stay on or not come on. The picture shows the panel as it then is. The guide for agents no longer says that nothing follows the camera.
+  Placement: new rules for when a call runs, and a small port for cameras beside the one for the radio, in the library. The existing path to one light is extended with asking before lighting and with a confirmed return. The existing controller keeps the notes, and the settings file gains one optional part. Rejected: a second sender for calls, which would break spacing and flashing; the way a flash puts a light back, which gives up and restores only on or off; and rules inside the camera watch, which could not be tested.
+
+  Documents: the README and the help no longer say that the application does not react to the camera, and say what it does, how to leave a camera out, how to switch it off, and why a light may stay on or not come on, also one added during a call. A camera that macOS lists as a new one, for example after a change of port, has to be left out again, and the help says so. The picture shows the panel as it then is. The guide for agents no longer says that nothing follows the camera.
 links:
   - target: TSK-CALL-SWITCHING.C1
     type: derives-from
@@ -85,8 +89,8 @@ links:
     type: targets
   - target: OBL-LEAST-ACCESS.C3
     type: targets
-  - target: REQ-PERMISSION-DECLINED.C3
-    type: targets
+  - target: DEC-LOCAL-SIGNING-IDENTITY
+    type: justified-by
 design_question_answers:
   - answered_by: DEC-LIGHTS-BORROWED-FOR-CALL
     class: new-condition

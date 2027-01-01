@@ -2,11 +2,11 @@ id: REQ-CALL-LIGHTS-RETURN.C1
 type: criterion
 title: The lights return to their setting from before the call
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  When a call ends, each managed light that automatic lighting has set returns to the last setting known to the application before the call.
+  When a call ends, each managed light that automatic lighting has set returns to the last setting known to the application before the call. A light that the user has set by hand after the last selected camera stopped, in a call that then ended, stays as the user set it.
 links:
   - target: REQ-CALL-LIGHTS-RETURN
     type: criterion-of
