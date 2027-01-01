@@ -94,8 +94,8 @@ import Testing
         #expect(isInReach(bench, light) && bench.row(light)?.status == nil && light.isConnected)
     }
 
-    // REQ-LIGHT-STATUS.C1: a light that does not come back is first being looked for, and not found after ten seconds.
-    // Found again later, it can be used at once.
+    // REQ-LIGHT-STATUS.C1: a light that does not come back is first being looked for, and not found after ten seconds. After
+    // Bluetooth was off it is looked for anew. Found again later, it can be used at once.
     @Test func aLostLightIsLookedForAndThenNotFound() throws {
         let (bench, light, _) = try pair(true, true)
         bench.radio.move(light, inRange: false)
@@ -103,7 +103,12 @@ import Testing
         #expect(!isInReach(bench, light) && bench.row(light)?.status == Texts.lookingForLight)
         bench.wait(1)
         #expect(!isInReach(bench, light) && bench.row(light)?.status == Texts.notFound)
+        bench.radio.change(to: .off)
+        #expect(bench.row(light)?.status == Texts.waitingForBluetooth)
+        bench.radio.change(to: .ready)
+        #expect(bench.row(light)?.status == Texts.lookingForLight)
         bench.wait(600_000)
+        #expect(bench.row(light)?.status == Texts.notFound)
         bringBack(bench, light, isOn: true)
         #expect(isInReach(bench, light) && bench.row(light)?.status == nil)
     }
@@ -120,6 +125,26 @@ import Testing
         bench.wait(20_000)
         #expect(left < 0 && bench.changes.count == changes)
         #expect(!bench.hasSentCommands && light.isConnected)
+    }
+
+    // REQ-LIGHT-RECONNECT.C1: a light lost in the middle of a silence gets its whole time to answer once it is connected
+    // again, however slow it is.
+    @Test func aLightLostDuringASilenceGetsItsWholeTime() throws {
+        let (bench, light, _) = try pair(true, true)
+        light.answersPower = false
+        let asked = try waitForQuestion(bench, light)
+        waitUntil(bench, asked + 3900)
+        lose(bench, light)
+        light.answersPower = true
+        bench.radio.delays.answering = 1.5
+        bench.radio.move(light, inRange: true)
+        waitUntil(bench, asked + 4950)
+        #expect(light.isConnected)
+        bench.radio.delays.connecting = 1  // so that letting go of it once more would show
+        waitUntil(bench, asked + 5100)
+        #expect(light.isConnected && !isInReach(bench, light))
+        waitUntil(bench, asked + 6450)
+        #expect(light.isConnected && isInReach(bench, light))
     }
 
     enum Sent: CaseIterable { case switching, lighting }
@@ -762,6 +787,21 @@ import Testing
         #expect(!bench.hasSentCommands)
     }
 
+    // DEC-RETURNING-LIGHT: a light in reach that missed a switch is not sent it again once a call asks how the light is. The
+    // call lights it next.
+    @Test func anUnconfirmedSwitchWaitsWhileACallAsks() throws {
+        let (bench, light, _) = try pair(true, true)
+        light.loses = { $0 == Wire.off }
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.wait(100)
+        light.loses = nil
+        light.answersPower = false
+        bench.cameras.use()
+        bench.forget()
+        bench.wait(1000)
+        #expect(light.isOn && Set(bench.commands(to: light)) == [Wire.on, callWhite])
+    }
+
     // DEC-RETURNING-LIGHT: once automatic lighting is switched off, a light that was lit for the call is like any other.
     @Test(arguments: [true, false], [true, false]) func aLightComesBackAfterAutomaticIsSwitchedOff(isOn: Bool, isSet: Bool) throws {
         let (bench, light, _) = try pair(true, true)
@@ -825,8 +865,8 @@ import Testing
 
     enum Turn: CaseIterable { case starts, ends }
 
-    // DEC-RETURNING-LIGHT: a call that starts or ends at any moment while a light is coming back switches it once, and not
-    // there and back, also if all lights were switched while it was away.
+    // DEC-RETURNING-LIGHT: a call that starts or ends while a light is coming back, until it first answers, switches it
+    // once, and not there and back, also if all lights were switched while it was away.
     @Test(arguments: Turn.allCases) func aReturnSwitchesALightOnlyOnce(turn: Turn) throws {
         for moment in stride(from: 0, through: 540, by: 20) {
             let (bench, light, _) = try pair(true, true)
