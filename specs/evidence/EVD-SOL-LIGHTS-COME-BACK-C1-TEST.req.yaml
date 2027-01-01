@@ -1,0 +1,18 @@
+id: EVD-SOL-LIGHTS-COME-BACK-C1-TEST
+type: evidence
+title: test evidence for SOL-LIGHTS-COME-BACK.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T16:29:12.638561Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/ReturningTests.swift::everyLightIsAskedWhileThePanelIsOpen,lightsAreLeftInPeaceWhileThePanelIsClosed,aSilentLightIsConnectedAnew,aLostLightIsLookedForAndThenNotFound,aFewLostAnswersChangeNothing,aSilentLightIsNoticedOnceItIsNeeded,aLightLostDuringSleepIsConnectedAnew,nothingShiftsUnderTheUsersHand,aLightLostDuringASilenceGetsItsWholeTime,aBusySwitchIsNoSilence
+    - Tests/HalfstopCoreTests/KeepingTests.swift::aLightOutOfReachIsNotFoundAtTheConfiguredTime
+  artifact_version: 23f8d3e995689a5eff4b437630dcbe5d101c0a1c
+attested_by: crun-877bd7dfdb17f35e
+links:
+  - target: SOL-LIGHTS-COME-BACK.C1
+    type: satisfies
