@@ -1,0 +1,14 @@
+#!/bin/sh
+# Starts the guide that finds out whether looking at the camera disturbs a real call (DEC-CAMERA-OBSERVATION).
+# It uses a real camera, and only in the steps you start. Your answers are kept outside what git can publish.
+set -u
+cd "$(dirname "$0")/../trial" || exit 1
+if ! xcode-select -p >/dev/null 2>&1 || ! command -v swift >/dev/null; then
+  echo "Apple's command line tools are missing. Type this, press Return, and start the guide again when it is done:"
+  echo "  xcode-select --install"
+  exit 1
+fi
+kept="$(git rev-parse --path-format=absolute --git-common-dir)" || exit 1
+echo "Getting the guide ready. The first time takes about a minute."
+out="$(swift build 2>&1)" || { echo "$out"; echo "The guide could not be built. The lines above say why."; exit 1; }
+exec "$(swift build --show-bin-path)/call-trial" "$kept"
