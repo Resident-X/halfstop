@@ -2,11 +2,11 @@ id: SOL-CALL-SETTING-AND-LOGIN.C3
 type: criterion
 title: The choice is offered once and stays in the panel
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
-text: |-
-  The panel offers to have the application available after login once, after the first light is added, and once to a user who already has lights. Whether the user accepts or declines, the offer does not come back, also after a restart.
+text: |
+  The panel offers to have the application available after login once, after the first light is added and the search is closed, and once to a user who already has lights. It stays until the user answers, also when the panel is closed. Whether the user accepts or declines, the offer does not come back, also after a restart. Using the switch is an answer too.
   A switch for it stays in the panel. It shows what the system really has, also when that was changed in System Settings or the system refused or still awaits the user's approval, and the panel then says what to do.
   Out of scope: any message outside the panel.
 links:

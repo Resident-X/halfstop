@@ -3,19 +3,27 @@ type: decision
 category: operational
 title: The lights are borrowed for a call and each is given back once when it ends
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
 text: |
   The application borrows the lights for a call. It notes how each light is, gives it the call setting, and gives it back once when the call ends. What the call changed never takes the place of what was noted.
 
   When a call starts:
-  - Every managed light takes part, also one that is off, and takes the default light setting at once: on, at the default comfort limit of DEC-STARTING-LIMITS and at white daylight, 5600 K, with no tint.
+  - Every managed light takes part, also one that is off, and takes the call setting at once. That is its part of the user's own setting, if the user has kept one. Otherwise it is the default light setting: on, at the default comfort limit of DEC-STARTING-LIMITS and at white daylight, 5600 K, with no tint.
   - What is noted is whether the light was on, and its whole setting as last known: brightness, white or colour with everything that belongs to it, and what All Lights remembers of its level. The light is asked first whether it is on, because someone may have switched it at the light itself. If it has not answered within half a second, the last answer counts.
   - A light that cannot be reached at the start is noted and lit when it is reached during the call. Until it has been lit, nothing is owed to it.
   - A light that the user sets by hand, or whose control the user is holding, after the call has started and before it has been lit, is left to the user and is owed nothing.
   - A light added during a call takes part from the next call.
   - What is noted is saved before the light is commanded. If it cannot be saved, the lights come on all the same and return from memory, and the panel says that saving failed.
   - Opening the application, waking the computer, switching automatic lighting on or selecting a camera while a selected camera is in use starts a call, as a camera coming into use does.
+
+  The user's own setting:
+  - It holds a part for each light: on or off, its brightness, and its white or colour, as the panel shows them when the user keeps them. A light that is still owed its return counts as what it returns to.
+  - A light kept as off stays off on calls. If it is on when a call starts, it is switched off and returns at the end.
+  - A light that cannot be reached when the user keeps the setting, or whose setting is not known, keeps the part it had. If it had none, it takes the default light setting, as a light added later does. The panel names such lights.
+  - A setting in which no light would be lit cannot be kept.
+  - The default comfort limit is applied to each light by itself when a call lights it, in white and in colour. What the user kept is not changed by it.
+  - A call goes on with the setting it began with, also for a light that is lost and found or reached late. Keeping a setting or returning to the default counts from the next call, changes no light, and is not setting a light by hand.
 
   During a call:
   - While automatic lighting is on, a light that was lost and is reached again takes the call setting again.
@@ -55,6 +63,10 @@ rationale: |
 
   A setting that was changed at the light itself, other than on or off, cannot be known and is not restored.
 
+  The user's own setting is taken from what the panel shows, with one button, so there is no second place in which lights are set. A light kept as off is the user's choice, such as a lamp behind them that spoils the picture. Lighting it anyway would undo what they saw when they pressed the button. A setting with no light at all is refused, because it would leave the user dark on every call, with nothing to show why.
+
+  A new setting waits for the next call. Changing the lights in the middle of a call would be seen by everybody on it, and the lights the user has just set by hand already show what was kept.
+
   ## Reversibility
   Cheap. Each rule is a matter of what is sent and when, and what is noted is kept in one place.
 
@@ -85,3 +97,5 @@ links:
     type: addresses
   - target: DEF-CALL
     type: uses-term
+  - target: REQ-CALL-LIGHTS-ON.C8
+    type: addresses
