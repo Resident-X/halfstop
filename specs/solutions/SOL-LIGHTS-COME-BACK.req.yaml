@@ -44,6 +44,10 @@ links:
     type: depends-on
   - target: DEC-LIGHTS-BORROWED-FOR-CALL
     type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, independent brief reviewer
+  fingerprint: a9c17ea0da08e8afb8afe111a53a695f02892cb52aa3eea2935ce8696c82fd7c
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-LIGHTS-COME-BACK.C1
     class: new-condition

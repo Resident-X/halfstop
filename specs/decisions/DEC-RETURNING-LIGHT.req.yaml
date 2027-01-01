@@ -18,11 +18,11 @@ text: |
 
   While the lights are on for a call:
   - A light the call has lit, and one still to be lit, takes the call setting, switched on.
-  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost: on again, if it was on and comes back switched off. A light that was added during the call counts as set by hand. Switching all lights sets a light that is away by hand too.
+  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost: on again, if it was on and comes back switched off. This too is tried until the light confirms it, also if the light is lost once more meanwhile. A light that was added during the call counts as set by hand. Switching all lights sets a light that is away by hand too.
   - If automatic lighting has been switched off, the rules for outside a call apply.
   - When the call lights a light with an unconfirmed switch, it notes that switch as how the light was, and the switch ends.
 
-  After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since the call ended. A switch from during the call ends with the return, also one the light has not confirmed, because after a call every light is as it was before.
+  After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since the call ended. A switch from during the call ends when that return falls due, also one the light has not confirmed, because after a call every light is as it was before.
 rationale: |
   ## Context
   A light is lost when the computer sleeps, when it is switched off at the light or unplugged, and for a few seconds when the connection drops. The first supported lights say only whether they are on. The application cannot tell a power cut from a hand on the light's own switch, nor whether the light kept its brightness. REQ-LIGHT-RECONNECT asks that the light takes the setting wanted at that moment; this decision says which setting that is.
