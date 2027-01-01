@@ -1,0 +1,53 @@
+id: DEC-ALL-LIGHTS-PROPORTION
+type: decision
+category: tactical
+title: Brightness for all lights keeps the proportion between them
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  When the user changes the brightness of all lights together, the lights keep their proportion to each other. One that is half as bright as another stays half as bright.
+
+  - The brightness for all lights shows the level of the brightest light, and the others follow in proportion: 80 and 40 percent become 50 and 25. It ends where the brightest light reaches its full output, so the proportion is never squeezed.
+  - The proportion is remembered exactly, also after a restart, so dimming all lights to nothing and back restores it. Until the brightness for all lights reaches 0, a dimmer light stays at 1 percent or more, unless it was at 0 itself.
+  - Changing one light by itself sets a new proportion, from the values then shown. If all lights were dimmed to nothing, the others stay at 0 until the user raises them or matches them.
+  - While the lights differ, the user is offered one action that sets all of them to the level of the brightest, called "Match". It is not offered when they are equal.
+  - If all lights are at 0 and the last change was to one light by itself, there is no proportion to restore, and raising the brightness for all lights raises them equally.
+
+  Lights in a special state:
+  - A light that is off counts like the others. Its shown brightness follows, and it takes that value when it is switched on. So switching a light on or off never changes the proportion.
+  - A light that cannot be reached does not count and keeps its value. When it returns, the proportion is the one between the values then shown.
+  - A light whose brightness is not known does not count until it is set. The first change for all lights, or Match, gives it the level of the brightest. If no brightness is known, the brightness for all lights says "Not set", and the first change sets all lights alike.
+
+  This is about brightness only. Any other setting applied to all lights gives each light the same value.
+rationale: |
+  ## Context
+  In the first version the brightness for all lights showed the average and, when moved, set every light to one value. The owner set two lights differently, moved it, and saw both jump to the same level. He expected one light to stay twice as bright as the other. The proportion between the lights is what gives the face its shape, and the user set it on purpose. The owner was shown this design and told us to go ahead; he has not commented on its details.
+
+  ## Trade-offs
+  The user can no longer give all lights one level by moving one control. Match does that in one step, and only when there is something to match.
+
+  Ending at the brightest light means that the dimmer ones cannot be raised further from there. The user raises them by themselves, which is a wish to change the proportion.
+
+  ## Reversibility
+  Cheap. Only what is sent when all lights are changed together would differ.
+
+  ## Consequences
+  It replaces what the first version does, described in SOL-FIRST-LIGHT-APP: "Mixed" with the average, and one value for all lights. It is built with the task for full light control. The proportion has to be kept with the saved values, since it cannot be read back from rounded ones.
+options_considered:
+  - option: Show the brightest light and move the others in proportion
+    reason_rejected: ""
+  - option: Set every light to the same value
+    reason_rejected: It throws away the difference the user set on purpose
+  - option: Move every light by the same number of percent
+    reason_rejected: A dim light reaches nothing or full output before the other, and the difference is lost
+  - option: Let the brightest stay at full output while the others go on rising
+    reason_rejected: The proportion would change without the user having asked for it
+  - option: Offer both ways with a switch between them
+    reason_rejected: The user would have to learn and remember a mode; Match covers the second way
+chosen: Show the brightest light and move the others in proportion
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL.C3
+    type: addresses
+  - target: REQ-LIGHT-MANUAL-CONTROL.C4
+    type: addresses

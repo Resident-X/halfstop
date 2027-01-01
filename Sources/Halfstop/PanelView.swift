@@ -54,6 +54,9 @@ struct PanelView: View {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
             }
+            if let shortcut = panel.shortcut {
+                Text(shortcut).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

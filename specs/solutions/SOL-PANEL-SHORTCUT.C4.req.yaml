@@ -1,0 +1,16 @@
+id: SOL-PANEL-SHORTCUT.C4
+type: criterion
+title: Closing and failing do no harm
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Keep every way of closing the panel, and every failure of the shortcut, harmless. Reading the code in review shows:
+  - closing by the shortcut, by Escape and by a click elsewhere all reach the one place that sends the last value, puts a flashed light back and stops the search, whose effects tests show, also for a slider that is being dragged
+  - if macOS refuses the shortcut, or the panel cannot be opened this way on some version of macOS, the application goes on running, the menu bar icon still works, and nothing on those paths can end the application
+  - the shortcut does nothing while the application is quitting
+  Out of scope: a run on macOS 14 or 15, which the README says has not been tried.
+links:
+  - target: SOL-PANEL-SHORTCUT
+    type: criterion-of

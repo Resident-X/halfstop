@@ -6,6 +6,7 @@ enum Texts {
     static let addAnother = "Add Another Light"
     static let done = "Done"
     static let quit = "Quit Halfstop"
+    static let shortcut = "Control-Shift-Command-L opens and closes this panel."
 
     // Bluetooth
     static let explainBluetooth = """

@@ -110,6 +110,9 @@
     /// What the user answers when macOS asks; nothing while the question stays open.
     public var answer: RadioAccess? = .ready
 
+    /// What the radio finds when it is opened with the permission already given.
+    public var whenStarted = RadioAccess.ready
+
     public private(set) var starts = 0
     public private(set) var isLooking = false
     /// Every command with the time it was sent, for judging the spacing.
@@ -136,7 +139,7 @@
             }
         case .allowed:
             access = .starting
-            later(delays.start) { $0.change(to: .ready) }
+            later(delays.start) { $0.change(to: $0.whenStarted) }
         default: break
         }
     }

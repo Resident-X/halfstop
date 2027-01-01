@@ -1,0 +1,24 @@
+id: SOL-PANEL-SHORTCUT.C2
+type: criterion
+title: Adding a light is offered only when Bluetooth can be used
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Change what the panel offers while Bluetooth is off or declined. With a simulated radio, tests show:
+  - one rule in every state where no found light is waiting to be added, whether adding was never asked for, was asked for or was finished: with Bluetooth off or declined, adding is not available, the reason and "Open System Settings" are shown, and no invitation to add a light
+  - with no light added, Bluetooth declined, and nothing pressed: adding is not available, the panel says which permission is needed, how to grant it and offers "Open System Settings", and no invitation to add a light is shown
+  - with no light added and Bluetooth off, not yet known: adding is available; once pressed, adding is not available and the panel says that Bluetooth is off and offers "Open System Settings"; after Bluetooth is switched on, the search goes on without another press, both while the panel stays open and when it was closed in between
+  - with a light added and Bluetooth off or declined: adding another is not available, with the same reason and next step
+  - an attempt to add a light while adding is not available changes nothing
+  - with lights found and not yet added when Bluetooth goes off: they stay listed with the names typed, and finishing is available
+  - adding is available again as soon as Bluetooth is ready
+  - with Bluetooth off and no search asked for, no search starts when Bluetooth comes back
+  - with a light added and the permission no longer known to macOS: adding another is not available until macOS has an answer, and the panel offers "Ask Again" or says that macOS is asking
+  - with no light added and the permission not yet asked for: adding is available
+  The radio is never started before the user adds a light or has added one, and macOS is never made to ask for the permission without the user's press.
+  Out of scope: a real light, and Bluetooth really being switched off, which the simulated radio stands in for.
+links:
+  - target: SOL-PANEL-SHORTCUT
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: REQ-LIGHT-MANUAL-CONTROL.C4
+type: criterion
+title: Dimming all lights keeps their proportion
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user changes the brightness of every managed light in one action, the proportion between the brightness of the lights remains the one the user last set, including after all of them have been dimmed to nothing and raised again.
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

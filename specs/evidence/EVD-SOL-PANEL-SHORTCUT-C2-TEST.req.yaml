@@ -1,0 +1,16 @@
+id: EVD-SOL-PANEL-SHORTCUT-C2-TEST
+type: evidence
+title: test evidence for SOL-PANEL-SHORTCUT.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T08:20:33.84794Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/AddingTests.swift::addingIsNotAvailableWithoutBluetooth,theSearchGoesOnWhenBluetoothIsBack,foundLightsStayWithoutBluetooth,bluetoothIsLeftAloneUntilTheUserStarts,aForgottenPermissionIsNotAskedForByItself
+  artifact_version: d74bd663e8d2b51addab344d8cdc84e00e0a570e
+attested_by: crun-f1402859c982ee1d
+links:
+  - target: SOL-PANEL-SHORTCUT.C2
+    type: satisfies

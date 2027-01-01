@@ -184,6 +184,35 @@ import Testing
         #expect(hasGivenUp)
     }
 
+    // DEC-LIGHTS-LEFT-AS-FOUND: once the application is quitting, opening the panel or pressing a button starts nothing.
+    @Test(arguments: [true, false]) func nothingStartsWhileQuitting(wasAdding: Bool) throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try wasAdding ? Bench.adding([light]) : Bench([light])
+        bench.app.panelOpened()
+        bench.app.prepareToQuit {}
+        let panel = bench.panel, starts = bench.radio.starts
+        bench.app.perform(.addLight)
+        bench.app.perform(.flash(light.id))
+        bench.app.panelOpened()
+        bench.wait(2000)
+        #expect(bench.panel == panel)
+        #expect(bench.radio.starts == starts)
+        #expect(!bench.radio.isLooking)
+        #expect(light.received.isEmpty)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: the keyboard can close the panel in the middle of a drag, which still sends its last value.
+    @Test func closingInTheMiddleOfADrag() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.app.beginDrag(light.brightnessControl)
+        for value in [10, 20, 30] { bench.app.change(light.brightnessControl, to: Double(value)) }
+        bench.app.panelClosed()
+        bench.wait(200)
+        #expect(light.brightness == 30)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.first?.white?.brightness == 30)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: nothing but the user's hand moves a control being dragged, or reorders the lights.
     @Test func aDraggedControlStaysPut() throws {
         let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true), new = SimulatedLight("3")

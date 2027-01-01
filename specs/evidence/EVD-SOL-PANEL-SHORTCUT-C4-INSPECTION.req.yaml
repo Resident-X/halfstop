@@ -1,0 +1,19 @@
+id: EVD-SOL-PANEL-SHORTCUT-C4-INSPECTION
+type: evidence
+title: inspection evidence for SOL-PANEL-SHORTCUT.C4
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-01T08:20:34.289493Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/ControlTests.swift::closingInTheMiddleOfADrag,nothingStartsWhileQuitting
+    - Tests/HalfstopCoreTests/FlashTests.swift::anInterruptedFlashIsPutBack
+    - Tests/HalfstopCoreTests/AddingTests.swift::aHalfTypedNameIsKept
+  artifact_version: d74bd663e8d2b51addab344d8cdc84e00e0a570e
+attested_by: crun-f1402859c982ee1d
+links:
+  - target: SOL-PANEL-SHORTCUT.C4
+    type: satisfies

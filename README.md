@@ -13,7 +13,10 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
 
-**Not tried yet:** the original TL97C, and any macOS but 26. Halfstop isn't connected with Neewer.
+**Not tried yet:** the original TL97C, macOS 14 and 15, and the keyboard shortcut. Nobody has pressed it in the
+finished app so far.
+
+Halfstop isn't connected with Neewer.
 
 ## Build and open it
 
@@ -36,12 +39,16 @@ A light bulb appears in the menu bar.
 4. Click **Flash** to see which light is which, and type a name.
 5. Click **Add**, then **Done**.
 
+## Open it from the keyboard
+
+Press Control-Shift-Command-L in any application to open the panel. Press it again, or press Escape, to close it.
+
 If something doesn't work, see [Help](docs/HELP.md).
 
 ## Limits
 
 - The Neewer app on your phone can't use a light while Halfstop is running.
-- You can't remove or rename a light yet.
+- You can't remove or rename a light yet, or change the keyboard shortcut.
 - Halfstop doesn't react to your camera yet, and has no colour or effects.
 
 ## Privacy

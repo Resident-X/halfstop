@@ -33,3 +33,7 @@ links:
     type: targets
   - target: REQ-LIGHT-MANUAL-CONTROL.C3
     type: targets
+  - target: DEC-ALL-LIGHTS-PROPORTION
+    type: justified-by
+  - target: REQ-LIGHT-MANUAL-CONTROL.C4
+    type: targets
