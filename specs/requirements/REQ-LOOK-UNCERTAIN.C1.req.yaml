@@ -1,0 +1,14 @@
+id: REQ-LOOK-UNCERTAIN.C1
+type: criterion
+title: No face means no adjustment
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While a camera is in use and no face is in view, the application makes no adjustment to hold the look, for however long this lasts.
+links:
+  - target: REQ-LOOK-UNCERTAIN
+    type: criterion-of
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

@@ -1,0 +1,12 @@
+id: REQ-LIGHT-REMOVE.C2
+type: criterion
+title: A removed light is free for another owner
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  After the user removes a light, another person can add that light in their own copy of the application.
+links:
+  - target: REQ-LIGHT-REMOVE
+    type: criterion-of

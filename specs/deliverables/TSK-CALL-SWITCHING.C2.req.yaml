@@ -1,0 +1,13 @@
+id: TSK-CALL-SWITCHING.C2
+type: criterion
+title: The lights are not left on
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  When the owner puts the computer to sleep or quits the application during a call, the lights return to their earlier state.
+links:
+  - target: TSK-CALL-SWITCHING
+    type: criterion-of

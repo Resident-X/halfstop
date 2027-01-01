@@ -1,0 +1,30 @@
+id: DEC-MENU-BAR-PRESENCE
+type: decision
+category: tactical
+title: The everyday controls live in the menu bar
+status: active
+version: 1
+decided_by: owner
+text: |
+  The everyday controls are reached from the macOS menu bar. This is how the need for access while another application is in the foreground is met.
+rationale: |
+  ## Context
+  The owner stated this choice. The menu bar stays available while other applications are in use.
+
+  ## Trade-offs
+  The menu bar has little room, so it holds only the everyday controls. Longer tasks such as calibration need space elsewhere.
+
+  ## Reversibility
+  Cheap. The controls can be offered in another place without changing the requirement.
+
+  ## Consequences
+  The application is present in the menu bar whenever it is running.
+options_considered:
+  - option: Everyday controls in the menu bar
+    reason_rejected: ""
+  - option: Everyday controls only in an application window
+    reason_rejected: The user would have to leave the application they are working in
+chosen: Everyday controls in the menu bar
+links:
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: addresses

@@ -1,0 +1,18 @@
+id: REQ-LOOK-USER-OVERRIDE
+type: requirement
+category: functional
+title: Respect the user's own setting
+status: active
+priority: should
+version: 1
+text: |
+  When the user sets a light directly during a call, the application shall stop adjusting that light until the user resumes automatic lighting for it or the call ends.
+rationale: |
+  A user who sets a light by hand means it. An application that changes it back is fighting its user.
+links:
+  - target: JRN-CORRECT-DURING-CALL.C1
+    type: derives-from
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

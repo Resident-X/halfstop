@@ -1,0 +1,7 @@
+id: DEF-AUTOMATIC-LIGHTING
+type: definition
+title: automatic lighting
+status: active
+version: 1
+text: |
+  Automatic lighting is the application's setting of the managed lights for a call without action by the user. It covers both applying a look when the call starts and adjusting the lights during the call to hold the look, and it is switched on or off as one.

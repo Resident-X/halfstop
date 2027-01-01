@@ -1,0 +1,14 @@
+id: REQ-LOOK-COMFORT.C5
+type: criterion
+title: A lowered limit stays in effect
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A comfort limit that the user lowered during a call stays in effect during and after that call until the user changes it.
+links:
+  - target: REQ-LOOK-COMFORT
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

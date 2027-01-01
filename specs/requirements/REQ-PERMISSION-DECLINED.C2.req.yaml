@@ -1,0 +1,12 @@
+id: REQ-PERMISSION-DECLINED.C2
+type: criterion
+title: The user learns what a declined permission costs
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a function is unavailable because the user has declined a permission, the application tells the user which permission it needs and how to grant it.
+links:
+  - target: REQ-PERMISSION-DECLINED
+    type: criterion-of

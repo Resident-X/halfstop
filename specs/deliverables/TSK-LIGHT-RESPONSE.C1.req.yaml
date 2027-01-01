@@ -1,0 +1,13 @@
+id: TSK-LIGHT-RESPONSE.C1
+type: criterion
+title: Each light is matched to its effect
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  Without saying where the lights stand, the owner sees for each light which side of their face it lights and how strongly.
+links:
+  - target: TSK-LIGHT-RESPONSE
+    type: criterion-of

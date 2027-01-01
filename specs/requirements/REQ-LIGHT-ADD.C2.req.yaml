@@ -1,0 +1,12 @@
+id: REQ-LIGHT-ADD.C2
+type: criterion
+title: An offered light can be told from the others
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  Before adding an offered light, the user can establish which physical light it is, including when several lights of the same model are offered.
+links:
+  - target: REQ-LIGHT-ADD
+    type: criterion-of

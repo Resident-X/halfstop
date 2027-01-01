@@ -1,0 +1,12 @@
+id: REQ-LIGHT-RECONNECT.C1
+type: criterion
+title: Control returns by itself
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  After the computer wakes from sleep, or after a managed light was switched off at the light or lost its power supply, the application regains control of the light within the configured time of its becoming reachable, without user action.
+links:
+  - target: REQ-LIGHT-RECONNECT
+    type: criterion-of

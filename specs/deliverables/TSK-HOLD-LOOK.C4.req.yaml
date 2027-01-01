@@ -1,0 +1,13 @@
+id: TSK-HOLD-LOOK.C4
+type: criterion
+title: Every skin tone is served equally
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Across the configured range of skin tones, the look is held within the same tolerance and the face is read equally reliably.
+links:
+  - target: TSK-HOLD-LOOK
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: REQ-LOOK-HOLD.C4
+type: criterion
+title: The face stays bright enough to be seen clearly
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When the user's face in the camera picture is darker than the configured floor and the managed lights can correct this within their comfort limits, the face is at or above the floor within the configured time, or as soon as the configured rates of change allow if that is later.
+links:
+  - target: REQ-LOOK-HOLD
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

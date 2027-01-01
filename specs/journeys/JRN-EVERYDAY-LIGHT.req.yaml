@@ -1,0 +1,35 @@
+id: JRN-EVERYDAY-LIGHT
+type: requirement
+category: journey
+title: User uses the lights outside calls
+status: active
+priority: should
+version: 1
+text: |
+  The user uses the lights for everyday light and for fun, and a call takes over and hands back.
+
+  Main success scenario:
+  1. The user switches the lights on and sets white light or a colour.
+  2. The user saves the setting as a scene.
+  3. The user starts an effect.
+  4. The user joins a call, and their camera comes into use.
+  5. The application replaces the effect with the approved look.
+  6. The user leaves the call.
+  7. The application runs the effect again.
+
+  Extensions:
+  3a. The effect flashes: the application says so before it starts.
+  4a. The user has switched automatic lighting off: the application leaves the effect running.
+rationale: |
+  The lights are on the desk all day. Everyday use should not have to be given up for calls, nor set up again after each one.
+links:
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: DEF-SCENE
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

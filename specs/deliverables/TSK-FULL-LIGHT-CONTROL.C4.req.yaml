@@ -1,0 +1,13 @@
+id: TSK-FULL-LIGHT-CONTROL.C4
+type: criterion
+title: The owner sets their lights from within another application
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  The owner adds their real lights and sets them from the running application while another application is in the foreground.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: criterion-of

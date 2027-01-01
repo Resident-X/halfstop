@@ -1,0 +1,14 @@
+id: REQ-LIGHT-ADD.C1
+type: criterion
+title: A supported light in range is offered
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  When the user looks for lights to add, each supported light that is in range and is not already a managed light is offered to them within the configured time.
+links:
+  - target: REQ-LIGHT-ADD
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

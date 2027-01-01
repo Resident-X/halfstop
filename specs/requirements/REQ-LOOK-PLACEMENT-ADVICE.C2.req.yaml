@@ -1,0 +1,12 @@
+id: REQ-LOOK-PLACEMENT-ADVICE.C2
+type: criterion
+title: The user learns whether a move helped
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  After moving a light, the user can start a check, also when no call is in progress, and the application reports whether the look improved.
+links:
+  - target: REQ-LOOK-PLACEMENT-ADVICE
+    type: criterion-of

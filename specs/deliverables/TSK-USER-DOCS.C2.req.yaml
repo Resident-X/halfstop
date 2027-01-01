@@ -1,0 +1,13 @@
+id: TSK-USER-DOCS.C2
+type: criterion
+title: The documentation is complete and true
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  The documentation covers everyday use, common problems, removal, what is supported and what happens to camera pictures, and agrees with the release it accompanies.
+links:
+  - target: TSK-USER-DOCS
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: JRN-INSTALL-AND-UPDATE.C1
+type: criterion
+title: The application is installed and can be removed
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  By following only what the project publishes, a new user installs the application in a supported way, and can later remove it together with all the data it has kept.
+links:
+  - target: JRN-INSTALL-AND-UPDATE
+    type: criterion-of

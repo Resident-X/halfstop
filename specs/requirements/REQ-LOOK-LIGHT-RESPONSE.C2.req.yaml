@@ -1,0 +1,12 @@
+id: REQ-LOOK-LIGHT-RESPONSE.C2
+type: criterion
+title: An unreliable result is rejected
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user's movement or the absence of their face makes a measurement of the light response unreliable, the application rejects the measurement and does not store it.
+links:
+  - target: REQ-LOOK-LIGHT-RESPONSE
+    type: criterion-of

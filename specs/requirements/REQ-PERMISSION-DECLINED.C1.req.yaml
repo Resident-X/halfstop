@@ -1,0 +1,14 @@
+id: REQ-PERMISSION-DECLINED.C1
+type: criterion
+title: Manual control needs no camera permission
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user has declined the camera permission, the user can still control managed lights by hand.
+links:
+  - target: REQ-PERMISSION-DECLINED
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

@@ -1,0 +1,18 @@
+id: OBL-RELEASE-AUTHENTIC
+type: requirement
+category: obligation
+title: A release is provably genuine
+status: active
+priority: should
+version: 1
+text: |
+  Each release shall let a user confirm that it came from this project unaltered.
+rationale: |
+  The application is given access to the user's camera, so a user needs to be able to tell that a copy is genuine and what it was built from.
+links:
+  - target: PER-CALLER.C5
+    type: derives-from
+  - target: JRN-INSTALL-AND-UPDATE.C1
+    type: derives-from
+  - target: DEC-RELEASE-WITHOUT-MEMBERSHIP
+    type: justified-by

@@ -1,0 +1,13 @@
+id: RM-FIRST-RELEASE.C3
+type: criterion
+title: 'Phase 3: every call starts with the look the user approved'
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner approves a look with their own lights and camera, and later calls on that camera start with it.
+links:
+  - target: RM-FIRST-RELEASE
+    type: criterion-of

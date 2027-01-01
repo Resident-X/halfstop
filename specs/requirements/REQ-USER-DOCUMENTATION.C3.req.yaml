@@ -1,0 +1,12 @@
+id: REQ-USER-DOCUMENTATION.C3
+type: criterion
+title: The documentation is honest about the application
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The documentation says which lights and systems are supported, which functions are not yet proven on real equipment, and what the application does with camera pictures, and it agrees with the release that it accompanies.
+links:
+  - target: REQ-USER-DOCUMENTATION
+    type: criterion-of

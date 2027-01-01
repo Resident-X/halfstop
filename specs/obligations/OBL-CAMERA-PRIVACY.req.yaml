@@ -1,0 +1,18 @@
+id: OBL-CAMERA-PRIVACY
+type: requirement
+category: obligation
+title: Camera pictures stay private
+status: active
+priority: must
+version: 1
+text: |
+  The application shall keep camera pictures only in working memory on the user's computer.
+rationale: |
+  The camera shows the user at home or at work. The user trusts the application with that picture for one purpose only.
+links:
+  - target: PER-CALLER.C5
+    type: derives-from
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

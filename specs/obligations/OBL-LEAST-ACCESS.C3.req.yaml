@@ -1,0 +1,12 @@
+id: OBL-LEAST-ACCESS.C3
+type: criterion
+title: Other devices have no way in
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The application offers no means by which another device can control it or view its camera readings.
+links:
+  - target: OBL-LEAST-ACCESS
+    type: criterion-of

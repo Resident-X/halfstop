@@ -1,0 +1,14 @@
+id: REQ-LOOK-CORRECTION.C2
+type: criterion
+title: The corrected look becomes the approved look
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user corrects the look, the corrected look becomes the approved look for that camera.
+links:
+  - target: REQ-LOOK-CORRECTION
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

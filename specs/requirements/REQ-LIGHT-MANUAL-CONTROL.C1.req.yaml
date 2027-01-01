@@ -1,0 +1,14 @@
+id: REQ-LIGHT-MANUAL-CONTROL.C1
+type: criterion
+title: Power, brightness and warmth can be set
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The user can switch a managed light on and off, and can set its brightness and the warmth of its white light, each on a managed light that offers it, across the range the light offers.
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

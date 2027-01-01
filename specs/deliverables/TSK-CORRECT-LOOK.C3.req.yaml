@@ -1,0 +1,13 @@
+id: TSK-CORRECT-LOOK.C3
+type: criterion
+title: The user learns when the look is not reachable
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  When the approved look is not reachable, the user is told once why and what to do, and the call stays in front.
+links:
+  - target: TSK-CORRECT-LOOK
+    type: criterion-of

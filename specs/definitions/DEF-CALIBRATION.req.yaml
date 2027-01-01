@@ -1,0 +1,7 @@
+id: DEF-CALIBRATION
+type: definition
+title: calibration
+status: active
+version: 1
+text: |
+  Calibration is the guided procedure that establishes the approved look and the light responses for one camera and one arrangement of lights. A camera for which it has been completed is a calibrated camera.

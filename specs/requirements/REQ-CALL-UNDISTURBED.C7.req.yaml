@@ -1,0 +1,14 @@
+id: REQ-CALL-UNDISTURBED.C7
+type: criterion
+title: Messages leave the call in front
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  When the application gives the user a message during a call, the call stays in front and continues to accept the user's input.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of
+  - target: DEF-CALL
+    type: uses-term

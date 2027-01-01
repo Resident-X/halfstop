@@ -1,0 +1,13 @@
+id: DEL-HELD-LOOK
+type: deliverable
+category: epic
+title: The look holds as the daylight changes and can be put right
+status: active
+priority: must
+level: epic
+version: 1
+text: |
+  Keep the user looking as approved for the whole call, without anyone watching noticing the changes, and let the user correct the look.
+links:
+  - target: RM-FIRST-RELEASE.C4
+    type: derives-from

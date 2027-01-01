@@ -1,0 +1,13 @@
+id: TSK-PLACEMENT-ADVICE.C2
+type: criterion
+title: The user sees whether the move helped
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  After moving a light, the user starts a check and is told whether the look improved.
+links:
+  - target: TSK-PLACEMENT-ADVICE
+    type: criterion-of

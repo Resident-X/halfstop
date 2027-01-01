@@ -1,0 +1,12 @@
+id: REQ-LOOK-UNCERTAIN.C2
+type: criterion
+title: An unclear face means no adjustment
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While the user's face is moving or hidden by more than the configured allowance, the application makes no adjustment to hold the look.
+links:
+  - target: REQ-LOOK-UNCERTAIN
+    type: criterion-of

@@ -1,0 +1,28 @@
+id: REQ-LOOK-HOLD
+type: requirement
+category: functional
+title: Hold the look
+status: active
+priority: must
+version: 1
+text: |
+  While a calibrated and selected camera is in use and automatic lighting is on, the application shall keep the user's face within the configured tolerance of the reachable look as ambient light changes.
+rationale: |
+  Daylight changes during a call, and the user should not have to follow it. Some users own one light, so a second may not be a condition. Comparing the face only with the background would be satisfied by a dark face in a dark room, so the face also has a floor. Where regaining the look in time and changing the lights unnoticed conflict, changing them unnoticed comes first.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEC-LOOK-PRIORITY
+    type: justified-by
+  - target: DEF-AMBIENT-LIGHT
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

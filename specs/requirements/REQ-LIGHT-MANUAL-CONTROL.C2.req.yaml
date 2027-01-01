@@ -1,0 +1,14 @@
+id: REQ-LIGHT-MANUAL-CONTROL.C2
+type: criterion
+title: Tint and colour can be set
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The user can set the tint of white light and the colour of coloured light, each on a managed light that offers it, across the range the light offers.
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL
+    type: criterion-of
+  - target: DEF-TINT
+    type: uses-term

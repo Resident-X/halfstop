@@ -1,0 +1,12 @@
+id: REQ-LIGHT-RECONNECT.C2
+type: criterion
+title: A returning light takes the setting now wanted
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the application regains control of a managed light, the light takes the setting wanted at that moment, even if a different setting was wanted when the light was lost.
+links:
+  - target: REQ-LIGHT-RECONNECT
+    type: criterion-of

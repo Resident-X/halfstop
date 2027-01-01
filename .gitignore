@@ -1,0 +1,30 @@
+# staircase derived indexes and SQLite sidecars (rebuilt from specs/ by `task sc:index`)
+.staircase/*.db
+.staircase/*.db-shm
+.staircase/*.db-wal
+# embedder model: a link to the machine-wide cache (`task sc:embed`)
+.staircase/models
+# transient apply lock
+specs/.staircase-apply.lock
+# upstream staircase skills, installed by `task sc:sync-skills`; repo-owned skills are named repo-*
+/.claude/skills/*
+!/.claude/skills/repo-*/
+# start-work and stage0-build are owned here (adapted to this repo), so sc:sync-skills skips them (SKIP_SKILLS)
+!/.claude/skills/start-work/
+!/.claude/skills/stage0-build/
+/.claude/settings.local.json
+/.claude/worktrees/
+/.claude/scheduled_tasks.lock
+# staircase binary, installed repo-locally by `task sc:install`
+/engine/
+.DS_Store
+# stage0-build scratch (readiness reports, prompts, dispatch outputs) and its metrics log
+.stage0/
+.staircase/stage0-metrics.jsonl
+# machine-specific agent context (paths, devices); never tracked
+CLAUDE.local.md
+# Swift build output
+.build/
+DerivedData/
+/dist/
+*.xcuserstate

@@ -1,0 +1,13 @@
+id: TSK-FIRST-LIGHT.C3
+type: criterion
+title: The question of the sandbox is answered
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: direct_evidence
+text: |
+  DEC-SANDBOX records whether the application runs in the sandbox, with the finding it rests on.
+links:
+  - target: TSK-FIRST-LIGHT
+    type: criterion-of

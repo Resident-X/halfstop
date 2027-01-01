@@ -1,0 +1,27 @@
+id: TSK-USER-DOCS
+type: deliverable
+category: task
+title: Someone else sets the application up and uses it without help
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  Show that the application serves people other than the owner. Complete the documentation for users and for people who want to contribute or report a security problem. Each earlier task adds what it changes, so this task finishes the documentation and does not start it. Make every control work for users who cannot use a pointing device or cannot see the screen.
+links:
+  - target: RM-FIRST-RELEASE.C5
+    type: derives-from
+  - target: TSK-CORRECT-LOOK
+    type: depends-on
+  - target: TSK-RELEASES-AND-UPDATES
+    type: depends-on
+  - target: REQ-USER-DOCUMENTATION.C1
+    type: targets
+  - target: REQ-USER-DOCUMENTATION.C2
+    type: targets
+  - target: REQ-USER-DOCUMENTATION.C3
+    type: targets
+  - target: OBL-ACCESSIBLE-CONTROLS.C1
+    type: targets
+  - target: OBL-ACCESSIBLE-CONTROLS.C2
+    type: targets

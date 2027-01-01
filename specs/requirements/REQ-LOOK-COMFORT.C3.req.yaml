@@ -1,0 +1,12 @@
+id: REQ-LOOK-COMFORT.C3
+type: criterion
+title: The user may exceed the limit directly
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user directly sets a managed light above its comfort limit, the light takes the setting the user chose.
+links:
+  - target: REQ-LOOK-COMFORT
+    type: criterion-of

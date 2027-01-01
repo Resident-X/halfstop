@@ -1,0 +1,20 @@
+id: REQ-LIGHT-MANUAL-CONTROL
+type: requirement
+category: functional
+title: Control the lights by hand
+status: active
+priority: must
+version: 1
+text: |
+  The application shall let the user set every steady-light setting that a managed light offers.
+rationale: |
+  The user needs light outside calls and has to be able to overrule the application at any time. Changing light effects have a requirement of their own.
+links:
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-TINT
+    type: uses-term

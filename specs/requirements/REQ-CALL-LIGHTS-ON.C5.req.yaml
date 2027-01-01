@@ -1,0 +1,16 @@
+id: REQ-CALL-LIGHTS-ON.C5
+type: criterion
+title: An uncalibrated camera gets the default light setting
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When a call starts on an uncalibrated camera while automatic lighting is on, the managed lights take the default light setting within the configured time.
+links:
+  - target: REQ-CALL-LIGHTS-ON
+    type: criterion-of
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term

@@ -1,0 +1,12 @@
+id: REQ-LIGHT-STATUS.C1
+type: criterion
+title: An unreachable light is shown as unreachable
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  When the application cannot reach a managed light, it shows that light as unreachable within the configured time.
+links:
+  - target: REQ-LIGHT-STATUS
+    type: criterion-of

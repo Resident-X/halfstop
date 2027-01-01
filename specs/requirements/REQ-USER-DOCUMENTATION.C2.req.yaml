@@ -1,0 +1,12 @@
+id: REQ-USER-DOCUMENTATION.C2
+type: criterion
+title: Setup, use and removal are explained
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  By following only the documentation and what the application shows, a new user can complete first setup, use each everyday control, resolve each problem in the project's declared list of common problems, and remove the application together with all the data it has kept.
+links:
+  - target: REQ-USER-DOCUMENTATION
+    type: criterion-of

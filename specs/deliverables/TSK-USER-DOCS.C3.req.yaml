@@ -1,0 +1,13 @@
+id: TSK-USER-DOCS.C3
+type: criterion
+title: Every control works without pointing or seeing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  Every control can be operated from the keyboard alone and with the screen reader alone.
+links:
+  - target: TSK-USER-DOCS
+    type: criterion-of

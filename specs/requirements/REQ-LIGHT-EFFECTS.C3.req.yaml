@@ -1,0 +1,12 @@
+id: REQ-LIGHT-EFFECTS.C3
+type: criterion
+title: A flashing effect is identified beforehand
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  An effect that flashes is identified to the user as flashing before it starts.
+links:
+  - target: REQ-LIGHT-EFFECTS
+    type: criterion-of

@@ -1,0 +1,75 @@
+id: TSK-HOLD-LOOK
+type: deliverable
+category: task
+title: The approved look holds through a call and nobody notices the lights changing
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Adjust the lights during a call to hold the reachable look, within the comfort limit, with the least light, and slowly enough that a watcher does not notice. Hold still when the face cannot be read, when nobody is in view and when it is not clear which face to follow. Leave the call undisturbed, and serve every skin tone equally.
+
+  It is not to be sliced before TSK-CALL-OBSERVATION-TRIAL has reported, because the way of observing the camera shapes all of it. Two slices are expected: first observing the camera without disturbing the call, then adjusting the lights.
+links:
+  - target: DEL-HELD-LOOK.C1
+    type: derives-from
+  - target: TSK-CALIBRATION
+    type: depends-on
+  - target: TSK-CALL-OBSERVATION-TRIAL
+    type: depends-on
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEC-LOOK-PRIORITY
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: REQ-LOOK-HOLD.C1
+    type: targets
+  - target: REQ-LOOK-HOLD.C2
+    type: targets
+  - target: REQ-LOOK-HOLD.C3
+    type: targets
+  - target: REQ-LOOK-HOLD.C4
+    type: targets
+  - target: REQ-LOOK-LEAST-LIGHT.C1
+    type: targets
+  - target: REQ-LOOK-SMOOTH.C1
+    type: targets
+  - target: REQ-LOOK-SMOOTH.C2
+    type: targets
+  - target: REQ-LOOK-SMOOTH.C3
+    type: targets
+  - target: REQ-LOOK-SMOOTH.C4
+    type: targets
+  - target: REQ-LOOK-UNCERTAIN.C1
+    type: targets
+  - target: REQ-LOOK-UNCERTAIN.C2
+    type: targets
+  - target: REQ-LOOK-UNCERTAIN.C3
+    type: targets
+  - target: REQ-LOOK-UNCERTAIN.C4
+    type: targets
+  - target: REQ-LOOK-COMFORT.C1
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C1
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C2
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C3
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C4
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C5
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C6
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C3
+    type: targets
+  - target: OBL-SKIN-TONE-EQUITY.C1
+    type: targets
+  - target: OBL-SKIN-TONE-EQUITY.C2
+    type: targets
+  - target: OBL-SKIN-TONE-EQUITY.C3
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C3
+    type: targets

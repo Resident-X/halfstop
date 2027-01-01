@@ -1,0 +1,16 @@
+id: OBL-ACCESSIBLE-CONTROLS
+type: requirement
+category: obligation
+title: Every control is accessible
+status: active
+priority: should
+version: 1
+text: |
+  The application shall make every one of its controls operable by a user who cannot use a pointing device or cannot see the screen.
+rationale: |
+  People who cannot use a pointing device or cannot see the screen take video calls too.
+links:
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
+  - target: JRN-EVERYDAY-LIGHT.C1
+    type: derives-from

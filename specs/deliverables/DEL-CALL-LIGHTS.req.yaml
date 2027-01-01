@@ -1,0 +1,13 @@
+id: DEL-CALL-LIGHTS
+type: deliverable
+category: epic
+title: The lights come on for calls and go back afterwards
+status: active
+priority: must
+level: epic
+version: 1
+text: |
+  Make the lights follow the owner's calls with the default light setting, before anything is known about the face. Alongside, find out how a camera can be observed during a call, because the answer shapes the phase that holds the look.
+links:
+  - target: RM-FIRST-RELEASE.C2
+    type: derives-from

@@ -1,0 +1,12 @@
+id: REQ-SETTINGS-KEPT.C1
+type: criterion
+title: Lights and preferences survive a restart
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the application stops and starts again, the user's managed lights and preferences are as they were before.
+links:
+  - target: REQ-SETTINGS-KEPT
+    type: criterion-of

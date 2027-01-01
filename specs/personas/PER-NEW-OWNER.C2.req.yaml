@@ -1,0 +1,12 @@
+id: PER-NEW-OWNER.C2
+type: criterion
+title: Trusting, updating and removing are explained
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A person who has not used the application before can decide whether to trust it, move to a newer release of it and remove it completely, guided only by what the project provides.
+links:
+  - target: PER-NEW-OWNER
+    type: criterion-of

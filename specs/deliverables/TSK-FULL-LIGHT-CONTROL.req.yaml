@@ -1,0 +1,35 @@
+id: TSK-FULL-LIGHT-CONTROL
+type: deliverable
+category: task
+title: The owner sets everything their lights offer and can rely on them being there
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Complete the manual control: tint, colour, each light on its own or all together, the state of each light, control regained after sleep or a power cut, and removal of a light.
+links:
+  - target: DEL-LIGHT-CONTROL.C1
+    type: derives-from
+  - target: TSK-FIRST-LIGHT
+    type: depends-on
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: REQ-LIGHT-STATUS.C1
+    type: targets
+  - target: REQ-LIGHT-STATUS.C2
+    type: targets
+  - target: REQ-LIGHT-STATUS.C3
+    type: targets
+  - target: REQ-LIGHT-RECONNECT.C1
+    type: targets
+  - target: REQ-LIGHT-RECONNECT.C2
+    type: targets
+  - target: REQ-LIGHT-REMOVE.C1
+    type: targets
+  - target: REQ-LIGHT-REMOVE.C2
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C2
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C3
+    type: targets

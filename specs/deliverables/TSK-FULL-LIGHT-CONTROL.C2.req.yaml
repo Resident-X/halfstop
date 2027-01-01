@@ -1,0 +1,13 @@
+id: TSK-FULL-LIGHT-CONTROL.C2
+type: criterion
+title: The lights come back by themselves
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  After the computer has slept and after a light has been without power, the owner controls the same lights again without doing anything to reconnect them.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: criterion-of

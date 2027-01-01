@@ -1,0 +1,14 @@
+id: REQ-LOOK-UNCERTAIN.C4
+type: criterion
+title: An unexpected skin colour holds the colour of the lights
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When a face comes back into view and its skin colour differs from the approved look by more than the configured difference, the application leaves the colour of the lights as it is and goes on adjusting their brightness to hold the look.
+links:
+  - target: REQ-LOOK-UNCERTAIN
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

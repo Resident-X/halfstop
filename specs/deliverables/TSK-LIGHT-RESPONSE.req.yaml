@@ -1,0 +1,27 @@
+id: TSK-LIGHT-RESPONSE
+type: deliverable
+category: task
+title: The owner sees what each light does to their face
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Measure the light response of each light from the camera picture and show the owner which light does what. This is the first work that observes the camera, so it also shows that no picture is stored or sent, and that control by hand still works without the camera permission. It includes a simulated room, so that later work can be checked without lights or a camera.
+links:
+  - target: DEL-APPROVED-LOOK.C1
+    type: derives-from
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: depends-on
+  - target: REQ-LOOK-LIGHT-RESPONSE.C1
+    type: targets
+  - target: REQ-LOOK-LIGHT-RESPONSE.C2
+    type: targets
+  - target: REQ-LOOK-LIGHT-RESPONSE.C3
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C1
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C2
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C1
+    type: targets

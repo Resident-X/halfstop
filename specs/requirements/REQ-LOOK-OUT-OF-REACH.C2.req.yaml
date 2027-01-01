@@ -1,0 +1,16 @@
+id: REQ-LOOK-OUT-OF-REACH.C2
+type: criterion
+title: The user is told once per cause
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  During one call, the application tells the user at most once for each cause that the approved look is not reachable.
+links:
+  - target: REQ-LOOK-OUT-OF-REACH
+    type: criterion-of
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term

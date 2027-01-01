@@ -1,0 +1,16 @@
+id: REQ-CALL-LIGHTS-RETURN.C6
+type: criterion
+title: Switching automatic lighting off during a call changes nothing at once
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user switches automatic lighting off during a call, the managed lights stay at their present setting until the call ends, and then return as they would have done.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term

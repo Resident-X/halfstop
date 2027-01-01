@@ -1,0 +1,14 @@
+id: OBL-PROOF-WITHOUT-HARDWARE
+type: requirement
+category: obligation
+title: Automatic behaviour is provable without equipment
+status: active
+priority: must
+version: 1
+text: |
+  The application's automatic behaviour shall be verifiable without a light or a camera.
+rationale: |
+  Whoever changes the application often has no light to hand. A simulated result taken for a real one would mislead them.
+links:
+  - target: PER-MAINTAINER.C1
+    type: derives-from

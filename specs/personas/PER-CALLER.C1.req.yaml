@@ -1,0 +1,18 @@
+id: PER-CALLER.C1
+type: criterion
+title: The user looks their best without thinking about lighting
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  On every call, without having to attend to the lights, the user appears with the look they have approved whenever that look is reachable, and is otherwise told that it is not.
+links:
+  - target: PER-CALLER
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

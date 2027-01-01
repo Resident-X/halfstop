@@ -1,0 +1,12 @@
+id: REQ-CALL-LIGHTS-RETURN.C4
+type: criterion
+title: A short interruption changes nothing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When every selected camera stops being in use and one comes into use again before the configured hold has passed, the lights do not change because of the interruption.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of

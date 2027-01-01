@@ -1,0 +1,14 @@
+id: JRN-FIRST-SETUP.C2
+type: criterion
+title: Setup succeeds with several lights
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A new user with several supported lights reaches an approved look by following only what the application shows.
+links:
+  - target: JRN-FIRST-SETUP
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

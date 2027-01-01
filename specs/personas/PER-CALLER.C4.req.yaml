@@ -1,0 +1,12 @@
+id: PER-CALLER.C4
+type: criterion
+title: The lights are useful outside calls
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  Outside calls, the user can use the same lights for everyday light in the way they choose.
+links:
+  - target: PER-CALLER
+    type: criterion-of

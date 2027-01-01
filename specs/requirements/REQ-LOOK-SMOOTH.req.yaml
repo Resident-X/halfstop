@@ -1,0 +1,22 @@
+id: REQ-LOOK-SMOOTH
+type: requirement
+category: functional
+title: Keep automatic changes unnoticed
+status: active
+priority: must
+version: 1
+text: |
+  During a call, the application shall keep the changes that automatic lighting makes to the lights from being noticeable to a person watching the call. This does not cover the lights coming on as the call starts, nor changes that the user makes, which take effect at once.
+rationale: |
+  The owner does not want viewers to notice that the lights are being adjusted. A change that everyone on the call sees is worse than a look that takes longer to regain. The step is judged in the picture, because the same step of a light shows more when the light is dim, and may show on the wall before it shows on the face.
+links:
+  - target: PER-CALLER.C3
+    type: derives-from
+  - target: DEF-AMBIENT-LIGHT
+    type: uses-term
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

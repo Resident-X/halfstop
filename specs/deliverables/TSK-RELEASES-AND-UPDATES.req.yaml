@@ -1,0 +1,37 @@
+id: TSK-RELEASES-AND-UPDATES
+type: deliverable
+category: task
+title: People can install the application and hear of newer releases
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  A release workflow, a Homebrew formula and the notice of a newer release. Building from source already works by then.
+
+  When the repository becomes public, the owner turns on its protections, private reporting of security problems included.
+links:
+  - target: RM-FIRST-RELEASE.C5
+    type: derives-from
+  - target: DEC-UPDATE-NOTICE-FIRST
+    type: justified-by
+  - target: REQ-UPDATE-NOTICE.C1
+    type: targets
+  - target: REQ-UPDATE-NOTICE.C2
+    type: targets
+  - target: REQ-UPDATE-NOTICE.C3
+    type: targets
+  - target: OBL-RELEASE-AUTHENTIC.C1
+    type: targets
+  - target: OBL-RELEASE-AUTHENTIC.C2
+    type: targets
+  - target: REQ-PROBLEM-REPORTING.C1
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C2
+    type: targets
+  - target: TSK-CALIBRATION
+    type: depends-on
+  - target: DEC-RELEASE-WITHOUT-MEMBERSHIP
+    type: justified-by
+  - target: OBL-LEAST-ACCESS.C2
+    type: targets

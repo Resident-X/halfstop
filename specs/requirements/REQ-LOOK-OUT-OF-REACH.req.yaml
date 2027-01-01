@@ -1,0 +1,24 @@
+id: REQ-LOOK-OUT-OF-REACH
+type: requirement
+category: functional
+title: Say when the look cannot be reached
+status: active
+priority: should
+version: 1
+text: |
+  When the approved look is not reachable during a call, the application shall tell the user.
+rationale: |
+  The user would otherwise believe that they look as approved. Being told is of use only if the message says what to do, and a message that keeps returning is a disturbance of its own.
+links:
+  - target: JRN-CHANGED-DESK.C1
+    type: derives-from
+  - target: DEC-LOOK-PRIORITY
+    type: justified-by
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

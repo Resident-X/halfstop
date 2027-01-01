@@ -1,0 +1,7 @@
+id: DEF-TINT
+type: definition
+title: tint
+status: active
+version: 1
+text: |
+  Tint is the balance of white light between green and magenta. It is separate from warmth, which is the balance between blue and amber.

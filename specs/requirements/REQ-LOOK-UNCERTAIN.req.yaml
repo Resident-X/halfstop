@@ -1,0 +1,22 @@
+id: REQ-LOOK-UNCERTAIN
+type: requirement
+category: functional
+title: Hold still when the face cannot be read
+status: active
+priority: must
+version: 1
+text: |
+  While the application cannot obtain a reliable reading of the user's face, it shall make no change to the lights to hold the look.
+rationale: |
+  Acting on a bad reading makes the lights wander, which is worse than leaving them as they are. Only adjusting to hold the look stops: the lights still come on when a call starts in front of an empty chair.
+
+  The application does not recognise who a person is, and does not need to. It follows a face, and holds the lights when it cannot tell which face to follow. When a face comes back into view with a very different skin colour, someone else may be sitting there. Pushing their skin towards the user's approved colour would be wrong, while lighting them well enough to be seen is right for anyone.
+
+  Lighting two people well at once is not a goal of the first release.
+links:
+  - target: PER-CALLER.C3
+    type: derives-from
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: OBL-SKIN-TONE-EQUITY.C2
+    type: derives-from

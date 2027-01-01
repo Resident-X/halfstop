@@ -1,0 +1,41 @@
+id: TSK-FIRST-LIGHT
+type: deliverable
+category: task
+title: The owner switches and dims a real light from a running application
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  The thinnest application that is of use: add a light, switch it on and off, and set its brightness and warmth, always at hand while working in something else. It remembers the added lights between launches. This is where the first permission is asked for, so it also covers how permissions are requested and what happens when one is declined.
+
+  As the first code, it also sets up what later work relies on: a build with one command from a clean clone, a simulated light, checks that run on every pull request, and a local signing identity that stays the same between builds, because otherwise the operating system asks for the permissions again after each build.
+
+  It finds out whether a sandboxed application can tell that another application is using a camera, which settles DEC-SANDBOX. Changing this later would be harder.
+links:
+  - target: DEL-LIGHT-CONTROL.C1
+    type: derives-from
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: REQ-LIGHT-ADD.C1
+    type: targets
+  - target: REQ-LIGHT-ADD.C2
+    type: targets
+  - target: REQ-LIGHT-ADD.C3
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C1
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: targets
+  - target: OBL-LEAST-ACCESS.C1
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C2
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C1
+    type: targets

@@ -1,0 +1,12 @@
+id: OBL-CAMERA-PRIVACY.C1
+type: criterion
+title: Pictures are not stored
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The application writes no camera picture, and no part of one, to storage in any form, diagnostics included.
+links:
+  - target: OBL-CAMERA-PRIVACY
+    type: criterion-of

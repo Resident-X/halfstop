@@ -1,0 +1,18 @@
+id: REQ-LIGHT-SCENES
+type: requirement
+category: functional
+title: Save scenes
+status: active
+priority: should
+version: 1
+text: |
+  The application shall let the user save the current settings of the managed lights as a scene.
+rationale: |
+  A user who returns to a favourite setting should not have to rebuild it.
+links:
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: DEF-SCENE
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

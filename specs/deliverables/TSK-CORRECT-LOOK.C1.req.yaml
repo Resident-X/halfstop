@@ -1,0 +1,13 @@
+id: TSK-CORRECT-LOOK.C1
+type: criterion
+title: A correction takes effect and lasts
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user corrects the look during a call without leaving it, sees the change, and finds it in effect on the next call.
+links:
+  - target: TSK-CORRECT-LOOK
+    type: criterion-of

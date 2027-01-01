@@ -1,0 +1,32 @@
+id: DEC-UPDATE-NOTICE-FIRST
+type: decision
+category: tactical
+title: The first release is limited to telling the user about a newer release and opening its page
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  In the first release, the application tells the user that a newer release exists and opens the page of that release. The user moves to it in the way they installed the application.
+rationale: |
+  ## Context
+  Users have to hear of corrections. This choice was made under the owner's delegation.
+
+  ## Trade-offs
+  The user does the installing, which is more work for them. In return the application installs nothing itself, adds no dependency and needs no signing key. Sparkle published nine security advisories from May to December 2026, four of them rated high. Source: the advisories of the project sparkle-project/Sparkle on GitHub, read on 1 January 2027.
+
+  ## Reversibility
+  Cheap. Installing from within the application can be added later. Revisit if releases become frequent, if users stay on old versions, or if an urgent correction must reach people.
+
+  ## Consequences
+  No requirement asks for installing a newer release from within the application.
+options_considered:
+  - option: A notice that opens the page of the newer release
+    reason_rejected: ""
+  - option: Updating inside the application with Sparkle 2
+    reason_rejected: Adds a dependency with a recent record of security advisories and a signing key
+  - option: Leaving updates to Homebrew alone
+    reason_rejected: Reaches only the users who installed with Homebrew
+chosen: A notice that opens the page of the newer release
+links:
+  - target: REQ-UPDATE-NOTICE.C1
+    type: addresses

@@ -1,0 +1,15 @@
+id: PER-NEW-OWNER
+type: requirement
+category: persona-goal
+title: Person setting the application up
+status: active
+priority: must
+version: 1
+text: |
+  Someone setting the application up with their own light or lights, camera, desk and skin tone. They know nothing about lighting technique or about the technology in the light.
+
+  Their relationship to the application: they decide whether to trust it, install it, add their lights and calibrate it, and later update it or remove it.
+
+  Their goals: to get a good result soon after starting, to be advised in plain words, and to be able to trust the application with their camera.
+rationale: |
+  The first use decides whether the application is kept. What the application needs to know it has to find out or ask in plain words.

@@ -1,0 +1,12 @@
+id: OBL-SKIN-TONE-EQUITY.C3
+type: criterion
+title: The face is read equally reliably for every skin tone
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  In the same light, the share of readings of the user's face that are reliable differs between the skin tones in the configured range by no more than the configured margin.
+links:
+  - target: OBL-SKIN-TONE-EQUITY
+    type: criterion-of

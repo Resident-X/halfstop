@@ -1,0 +1,13 @@
+id: DEL-MAINTENANCE.C1
+type: criterion
+title: Each item restores the requirement it names
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: cascade
+text: |
+  Each item in this lane is finished only when the behaviour it restores is evidenced against the requirement criterion it targets.
+links:
+  - target: DEL-MAINTENANCE
+    type: criterion-of

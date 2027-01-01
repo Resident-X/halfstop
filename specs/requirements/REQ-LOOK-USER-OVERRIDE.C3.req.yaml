@@ -1,0 +1,12 @@
+id: REQ-LOOK-USER-OVERRIDE.C3
+type: criterion
+title: The user can see that adjustment has stopped
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While the application is not adjusting a light because the user set it directly, the user can see this for that light.
+links:
+  - target: REQ-LOOK-USER-OVERRIDE
+    type: criterion-of

@@ -1,0 +1,13 @@
+id: TSK-HOLD-LOOK.C3
+type: criterion
+title: The call is as good as without the application
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  A call with the look being held shows no interruption and no change of picture size or camera settings, and its frame rate stays within the configured allowance.
+links:
+  - target: TSK-HOLD-LOOK
+    type: criterion-of

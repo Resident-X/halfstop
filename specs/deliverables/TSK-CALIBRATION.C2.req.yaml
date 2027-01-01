@@ -1,0 +1,13 @@
+id: TSK-CALIBRATION.C2
+type: criterion
+title: One light is enough
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user completes calibration and gets an approved look with a single light.
+links:
+  - target: TSK-CALIBRATION
+    type: criterion-of

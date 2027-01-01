@@ -1,0 +1,12 @@
+id: OBL-PROOF-WITHOUT-HARDWARE.C1
+type: criterion
+title: Every automatic behaviour has a repeatable check
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  Each automatic behaviour of the application has a check that needs neither a light nor a camera and gives the same result on every run of the same version.
+links:
+  - target: OBL-PROOF-WITHOUT-HARDWARE
+    type: criterion-of

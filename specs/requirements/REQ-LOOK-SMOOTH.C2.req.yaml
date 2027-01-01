@@ -1,0 +1,14 @@
+id: REQ-LOOK-SMOOTH.C2
+type: criterion
+title: Every single change is small
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  During a call, no single change that automatic lighting makes alters the brightness or the colour of any part of the camera picture, background included, by more than the configured step.
+links:
+  - target: REQ-LOOK-SMOOTH
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

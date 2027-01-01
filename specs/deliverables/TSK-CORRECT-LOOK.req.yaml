@@ -1,0 +1,41 @@
+id: TSK-CORRECT-LOOK
+type: deliverable
+category: task
+title: The user puts the look right during a call
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Let the user correct the look, lower the comfort limit or take over a light during a call, and tell the user when the approved look is not reachable. With this the automatic behaviour is complete, so it also shows that all of it can be checked without equipment.
+links:
+  - target: DEL-HELD-LOOK.C1
+    type: derives-from
+  - target: TSK-HOLD-LOOK
+    type: depends-on
+  - target: REQ-LOOK-CORRECTION.C1
+    type: targets
+  - target: REQ-LOOK-CORRECTION.C2
+    type: targets
+  - target: REQ-LOOK-CORRECTION.C3
+    type: targets
+  - target: REQ-LOOK-USER-OVERRIDE.C1
+    type: targets
+  - target: REQ-LOOK-USER-OVERRIDE.C2
+    type: targets
+  - target: REQ-LOOK-USER-OVERRIDE.C3
+    type: targets
+  - target: REQ-LOOK-OUT-OF-REACH.C1
+    type: targets
+  - target: REQ-LOOK-OUT-OF-REACH.C2
+    type: targets
+  - target: REQ-LOOK-COMFORT.C4
+    type: targets
+  - target: REQ-LOOK-COMFORT.C5
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C4
+    type: targets
+  - target: REQ-CALL-UNDISTURBED.C7
+    type: targets
+  - target: OBL-PROOF-WITHOUT-HARDWARE.C1
+    type: targets

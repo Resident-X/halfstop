@@ -1,0 +1,13 @@
+id: TSK-CALIBRATION.C4
+type: criterion
+title: The owner calibrates and the next call starts with the approved look
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  The owner calibrates with their own lights and camera, and the next call on that camera starts with the look they approved.
+links:
+  - target: TSK-CALIBRATION
+    type: criterion-of

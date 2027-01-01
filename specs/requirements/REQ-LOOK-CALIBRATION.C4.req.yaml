@@ -1,0 +1,12 @@
+id: REQ-LOOK-CALIBRATION.C4
+type: criterion
+title: Cancelling loses nothing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user cancels calibration, the calibration that was in effect for that camera before remains in effect.
+links:
+  - target: REQ-LOOK-CALIBRATION
+    type: criterion-of

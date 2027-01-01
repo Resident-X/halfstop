@@ -1,0 +1,7 @@
+id: DEF-SHADOW-RATIO
+type: definition
+title: shadow ratio
+status: active
+version: 1
+text: |
+  The shadow ratio is the number of times brighter the more strongly lit cheek is than the other cheek in the camera picture, compared in linear light, that is, in values proportional to the light received. A ratio of one is an evenly lit face.

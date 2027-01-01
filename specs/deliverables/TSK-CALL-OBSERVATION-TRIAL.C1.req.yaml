@@ -1,0 +1,13 @@
+id: TSK-CALL-OBSERVATION-TRIAL.C1
+type: criterion
+title: The effect on a real call is known
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  For each option that was tried, on a built-in and on an external camera, it is recorded whether the other participants or the owner saw the call disturbed.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL
+    type: criterion-of

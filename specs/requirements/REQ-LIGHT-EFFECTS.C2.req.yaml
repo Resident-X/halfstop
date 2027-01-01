@@ -1,0 +1,12 @@
+id: REQ-LIGHT-EFFECTS.C2
+type: criterion
+title: An effect can be stopped in one action
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  While an effect is running, the user can stop it in one action.
+links:
+  - target: REQ-LIGHT-EFFECTS
+    type: criterion-of

@@ -1,0 +1,12 @@
+id: OBL-LEAST-ACCESS.C2
+type: criterion
+title: The network is used only for the update check
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Apart from communication with lights, the application uses a network only to check for a newer release.
+links:
+  - target: OBL-LEAST-ACCESS
+    type: criterion-of

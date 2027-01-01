@@ -1,0 +1,14 @@
+id: REQ-LOOK-LIGHT-RESPONSE.C3
+type: criterion
+title: The lights are not cycled during a call
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While the camera is in use, the application does not vary the lights to measure their light response.
+links:
+  - target: REQ-LOOK-LIGHT-RESPONSE
+    type: criterion-of
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

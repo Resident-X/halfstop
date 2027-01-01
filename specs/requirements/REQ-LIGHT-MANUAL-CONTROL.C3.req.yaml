@@ -1,0 +1,14 @@
+id: REQ-LIGHT-MANUAL-CONTROL.C3
+type: criterion
+title: Lights can be set alone or together
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The user can apply a setting to one managed light without changing the others, and to every managed light that offers it in one action.
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

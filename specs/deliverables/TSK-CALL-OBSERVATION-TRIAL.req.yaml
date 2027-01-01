@@ -1,0 +1,19 @@
+id: TSK-CALL-OBSERVATION-TRIAL
+type: deliverable
+category: task
+title: It is settled how a camera is observed during a real call
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Settle DEC-CAMERA-OBSERVATION by trying its options on a real call, with a built-in and an external camera. The owner has to take part. It waits for no other work and is best done early, because its answer shapes the work that holds the look.
+
+  Besides the effect on the call, the trial answers two questions: whether the end of the call is noticed while the application itself observes the camera, and whether automatic white balance cancels the colour changes of the lights in a dim room.
+
+  If no option leaves the call undisturbed, the fallback is to calibrate before a call only, and the requirement to hold the look is reconsidered.
+links:
+  - target: DEL-CALL-LIGHTS.C1
+    type: derives-from
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by

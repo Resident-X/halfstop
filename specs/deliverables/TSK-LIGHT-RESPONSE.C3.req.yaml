@@ -1,0 +1,13 @@
+id: TSK-LIGHT-RESPONSE.C3
+type: criterion
+title: The measurement is checked in a simulated room
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  The light response measured in a simulated room agrees with the one the room was given, to within the configured tolerance.
+links:
+  - target: TSK-LIGHT-RESPONSE
+    type: criterion-of

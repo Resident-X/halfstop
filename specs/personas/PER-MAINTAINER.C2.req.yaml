@@ -1,0 +1,12 @@
+id: PER-MAINTAINER.C2
+type: criterion
+title: Problems found by others reach the maintainer
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A person who finds a problem with the application can make it known to the maintainer.
+links:
+  - target: PER-MAINTAINER
+    type: criterion-of

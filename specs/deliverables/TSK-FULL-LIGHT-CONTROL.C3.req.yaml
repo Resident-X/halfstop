@@ -1,0 +1,13 @@
+id: TSK-FULL-LIGHT-CONTROL.C3
+type: criterion
+title: The owner can see what each light is doing
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner can tell from the application whether each light is reachable and which of its settings are confirmed.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: criterion-of

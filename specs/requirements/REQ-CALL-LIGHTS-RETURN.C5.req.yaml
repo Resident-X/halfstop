@@ -1,0 +1,16 @@
+id: REQ-CALL-LIGHTS-RETURN.C5
+type: criterion
+title: Lights are not left on when the application stops
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the computer goes to sleep or shuts down, or the application quits, during a call, each managed light that automatic lighting has set and that can still be reached first returns to its setting from before the call.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

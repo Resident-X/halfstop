@@ -1,0 +1,13 @@
+id: TSK-CALL-SWITCHING.C3
+type: criterion
+title: It works from login and without the camera permission
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  After the owner logs in, the lights follow calls without the owner starting anything, also when the camera permission has been declined, as far as camera use can be detected without it.
+links:
+  - target: TSK-CALL-SWITCHING
+    type: criterion-of

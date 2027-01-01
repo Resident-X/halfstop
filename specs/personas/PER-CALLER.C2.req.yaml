@@ -1,0 +1,12 @@
+id: PER-CALLER.C2
+type: criterion
+title: The light is free of glare
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  The light is comfortable for the user to sit in front of for as long as a call lasts.
+links:
+  - target: PER-CALLER
+    type: criterion-of

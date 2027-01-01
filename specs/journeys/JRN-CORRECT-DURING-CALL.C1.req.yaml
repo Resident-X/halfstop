@@ -1,0 +1,14 @@
+id: JRN-CORRECT-DURING-CALL.C1
+type: criterion
+title: A correction made in a call lasts
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A user corrects the look during a call without leaving the call, and the correction is still in effect on the next call on the same camera.
+links:
+  - target: JRN-CORRECT-DURING-CALL
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

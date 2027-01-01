@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit message that holds personal or secret content.
+exec scripts/public-clean message "$1"

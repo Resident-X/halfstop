@@ -1,0 +1,7 @@
+id: DEF-MANAGED-LIGHT
+type: definition
+title: managed light
+status: active
+version: 1
+text: |
+  A managed light is a light the user has added to the application and has not since removed.

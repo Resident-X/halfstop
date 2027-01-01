@@ -1,0 +1,16 @@
+id: REQ-LOOK-CALIBRATION.C3
+type: criterion
+title: The remaining lights keep working after a removal
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user removes a light after a camera has been calibrated, the remaining lights keep taking part in automatic lighting on that camera without a new calibration.
+links:
+  - target: REQ-LOOK-CALIBRATION
+    type: criterion-of
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

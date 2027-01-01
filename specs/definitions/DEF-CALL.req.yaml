@@ -1,0 +1,7 @@
+id: DEF-CALL
+type: definition
+title: call
+status: active
+version: 1
+text: |
+  A call is the period that starts when a selected camera comes into use while no call is in progress, and ends when no selected camera has been in use for the configured hold. A selected camera is a camera that the user has not excluded from automatic lighting.

@@ -1,0 +1,48 @@
+id: DEC-CAMERA-OBSERVATION
+type: decision
+category: risk
+title: 'OPEN, NOT DECIDED: how a camera is observed during another application''s call'
+status: active
+version: 1
+decided_by: not yet decided
+text: |
+  Status: proposed and open. No option has been chosen, and nothing may be built as if one had been. The schema has no status for an undecided decision, so this node is stored as active only because the only other value means retired.
+
+  The question is how the application observes a camera while another application is using it for a call. The decision is blocked on a test with a real call, which needs the owner to take part. Besides showing whether the call is disturbed, the test has to settle two risks:
+  - While the application itself observes the camera, it may not notice that the other application has stopped using it, so the end of the call could be missed and the lights left on.
+  - In a dim room, the camera's automatic white balance may cancel the colour changes that the lights make, so skin colour could not be held.
+
+  The engine requires one option to be marked as chosen, so the option marked is that no choice has been made. The others are all still candidates.
+rationale: |
+  ## Context
+  Holding the look needs readings from the camera during the call, and the call must not be degraded. It is not yet known which way of observing meets both.
+
+  ## Trade-offs
+  Brief repeated observation gives readings at intervals, and each start and stop could disturb the call. Continuous sharing gives constant readings but loads the computer throughout. Calibrating before the call only is the least likely to disturb the call but cannot follow daylight.
+
+  ## Reversibility
+  Open. Nothing depends on a choice yet.
+
+  ## Consequences
+  If only the last option proves safe, the look cannot be held during a call and the requirement to hold it has to be reconsidered.
+options_considered:
+  - option: 'None yet: open until the test with a real call'
+    reason_rejected: ""
+  - option: Brief repeated observation during the call
+    reason_rejected: 'Not rejected: awaiting the test with a real call'
+  - option: Continuous sharing of the camera during the call
+    reason_rejected: 'Not rejected: awaiting the test with a real call'
+  - option: Calibrate before the call and do not observe during it
+    reason_rejected: 'Not rejected: awaiting the test with a real call'
+chosen: 'None yet: open until the test with a real call'
+links:
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: REQ-CALL-UNDISTURBED.C6
+    type: addresses
+  - target: REQ-LOOK-HOLD.C1
+    type: addresses
+  - target: REQ-CALL-LIGHTS-RETURN.C2
+    type: addresses
+  - target: REQ-LOOK-HOLD.C3
+    type: addresses

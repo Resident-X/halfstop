@@ -1,0 +1,30 @@
+id: JRN-CORRECT-DURING-CALL
+type: requirement
+category: journey
+title: User corrects the look during a call
+status: active
+priority: should
+version: 1
+text: |
+  Something about the look is off during a call, for example too bright or too pink, and the user puts it right without leaving the call.
+
+  Main success scenario:
+  1. The user notices during a call that the look is off.
+  2. The user corrects the look while the call stays in front.
+  3. The application applies the correction and holds the corrected look.
+  4. The user joins a later call on the same camera.
+  5. The application applies the corrected look.
+
+  Extensions:
+  2a. The user sets a light directly instead: the application stops adjusting that light, and shows that it has, until the user resumes automatic lighting for it or the call ends.
+  2b. The user finds the light too harsh: the user lowers the comfort limit.
+  4a. The user regrets the correction: the user returns to the look approved at calibration.
+rationale: |
+  A look that was approved at one time can seem wrong at another, and the user notices it only when the call is under way.
+links:
+  - target: PER-CALLER.C1
+    type: derives-from
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

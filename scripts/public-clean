@@ -1,0 +1,50 @@
+#!/bin/bash
+# Refuse personal or secret content in this public repository.
+#   public-clean staged          what is about to be committed (pre-commit hook)
+#   public-clean message FILE    a commit message (commit-msg hook)
+#   public-clean tree            every tracked file (checks)
+# Real names and identifiers are read from a private list outside the repository, one per line:
+# $HALFSTOP_PRIVATE_NAMES, or ~/.config/halfstop/private-names. A finding names the file and line, never the text.
+set -uo pipefail
+list="${HALFSTOP_PRIVATE_NAMES:-$HOME/.config/halfstop/private-names}"
+found=0
+
+report() { echo "public-clean: $1: $2" >&2; found=1; }
+
+scan() { # label, then text on standard input
+  local label=$1 text; text=$(cat)
+  check() { # kind, pattern, allowed pattern
+    local lines
+    lines=$(grep -nEio -e "$2" <<<"$text" | grep -vEi -e "${3:-^$}" | cut -d: -f1 | sort -un | tr '\n' ' ')
+    [ -n "$lines" ] && report "$label" "$1 on line ${lines% }"
+  }
+  check "home folder path" '/Users/[a-z0-9._-]+' '/Users/(shared|runner|you)$'
+  check "email address" '[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}' '(noreply@[a-z.]+|@users\.noreply\.github\.com|@example\.(com|org)|git@github\.com)$'
+  check "hardware address" '\b([0-9a-f]{2}:){5}[0-9a-f]{2}\b'
+  check "private network address" '\b(192\.168|10\.[0-9]{1,3})\.[0-9]{1,3}\.[0-9]{1,3}\b'
+  check "secret" '(ghp_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,}|sk-ant-[a-z0-9-]{10,}|-{5}BEGIN [a-z ]*PRIVATE KEY)'
+  if [ -f "$list" ]; then
+    local hits
+    hits=$(grep -nFi -f <(grep -vE '^[[:space:]]*(#|$)' "$list") <<<"$text" | cut -d: -f1 | tr '\n' ' ')
+    [ -n "$hits" ] && report "$label" "a name on the private list on line ${hits% }"
+  fi
+}
+
+picture() { # photos and recordings belong only in docs/images
+  case "$1" in docs/images/*) ;; *.jpg|*.jpeg|*.heic|*.png|*.tif|*.tiff|*.mov|*.mp4|*.JPG|*.HEIC|*.PNG|*.MOV)
+    report "$1" "a picture or recording outside docs/images" ;; esac
+}
+
+case "${1:-}" in
+  staged)
+    while IFS= read -r -d '' f; do
+      picture "$f"; git show ":$f" | LC_ALL=C grep -qI . && scan "$f" < <(git show ":$f")
+    done < <(git diff --cached --name-only --diff-filter=ACMR -z) ;;
+  message) scan "commit message" < <(grep -v '^#' "$2") ;;
+  tree)
+    while IFS= read -r -d '' f; do
+      picture "$f"; LC_ALL=C grep -qI . "$f" && scan "$f" < "$f"
+    done < <(git ls-files -z) ;;
+  *) echo "usage: public-clean staged | message FILE | tree" >&2; exit 2 ;;
+esac
+exit $found

@@ -1,0 +1,13 @@
+id: DEL-HELD-LOOK.C1
+type: criterion
+title: The look is held and can be corrected
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  During a call the approved look is held as ambient light changes, and the user can correct it or take over a light.
+links:
+  - target: DEL-HELD-LOOK
+    type: criterion-of

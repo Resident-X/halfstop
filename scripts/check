@@ -1,0 +1,46 @@
+#!/bin/sh
+# Everything that must pass before a merge: privacy, the graph, the build and the tests.
+# A pass is remembered for the exact committed code and compiler, across all worktrees, so asking again is instant.
+# Quiet when it passes; prints only what failed. No lights, camera or network are used.
+# `scripts/check test --filter NAME` runs only the named tests and remembers nothing.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+code() {
+  # Apple's command line tools ship the test library outside the default search path; full Xcode does not need this.
+  tools=/Library/Developer/CommandLineTools/Library/Developer
+  if [ "$(xcode-select -p 2>/dev/null)" = /Library/Developer/CommandLineTools ]; then
+    set -- "$@" -Xswiftc -F -Xswiftc "$tools/Frameworks" -Xlinker -F -Xlinker "$tools/Frameworks" \
+      -Xlinker -rpath -Xlinker "$tools/Frameworks" -Xlinker -rpath -Xlinker "$tools/usr/lib"
+  fi
+  swift test "$@"
+}
+[ "${1:-}" = test ] && { shift; code "$@"; exit; }
+
+passes="$(git rev-parse --path-format=absolute --git-common-dir)/halfstop-checks"
+key=""
+if [ -z "$(git status --porcelain)" ]; then
+  key="$(git rev-parse 'HEAD^{tree}')-$(swift --version 2>/dev/null | shasum | cut -c1-12)-$([ -x engine/staircase ] && echo graph || echo nograph)"
+  [ -e "$passes/$key" ] && { echo "check: passed earlier for this exact code"; exit 0; }
+fi
+
+out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+step() { # name, command...
+  name="$1"; shift
+  if "$@" >"$out/$name" 2>&1; then echo "ok" >"$out/$name.ok"; fi
+}
+graph() { ./engine/staircase build ./specs && ./engine/staircase validate ./specs; }
+
+steps="privacy"
+step privacy scripts/public-clean tree &
+if [ -x engine/staircase ]; then steps="$steps graph"; step graph graph & fi
+if [ -e Package.swift ]; then steps="$steps code"; step code code & fi
+wait
+
+failed=0
+for name in $steps; do
+  [ -e "$out/$name.ok" ] && continue
+  failed=1; echo "check: $name FAILED"; tail -40 "$out/$name"
+done
+[ "$failed" = 0 ] || exit 1
+[ -n "$key" ] && mkdir -p "$passes" && : >"$passes/$key"
+echo "check: passed ($steps)"

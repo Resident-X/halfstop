@@ -1,0 +1,12 @@
+id: OBL-ACCESSIBLE-CONTROLS.C2
+type: criterion
+title: Every control works with the screen reader
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  With the platform's screen reader and without sight of the screen, a user can identify every control of the application, learn its present value and operate it.
+links:
+  - target: OBL-ACCESSIBLE-CONTROLS
+    type: criterion-of

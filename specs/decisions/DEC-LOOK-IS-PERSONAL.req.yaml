@@ -1,0 +1,51 @@
+id: DEC-LOOK-IS-PERSONAL
+type: decision
+category: strategic
+title: The reference for the look is the user's own approved look
+status: active
+version: 1
+decided_by: recorded from discussion with the owner
+text: |
+  The application holds the look the user has approved for themself. Calibration starts from defaults and the user adjusts from there.
+
+  Starting defaults, all open to tuning:
+  - shadow ratio about 2, within 1.3 to 4
+  - background about one stop below the lit cheek, within 0 to 2 stops
+  - lights 30 to 60 degrees to the side and 15 to 45 degrees above the eyes
+  - warmth matched to the dominant light in the room
+rationale: |
+  ## Context
+  A reference is needed to hold the look against. It could be one target for everybody or each user's own.
+
+  Sources checked:
+  - Shadow ratio about 2: a key to fill ratio of 2 to 1 is given as the usual one in StudioBinder, "Three-Point Lighting Setup" (studiobinder.com/blog/three-point-lighting-setup).
+  - Light about 45 degrees to the side: Video Production Handbook, section 9.6, Lighting Design (human.libretexts.org). The range of 30 to 60 degrees is a margin around it.
+  - Larger colour errors on darker skin: Ferri Schneider and others, "True to Tone?", 2026 (arXiv 2604.02055). It studied pictures turned into virtual humans, not video calls.
+
+  Unverified: the range of 1.3 to 4 for the shadow ratio, the level of the background, the height above the eyes, and matching the warmth. A short search found no study showing that people watching a call prefer a particular shadow ratio, which does not prove that there is none.
+
+  ## Trade-offs
+  A personal reference asks the user to spend time approving a look. A universal target would need no approval but would be wrong for many people, and probably more often for people with darker skin.
+
+  ## Reversibility
+  Cheap for the defaults, which are configuration. Costly for the principle, because calibration rests on it.
+
+  ## Consequences
+  There is no approved look for a camera until the user has calibrated it. The defaults are starting points and never a target the application steers towards after approval.
+options_considered:
+  - option: The user's own approved look, starting from defaults
+    reason_rejected: ""
+  - option: A universal skin target
+    reason_rejected: Skin colour is measured with larger errors on darker skin, and no evidence was found for one preferred look
+chosen: The user's own approved look, starting from defaults
+links:
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-SHADOW-RATIO
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: REQ-LOOK-CALIBRATION.C1
+    type: addresses
+  - target: OBL-SKIN-TONE-EQUITY.C2
+    type: addresses

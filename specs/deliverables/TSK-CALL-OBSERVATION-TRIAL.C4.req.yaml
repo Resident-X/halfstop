@@ -1,0 +1,13 @@
+id: TSK-CALL-OBSERVATION-TRIAL.C4
+type: criterion
+title: The decision is made
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+closes_by: direct_evidence
+text: |
+  DEC-CAMERA-OBSERVATION names the chosen option, the fallback included, and the findings of the trial that it rests on.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL
+    type: criterion-of

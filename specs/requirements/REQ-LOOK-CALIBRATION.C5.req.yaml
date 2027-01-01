@@ -1,0 +1,12 @@
+id: REQ-LOOK-CALIBRATION.C5
+type: criterion
+title: Calibrating one camera leaves the others alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user completes calibration for one camera, the calibration of every other camera is unchanged.
+links:
+  - target: REQ-LOOK-CALIBRATION
+    type: criterion-of

@@ -1,0 +1,15 @@
+id: PER-CALLER
+type: requirement
+category: persona-goal
+title: Person on video calls
+status: active
+priority: must
+version: 1
+text: |
+  Someone who takes video calls for work, using one or more lights and any camera.
+
+  Their relationship to the application: they use it every working day, mostly without attending to it, and they also use the lights outside calls.
+
+  Their goals: to look their best on camera without thinking about lighting, to sit without glare, and to have nothing odd happen to the call.
+rationale: |
+  This is the person the application exists for.

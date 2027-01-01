@@ -1,0 +1,18 @@
+id: OBL-LEAST-ACCESS
+type: requirement
+category: obligation
+title: Access is kept to what is needed
+status: active
+priority: must
+version: 1
+text: |
+  The application shall limit the access that it takes, and the access that it gives to others, to what the functions in use need.
+rationale: |
+  Access that is not needed can only do harm. A user who is asked for a permission without a reason cannot decide well. Lights are left out of the limit on network use because some lights are reached over a network.
+links:
+  - target: PER-CALLER.C5
+    type: derives-from
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: JRN-INSTALL-AND-UPDATE.C1
+    type: derives-from

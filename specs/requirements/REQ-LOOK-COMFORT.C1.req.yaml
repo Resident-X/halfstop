@@ -1,0 +1,18 @@
+id: REQ-LOOK-COMFORT.C1
+type: criterion
+title: No setting chosen by the application exceeds the user's limit
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  No light setting that the application chooses, when a call starts or during it, exceeds the comfort limit that the user has set for that light, even when the approved look is not reachable.
+links:
+  - target: REQ-LOOK-COMFORT
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

@@ -1,0 +1,12 @@
+id: REQ-UPDATE-NOTICE.C1
+type: criterion
+title: The user hears of a newer release and can reach it
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When a newer release exists and the check is on, the application tells the user within the configured time, and the user can reach that release from the notice.
+links:
+  - target: REQ-UPDATE-NOTICE
+    type: criterion-of

@@ -1,0 +1,18 @@
+id: OBL-SKIN-TONE-EQUITY
+type: requirement
+category: obligation
+title: Every skin tone is served equally
+status: active
+priority: must
+version: 1
+text: |
+  The application shall meet the same look tolerance across the configured range of skin tones.
+rationale: |
+  Skin colour has been found to be measured with larger errors on darker skin. Without this obligation the application could work well only for the people it was tried on. Holding still when a face cannot be read must not become the usual outcome for some users.
+links:
+  - target: PER-NEW-OWNER.C1
+    type: derives-from
+  - target: DEC-LOOK-IS-PERSONAL
+    type: justified-by
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

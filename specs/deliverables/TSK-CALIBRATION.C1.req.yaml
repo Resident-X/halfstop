@@ -1,0 +1,13 @@
+id: TSK-CALIBRATION.C1
+type: criterion
+title: A look is approved and used
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user approves a look from a live picture, and the next call on that camera starts with it.
+links:
+  - target: TSK-CALIBRATION
+    type: criterion-of

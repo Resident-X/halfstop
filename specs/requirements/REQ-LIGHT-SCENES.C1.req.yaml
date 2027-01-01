@@ -1,0 +1,14 @@
+id: REQ-LIGHT-SCENES.C1
+type: criterion
+title: Choosing a scene restores its settings
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the user chooses a saved scene, each managed light in the scene takes the setting it had when the scene was saved.
+links:
+  - target: REQ-LIGHT-SCENES
+    type: criterion-of
+  - target: DEF-SCENE
+    type: uses-term

@@ -1,0 +1,24 @@
+id: REQ-LOOK-CORRECTION
+type: requirement
+category: functional
+title: Correct the look during a call
+status: active
+priority: should
+version: 1
+text: |
+  While a calibrated camera is in use, the application shall let the user correct the approved look for that camera.
+rationale: |
+  The user notices that the look is off while it is being used, which is during a call. A correction that had to be repeated on every call would be no correction.
+links:
+  - target: JRN-CORRECT-DURING-CALL.C1
+    type: derives-from
+  - target: DEC-LOOK-IS-PERSONAL
+    type: justified-by
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-SHADOW-RATIO
+    type: uses-term

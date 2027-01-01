@@ -1,0 +1,38 @@
+id: DEC-SANDBOX
+type: decision
+category: risk
+title: 'OPEN, NOT DECIDED: whether the application runs in the App Sandbox'
+status: active
+version: 1
+decided_by: not yet decided
+text: |
+  Status: proposed and open. The schema has no status for an undecided decision, so this node is stored as active only because the only other value means retired.
+
+  The proposal is to run in the App Sandbox with access to the camera, Bluetooth and outgoing network connections only. The decision is blocked on finding out, in the first slices of work, whether a sandboxed application can tell that another application is using a camera. The engine requires one option to be marked as chosen, so the option marked is that no choice has been made.
+rationale: |
+  ## Context
+  The sandbox makes the operating system enforce the limit on what the application can reach. The application also has to notice when another application uses a camera, and it is not known whether the sandbox allows that.
+
+  ## Trade-offs
+  With the sandbox, a fault in the application can do less harm. If the sandbox hides the use of a camera by others, the main purpose of the application is lost.
+
+  ## Reversibility
+  Open. Nothing depends on a choice yet.
+
+  ## Consequences
+  If the sandbox is not possible, the limit on access rests on the application's own behaviour and on the checks of it.
+options_considered:
+  - option: 'None yet: the App Sandbox is proposed, awaiting the finding'
+    reason_rejected: ""
+  - option: Run in the App Sandbox with camera, Bluetooth and outgoing network access only
+    reason_rejected: 'Not rejected: this is the proposal, awaiting the finding'
+  - option: Run without the App Sandbox
+    reason_rejected: 'Not rejected: the fallback if the sandbox hides the use of a camera by others'
+chosen: 'None yet: the App Sandbox is proposed, awaiting the finding'
+links:
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: REQ-CALL-LIGHTS-ON.C1
+    type: addresses
+  - target: OBL-LEAST-ACCESS.C2
+    type: addresses

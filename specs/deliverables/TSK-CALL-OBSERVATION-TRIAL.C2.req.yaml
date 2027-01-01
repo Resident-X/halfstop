@@ -1,0 +1,13 @@
+id: TSK-CALL-OBSERVATION-TRIAL.C2
+type: criterion
+title: It is known whether the end of a call is noticed
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  It is recorded whether the end of the call is noticed while the application observes the camera.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL
+    type: criterion-of

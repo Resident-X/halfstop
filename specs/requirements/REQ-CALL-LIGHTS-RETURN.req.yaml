@@ -1,0 +1,24 @@
+id: REQ-CALL-LIGHTS-RETURN
+type: requirement
+category: functional
+title: Return the lights after a call
+status: active
+priority: must
+version: 1
+text: |
+  When a call ends, the application shall return the managed lights that automatic lighting has set to their setting from before the call.
+rationale: |
+  The user should find the lights as they left them. A camera may stop for a moment during a call, and the lights should not change each time. Lights left on by a computer that has gone to sleep would stay on until somebody noticed. The application cannot know of a change made at the light itself, so it can restore only what it last knew.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: JRN-EVERYDAY-LIGHT.C1
+    type: derives-from
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

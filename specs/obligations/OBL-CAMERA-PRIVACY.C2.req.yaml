@@ -1,0 +1,12 @@
+id: OBL-CAMERA-PRIVACY.C2
+type: criterion
+title: Pictures are not transmitted
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The application sends no camera picture, and no part of one, out of the user's computer.
+links:
+  - target: OBL-CAMERA-PRIVACY
+    type: criterion-of

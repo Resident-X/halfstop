@@ -1,0 +1,12 @@
+id: REQ-LOOK-UNCERTAIN.C3
+type: criterion
+title: Another face never changes the lights
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While more than one face is in view, the application adjusts the lights to hold the look only for the face that it was already following, and when it is not clear which face that is, the application makes no adjustment to hold the look.
+links:
+  - target: REQ-LOOK-UNCERTAIN
+    type: criterion-of

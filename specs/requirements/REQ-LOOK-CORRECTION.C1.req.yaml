@@ -1,0 +1,14 @@
+id: REQ-LOOK-CORRECTION.C1
+type: criterion
+title: Every part of the look can be corrected
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While a calibrated camera is in use, the user can make their face brighter or dimmer relative to the background, their skin colour warmer or cooler and greener or pinker, and the shadow ratio higher or lower, each as far as the managed lights can affect it.
+links:
+  - target: REQ-LOOK-CORRECTION
+    type: criterion-of
+  - target: DEF-SHADOW-RATIO
+    type: uses-term

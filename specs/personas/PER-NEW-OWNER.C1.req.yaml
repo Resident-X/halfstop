@@ -1,0 +1,14 @@
+id: PER-NEW-OWNER.C1
+type: criterion
+title: A good result needs no lighting knowledge
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A person with no knowledge of lighting technique or of the light's technology reaches a look they approve with their own lights, camera, desk and skin tone, guided only by what the project provides.
+links:
+  - target: PER-NEW-OWNER
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

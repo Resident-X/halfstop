@@ -1,0 +1,30 @@
+id: JRN-CHANGED-DESK
+type: requirement
+category: journey
+title: User regains the look after the desk changes
+status: active
+priority: should
+version: 1
+text: |
+  A light has been moved, or the approved look can no longer be reached. The user finds out, tries what is advised and sees whether it helped.
+
+  Main success scenario:
+  1. The application tells the user that the approved look cannot be reached, and why as far as it can tell.
+  2. The application advises the user what to change.
+  3. The user moves a light as advised.
+  4. The user starts a check of the look.
+  5. The application reports whether the look improved.
+  6. The user calibrates again and approves the look.
+
+  Extensions:
+  1a. The user already knows that a light was moved: the user starts calibration directly.
+  5a. The look did not improve: the application gives the advice that now applies.
+rationale: |
+  Desks change, and a user with no lighting knowledge cannot tell why the picture got worse.
+links:
+  - target: PER-CALLER.C1
+    type: derives-from
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term

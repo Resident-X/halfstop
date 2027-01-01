@@ -1,0 +1,12 @@
+id: REQ-LOOK-OUT-OF-REACH.C1
+type: criterion
+title: The user is told the cause and what to do
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the application tells the user that the approved look is not reachable, it names the cause that its measurements support, a comfort limit included, or says that the cause is unknown, and suggests at least one action that the user can take.
+links:
+  - target: REQ-LOOK-OUT-OF-REACH
+    type: criterion-of

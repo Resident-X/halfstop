@@ -1,0 +1,12 @@
+id: JRN-INSTALL-AND-UPDATE.C2
+type: criterion
+title: The move to a newer release keeps the settings
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A user learns from the application that a newer release exists, moves to that release, and finds their settings as they were before.
+links:
+  - target: JRN-INSTALL-AND-UPDATE
+    type: criterion-of

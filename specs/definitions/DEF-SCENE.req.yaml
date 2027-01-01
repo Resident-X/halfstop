@@ -1,0 +1,7 @@
+id: DEF-SCENE
+type: definition
+title: scene
+status: active
+version: 1
+text: |
+  A scene is a named, saved setting of one or more managed lights that the user can choose again later.

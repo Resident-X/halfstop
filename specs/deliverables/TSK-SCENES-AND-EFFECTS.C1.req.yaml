@@ -1,0 +1,13 @@
+id: TSK-SCENES-AND-EFFECTS.C1
+type: criterion
+title: A scene is saved and used
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user saves the present light as a scene and chooses it again later from within another application.
+links:
+  - target: TSK-SCENES-AND-EFFECTS
+    type: criterion-of

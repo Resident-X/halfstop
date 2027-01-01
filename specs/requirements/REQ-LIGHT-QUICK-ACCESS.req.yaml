@@ -1,0 +1,26 @@
+id: REQ-LIGHT-QUICK-ACCESS
+type: requirement
+category: functional
+title: Everyday controls at hand
+status: active
+priority: must
+version: 1
+text: |
+  While another application is in the foreground, the application shall give the user access to the everyday controls. The everyday controls are: switching all lights on or off, brightness, choice of scene, switching automatic lighting on or off, correcting the look, lowering the comfort limit, and resuming automatic lighting for a light.
+rationale: |
+  The need to change the light comes up in the middle of something else, often a call.
+links:
+  - target: JRN-CORRECT-DURING-CALL.C1
+    type: derives-from
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEF-SCENE
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

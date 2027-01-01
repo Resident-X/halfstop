@@ -1,0 +1,12 @@
+id: PER-CALLER.C3
+type: criterion
+title: Nothing odd happens to the call
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  During a call, the application causes nothing that the user or the other participants would notice as a fault.
+links:
+  - target: PER-CALLER
+    type: criterion-of

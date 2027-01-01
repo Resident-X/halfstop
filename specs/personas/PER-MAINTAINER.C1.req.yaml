@@ -1,0 +1,12 @@
+id: PER-MAINTAINER.C1
+type: criterion
+title: A change is known to be correct before a user meets it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A maintainer without a light to hand can establish whether a change to the application is correct before the change reaches a user's call.
+links:
+  - target: PER-MAINTAINER
+    type: criterion-of

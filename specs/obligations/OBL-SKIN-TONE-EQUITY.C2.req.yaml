@@ -1,0 +1,16 @@
+id: OBL-SKIN-TONE-EQUITY.C2
+type: criterion
+title: Nobody is steered towards another skin colour
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Automatic lighting moves the skin colour and brightness of the user's face towards the user's approved look and towards no other reference.
+links:
+  - target: OBL-SKIN-TONE-EQUITY
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

@@ -1,0 +1,26 @@
+id: REQ-SETTINGS-KEPT
+type: requirement
+category: functional
+title: Keep the user's settings
+status: active
+priority: must
+version: 1
+text: |
+  The application shall keep the user's managed lights, comfort limits, calibrations, scenes and preferences across a restart and an upgrade of the application.
+rationale: |
+  Setup costs the user time, and losing it would mean a call without the approved look. This requirement is the only place where persistence is stated.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: JRN-CORRECT-DURING-CALL.C1
+    type: derives-from
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-SCENE
+    type: uses-term
+  - target: JRN-INSTALL-AND-UPDATE.C2
+    type: derives-from
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

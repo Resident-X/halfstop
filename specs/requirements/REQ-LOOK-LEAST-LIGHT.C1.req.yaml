@@ -1,0 +1,14 @@
+id: REQ-LOOK-LEAST-LIGHT.C1
+type: criterion
+title: The least light is used
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  Among the settings of the managed lights that come equally close to the approved look, to within the configured margin, the combined light output of the setting applied exceeds the least by no more than the configured amount.
+links:
+  - target: REQ-LOOK-LEAST-LIGHT
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

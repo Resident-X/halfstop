@@ -1,0 +1,12 @@
+id: REQ-CALL-UNDISTURBED.C1
+type: criterion
+title: The picture size is unchanged
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  While the application observes a camera in use, the other application receives pictures of the same size as it does without the observation.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of

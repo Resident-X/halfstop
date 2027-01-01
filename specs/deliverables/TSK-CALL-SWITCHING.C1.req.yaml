@@ -1,0 +1,13 @@
+id: TSK-CALL-SWITCHING.C1
+type: criterion
+title: The lights follow the call
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  When a call starts, the lights take the default light setting, and when it ends they return to their earlier state, a short interruption aside.
+links:
+  - target: TSK-CALL-SWITCHING
+    type: criterion-of

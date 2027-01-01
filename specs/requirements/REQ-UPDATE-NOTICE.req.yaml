@@ -1,0 +1,16 @@
+id: REQ-UPDATE-NOTICE
+type: requirement
+category: functional
+title: Tell the user about a newer release
+status: active
+priority: should
+version: 1
+text: |
+  When a newer release exists, the application shall tell the user, unless the user has turned the check off.
+rationale: |
+  A user who does not hear of a release keeps the faults it corrects. Some users want no such check, and nobody should have to give away anything about themself to get it.
+links:
+  - target: DEC-UPDATE-NOTICE-FIRST
+    type: justified-by
+  - target: JRN-INSTALL-AND-UPDATE.C2
+    type: derives-from

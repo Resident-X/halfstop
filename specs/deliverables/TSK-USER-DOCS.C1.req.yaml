@@ -1,0 +1,13 @@
+id: TSK-USER-DOCS.C1
+type: criterion
+title: A second person with one light succeeds
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  On their own computer and with one light, a person other than the owner installs the application, reaches an approved look and uses it on a call, by following only the documentation and what the application shows.
+links:
+  - target: TSK-USER-DOCS
+    type: criterion-of

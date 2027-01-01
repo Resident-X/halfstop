@@ -1,0 +1,12 @@
+id: REQ-UPDATE-NOTICE.C2
+type: criterion
+title: The check can be turned off
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the user has turned the check off, the application does not check for a newer release until the user turns it on again.
+links:
+  - target: REQ-UPDATE-NOTICE
+    type: criterion-of

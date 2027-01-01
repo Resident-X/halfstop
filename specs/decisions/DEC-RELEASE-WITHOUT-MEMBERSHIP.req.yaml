@@ -1,0 +1,43 @@
+id: DEC-RELEASE-WITHOUT-MEMBERSHIP
+type: decision
+category: operational
+title: The application is installed from source, with Homebrew or from a GitHub release, without a paid Apple membership
+status: active
+version: 1
+decided_by: owner
+text: |
+  There are three ways to install the application:
+  - build it from source with one command
+  - install it with a Homebrew formula in the project's own tap, which builds it on the user's Mac
+  - download it from the GitHub release
+
+  A release is started by hand from the main branch after its checks have passed, is built by GitHub's own runners, and is published with checksums. The project pays for no Apple developer membership, so nothing is notarized.
+rationale: |
+  ## Context
+  This is a small project shared on GitHub. A membership costs 99 USD a year, which the owner does not find worth it here.
+
+  The source of the installed Homebrew, version 7.0.22, puts casks into quarantine and contains no quarantine handling in its installer for formulae, so a formula should install without the macOS warning. An actual installation has not been tried.
+
+  ## Trade-offs
+  The downloaded application shows a macOS warning, which the user has to approve once in Privacy & Security. Without a lasting signing identity, macOS may ask for the camera and Bluetooth permissions again after an update. In return there is no yearly cost, no signing secret to protect and a short release procedure.
+
+  ## Reversibility
+  Cheap. Notarized downloads can be added later. Revisit if many people who do not build software want the application.
+
+  ## Consequences
+  The documentation explains the warning and how to proceed safely.
+options_considered:
+  - option: Build from source, a Homebrew formula, and a download from the GitHub release
+    reason_rejected: ""
+  - option: A paid membership with notarized downloads
+    reason_rejected: The yearly cost of 99 USD is not worth it for this project
+  - option: Homebrew's official catalogue
+    reason_rejected: It does not accept the application without notarization
+chosen: Build from source, a Homebrew formula, and a download from the GitHub release
+links:
+  - target: OBL-RELEASE-AUTHENTIC.C1
+    type: addresses
+  - target: OBL-RELEASE-AUTHENTIC.C2
+    type: addresses
+  - target: REQ-USER-DOCUMENTATION.C1
+    type: addresses

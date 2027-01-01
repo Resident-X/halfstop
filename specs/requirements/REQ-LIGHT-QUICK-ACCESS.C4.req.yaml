@@ -1,0 +1,16 @@
+id: REQ-LIGHT-QUICK-ACCESS.C4
+type: criterion
+title: The look can be put right from within another application
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  While another application is in the foreground, the user can correct the look, lower the comfort limit and resume automatic lighting for a light, and the other application stays as the user left it, with its windows, its contents and any call in progress unchanged.
+links:
+  - target: REQ-LIGHT-QUICK-ACCESS
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

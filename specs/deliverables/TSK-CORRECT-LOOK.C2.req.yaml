@@ -1,0 +1,13 @@
+id: TSK-CORRECT-LOOK.C2
+type: criterion
+title: The user can take over and hand back a light
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user sets a light during a call, sees that the application has stopped adjusting it, and hands it back.
+links:
+  - target: TSK-CORRECT-LOOK
+    type: criterion-of

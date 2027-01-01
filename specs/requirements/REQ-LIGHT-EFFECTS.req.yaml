@@ -1,0 +1,16 @@
+id: REQ-LIGHT-EFFECTS
+type: requirement
+category: functional
+title: Run light effects
+status: active
+priority: should
+version: 1
+text: |
+  The application shall let the user run the changing light effects that a managed light offers.
+rationale: |-
+  The owner asked for effects from the start, for fun outside calls. Flashing light can trigger seizures in people with photosensitive epilepsy, so the user has to be warned before the light starts. The built-in effects of the first supported lights have not been tested.
+links:
+  - target: JRN-EVERYDAY-LIGHT.C1
+    type: derives-from
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

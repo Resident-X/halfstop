@@ -1,0 +1,9 @@
+id: DEF-REACHABLE-LOOK
+type: definition
+title: reachable look
+status: active
+version: 1
+text: |
+  A reachable look is an approved look that some setting of the lights that automatic lighting can adjust at that moment can bring about, to within the configured tolerance, in the present ambient light, with every light within its comfort limit and the face no darker than the configured floor.
+
+  Each part of the approved look is judged in the order face brightness, skin colour, shadow ratio. A part is reachable only if it can be brought about together with the reachable parts before it.

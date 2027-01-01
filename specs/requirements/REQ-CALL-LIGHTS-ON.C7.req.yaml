@@ -1,0 +1,18 @@
+id: REQ-CALL-LIGHTS-ON.C7
+type: criterion
+title: An unreachable light does not hold back the others
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When a call starts while a managed light is unreachable, every other managed light that takes part in automatic lighting takes its setting within the configured time.
+links:
+  - target: REQ-CALL-LIGHTS-ON
+    type: criterion-of
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

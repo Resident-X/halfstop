@@ -1,0 +1,16 @@
+id: REQ-LOOK-SMOOTH.C3
+type: criterion
+title: The lights settle
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When ambient light has been steady for the configured settling time, automatic lighting changes no light by more than the configured minimum for as long as the ambient light stays steady.
+links:
+  - target: REQ-LOOK-SMOOTH
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-AMBIENT-LIGHT
+    type: uses-term

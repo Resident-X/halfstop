@@ -1,0 +1,13 @@
+id: TSK-FIRST-LIGHT.C2
+type: criterion
+title: A clean clone builds with one command and passes its checks without a light
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  From a clean clone of the repository, one command builds the application, and on every pull request its behaviour passes its checks against a simulated light.
+links:
+  - target: TSK-FIRST-LIGHT
+    type: criterion-of

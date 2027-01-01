@@ -1,0 +1,13 @@
+id: TSK-RELEASES-AND-UPDATES.C2
+type: criterion
+title: A newer release is announced and keeps the settings
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  A user of an earlier release is told that a newer one exists, moves to it, and finds their settings as before.
+links:
+  - target: TSK-RELEASES-AND-UPDATES
+    type: criterion-of

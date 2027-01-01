@@ -1,0 +1,7 @@
+id: DEF-AMBIENT-LIGHT
+type: definition
+title: ambient light
+status: active
+version: 1
+text: |
+  Ambient light is all light that falls on the user and on the background behind them and does not come from managed lights, for example daylight, room lamps and the light of a screen.

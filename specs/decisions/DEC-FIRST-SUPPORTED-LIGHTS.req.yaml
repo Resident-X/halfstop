@@ -1,0 +1,32 @@
+id: DEC-FIRST-SUPPORTED-LIGHTS
+type: decision
+category: tactical
+title: The first supported lights are the Neewer TL97C family
+status: active
+version: 1
+decided_by: recorded from discussion with the owner
+text: |
+  The application first supports the Neewer TL97C family of lights. Support for other lights may be added without changing any requirement.
+rationale: |
+  ## Context
+  Two lights of the TL97C-2 model held simultaneous connections for eight minutes in a test. Changes of power, brightness, warmth, tint and colour were confirmed by camera. Only power and the model can be read back from the light. The lights' built-in effects have not been tested, and it is not known whether the lights report a battery level.
+
+  ## Trade-offs
+  Starting with one tested family gives a working application sooner, at the cost of excluding other lights at first.
+
+  ## Reversibility
+  Cheap. Other families are additions.
+
+  ## Consequences
+  Brightness, warmth, tint and colour are known only from what the application last sent. The state shown to the user has to make that clear.
+options_considered:
+  - option: Support the Neewer TL97C family first and add others later
+    reason_rejected: ""
+  - option: Support several families from the start
+    reason_rejected: No other family has been tested
+chosen: Support the Neewer TL97C family first and add others later
+links:
+  - target: REQ-LIGHT-ADD.C1
+    type: addresses
+  - target: REQ-LIGHT-STATUS.C2
+    type: addresses

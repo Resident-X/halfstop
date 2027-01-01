@@ -1,0 +1,12 @@
+id: REQ-LOOK-USER-OVERRIDE.C1
+type: criterion
+title: A light set by the user stays as set
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the user sets a light directly during a call, the application does not adjust that light before the user resumes automatic lighting for it or the call ends.
+links:
+  - target: REQ-LOOK-USER-OVERRIDE
+    type: criterion-of

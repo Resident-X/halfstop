@@ -1,0 +1,16 @@
+id: REQ-PERMISSION-DECLINED
+type: requirement
+category: functional
+title: Keep working without a permission
+status: active
+priority: must
+version: 1
+text: |
+  When the user declines a permission, the application shall keep working every function that does not need that permission.
+rationale: |
+  A user may not want to grant the camera permission, and still owns lights that they want to control. Declining it is also the way to have lights on for a call without being observed.
+links:
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from

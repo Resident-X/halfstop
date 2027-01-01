@@ -1,0 +1,12 @@
+id: REQ-CALL-LIGHTS-ON.C2
+type: criterion
+title: Every camera is selected by default
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  A camera that the user has not deselected is a selected camera, including a camera connected for the first time after setup.
+links:
+  - target: REQ-CALL-LIGHTS-ON
+    type: criterion-of

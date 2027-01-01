@@ -1,0 +1,14 @@
+id: REQ-LOOK-USER-OVERRIDE.C2
+type: criterion
+title: The user can resume automatic lighting for a light
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user resumes automatic lighting for a light during the call, the application adjusts that light again to hold the look.
+links:
+  - target: REQ-LOOK-USER-OVERRIDE
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

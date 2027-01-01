@@ -1,0 +1,26 @@
+id: REQ-CALL-LIGHTS-ON
+type: requirement
+category: functional
+title: Light the user when a call starts
+status: active
+priority: must
+version: 1
+text: |
+  When a selected camera comes into use while automatic lighting is on, the application shall apply the approved look for that camera, or the default light setting if the camera is uncalibrated.
+rationale: |
+  This is the main purpose of the application: the user joins a call and is well lit. Selecting every camera by default means that a new camera works without setup. The default light setting serves cameras that have not been calibrated. The application supplies one, and the user may prefer their own.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

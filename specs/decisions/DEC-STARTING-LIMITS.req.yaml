@@ -1,0 +1,78 @@
+id: DEC-STARTING-LIMITS
+type: decision
+category: operational
+title: The configured limits start from judged values and are tuned in the owner's trial
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  The limits that the requirements call configured start from the values below. Changing a value is not a change of requirement.
+
+  Lights:
+  - a supported light in range offered within 10 seconds
+  - control regained within 10 seconds of a light becoming reachable, and an unreachable light shown as such within 10 seconds
+
+  Around a call:
+  - lights on within 2 seconds of a camera coming into use
+  - hold of 10 seconds, and lights returned within 2 seconds after that
+
+  The look:
+  - face against background, and shadow ratio, within a quarter of a stop of the approved look
+  - skin colour tolerance: set in the first calibration trial as the smallest change the owner notices
+  - darkest face allowed: set in the first trial as the darkest that the owner finds clear in the picture
+  - difference in skin colour at which the colour of the lights is held: set in the first trial
+  - range of skin tones: all ten tones of the Monk Skin Tone scale
+  - default comfort limit of 30 percent of full output
+
+  Changes during a call:
+  - face brightness changes by at most 0.02 stop a second, so one stop takes about 50 seconds
+  - look regained within 2 minutes of a change in room light, where the rate allows it
+  - lights settled 3 minutes after the room light has become steady
+  - largest single step and rate of colour change: set in the first trial as the largest that a watcher does not notice
+  - watchers: 2 people, each watching 2 calls
+
+  Effect on the call:
+  - no visible interruption
+  - frame rate down by no more than a tenth
+  - no more than 5 percent of one processor core on average
+rationale: |
+  ## Context
+  The requirements name limits without giving their values. Building and testing need values to start from. They were chosen under the owner's delegation. Only one figure behind them is measured: with lights in a fixed place, repeat readings agreed within about 0.05 stop, which is why a tolerance of a quarter of a stop can be told from noise. Every other value is a judgement.
+
+  ## Trade-offs
+  Judged values may be wrong at first. Waiting for measured ones would delay the first use on a call, which is where most of them can be judged.
+
+  ## Reversibility
+  Cheap. Each value is configuration.
+
+  ## Consequences
+  The rate at which the lights may change comes before the time to regain the look, so after a large change in room light the look may take longer than 2 minutes.
+options_considered:
+  - option: Start from judged values and tune them in the owner's trial
+    reason_rejected: ""
+  - option: Measure every value before building
+    reason_rejected: Most of them can be judged only in use
+chosen: Start from judged values and tune them in the owner's trial
+links:
+  - target: REQ-CALL-LIGHTS-ON.C1
+    type: addresses
+  - target: REQ-CALL-LIGHTS-RETURN.C2
+    type: addresses
+  - target: REQ-CALL-UNDISTURBED.C3
+    type: addresses
+  - target: REQ-CALL-UNDISTURBED.C5
+    type: addresses
+  - target: REQ-LOOK-HOLD.C1
+    type: addresses
+  - target: REQ-LOOK-COMFORT.C1
+    type: addresses
+  - target: REQ-LOOK-SMOOTH.C1
+    type: addresses
+  - target: REQ-LOOK-SMOOTH.C4
+    type: addresses
+  - target: REQ-LIGHT-ADD.C1
+    type: addresses
+  - target: REQ-LIGHT-RECONNECT.C1
+    type: addresses
+  - target: OBL-SKIN-TONE-EQUITY.C1
+    type: addresses

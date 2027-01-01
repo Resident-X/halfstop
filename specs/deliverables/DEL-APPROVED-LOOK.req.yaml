@@ -1,0 +1,13 @@
+id: DEL-APPROVED-LOOK
+type: deliverable
+category: epic
+title: Every call starts with the look the user approved
+status: active
+priority: must
+level: epic
+version: 1
+text: |
+  Let the application learn what each light does to the face, and let the user approve a look that every later call starts with.
+links:
+  - target: RM-FIRST-RELEASE.C3
+    type: derives-from

@@ -1,0 +1,20 @@
+id: REQ-LOOK-COMFORT
+type: requirement
+category: functional
+title: Keep the lights comfortable
+status: active
+priority: must
+version: 1
+text: |
+  The application shall keep every light setting that it chooses within the comfort limit of the light.
+rationale: |-
+  The user sits in front of the lights all day, so glare costs them more than a look that falls short. The same light feels harsher in a dark room, so the limit has to be easy to lower. A user who sets a light by hand has judged it for themself. Before the user has judged the lights, the default limit is set cautiously, because nobody has yet said what is comfortable.
+links:
+  - target: PER-CALLER.C2
+    type: derives-from
+  - target: DEC-LOOK-PRIORITY
+    type: justified-by
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from

@@ -1,0 +1,18 @@
+id: REQ-CALL-UNDISTURBED
+type: requirement
+category: functional
+title: Leave the call undisturbed
+status: active
+priority: must
+version: 1
+text: |
+  The application shall not degrade a call made by another application.
+rationale: |
+  The call matters more than the lighting. In a test, changing a camera's exposure setting blew out the picture and stalled it, which everyone on a real call would have seen.
+links:
+  - target: PER-CALLER.C3
+    type: derives-from
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

@@ -1,0 +1,14 @@
+id: REQ-CALL-LIGHTS-RETURN.C2
+type: criterion
+title: The lights return in time
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When a call ends, the managed lights that automatic lighting has set have returned to their setting from before the call within the configured time.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of
+  - target: DEF-CALL
+    type: uses-term

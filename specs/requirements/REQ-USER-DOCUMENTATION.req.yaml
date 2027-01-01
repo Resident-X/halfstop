@@ -1,0 +1,18 @@
+id: REQ-USER-DOCUMENTATION
+type: requirement
+category: functional
+title: Document the application for its users
+status: active
+priority: should
+version: 1
+text: |
+  The documentation shall enable a new user to install, set up and use the application without other help.
+rationale: |
+  A new user knows nothing about lighting technique or the light's technology and has nobody to ask. They also need to know before installing whether their light will work and what happens to their picture.
+links:
+  - target: PER-NEW-OWNER.C1
+    type: derives-from
+  - target: JRN-INSTALL-AND-UPDATE.C1
+    type: derives-from
+  - target: DEC-RELEASE-WITHOUT-MEMBERSHIP
+    type: justified-by

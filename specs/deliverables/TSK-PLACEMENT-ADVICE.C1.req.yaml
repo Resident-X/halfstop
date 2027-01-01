@@ -1,0 +1,13 @@
+id: TSK-PLACEMENT-ADVICE.C1
+type: criterion
+title: Poor placement is recognised and explained
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  With a light placed too low, turned away from the face, or doing the same as the other light, the user is advised how to move it.
+links:
+  - target: TSK-PLACEMENT-ADVICE
+    type: criterion-of

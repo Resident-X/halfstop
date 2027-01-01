@@ -1,0 +1,18 @@
+id: REQ-LIGHT-STATUS
+type: requirement
+category: functional
+title: Show the state of each light
+status: active
+priority: should
+version: 1
+text: |
+  The application shall show the user the state of each managed light.
+rationale: |
+  The lights tested so far confirm only their power, so brightness and colour are known only from what was last sent. The user should not be told that something is certain when it is not. It is not yet known whether the first supported lights report their battery level.
+links:
+  - target: PER-CALLER.C4
+    type: derives-from
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

@@ -1,0 +1,7 @@
+id: DEF-APPROVED-LOOK
+type: definition
+title: approved look
+status: active
+version: 1
+text: |
+  The approved look is the appearance of the user's own face on a given camera that the user has accepted as their reference. It consists of the brightness of the face relative to the background, the shadow ratio and the skin colour.

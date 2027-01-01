@@ -1,0 +1,12 @@
+id: REQ-PROBLEM-REPORTING.C1
+type: criterion
+title: Every problem has a route to the maintainer
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A person who meets a problem with the application can report it by a way that the project publishes, and can report a security problem by a way that the public cannot see.
+links:
+  - target: REQ-PROBLEM-REPORTING
+    type: criterion-of

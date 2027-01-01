@@ -1,0 +1,20 @@
+id: REQ-LOOK-PLACEMENT-ADVICE
+type: requirement
+category: functional
+title: Advise on placing the lights
+status: active
+priority: should
+version: 1
+text: |
+  When the light response shows that moving a light would improve the look, the application shall advise the user how to move it.
+rationale: |
+  Where the lights stand limits what any setting can achieve, and the user does not know lighting technique. The camera picture shows the effect of a light and not its position, so a distance or an angle would be a guess.
+links:
+  - target: JRN-CHANGED-DESK.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C2
+    type: derives-from
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

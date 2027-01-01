@@ -1,0 +1,13 @@
+id: TSK-CALL-OBSERVATION-TRIAL.C3
+type: criterion
+title: It is known whether colour survives in a dim room
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  It is recorded whether the colour changes of the lights remain visible in the picture in a dim room, or automatic white balance cancels them.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL
+    type: criterion-of

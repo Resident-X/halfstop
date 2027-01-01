@@ -1,0 +1,12 @@
+id: REQ-AVAILABLE-AFTER-LOGIN.C1
+type: criterion
+title: The application is available after login only when chosen
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  After the user logs in to the computer, the application becomes available within the configured time without user action if the user has chosen this, and does not start if the user has not.
+links:
+  - target: REQ-AVAILABLE-AFTER-LOGIN
+    type: criterion-of

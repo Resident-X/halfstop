@@ -1,0 +1,19 @@
+id: TSK-PLACEMENT-ADVICE
+type: deliverable
+category: task
+title: The user learns where to put the lights
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  Advise the user how to move a light when its light response shows that moving it would help, and let the user check whether it did.
+links:
+  - target: RM-FIRST-RELEASE.C5
+    type: derives-from
+  - target: REQ-LOOK-PLACEMENT-ADVICE.C1
+    type: targets
+  - target: REQ-LOOK-PLACEMENT-ADVICE.C2
+    type: targets
+  - target: TSK-CALIBRATION
+    type: depends-on

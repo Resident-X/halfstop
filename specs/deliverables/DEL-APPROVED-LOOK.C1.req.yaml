@@ -1,0 +1,13 @@
+id: DEL-APPROVED-LOOK.C1
+type: criterion
+title: A look can be approved and is used
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user can approve a look for each camera, and the lights take it when a call starts.
+links:
+  - target: DEL-APPROVED-LOOK
+    type: criterion-of

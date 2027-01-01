@@ -1,0 +1,16 @@
+id: REQ-LOOK-HOLD.C2
+type: criterion
+title: The shadow ratio is held
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When ambient light changes and the shadow ratio of the approved look is reachable, the shadow ratio returns to within the configured tolerance of the approved look within the configured time, or as soon as the configured rates of change allow if that is later.
+links:
+  - target: REQ-LOOK-HOLD
+    type: criterion-of
+  - target: DEF-SHADOW-RATIO
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

@@ -1,0 +1,13 @@
+id: DEL-LIGHT-CONTROL.C1
+type: criterion
+title: The lights can be controlled fully by hand
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  Every function of the owner's lights that the requirements name can be set from the application, and the lights are still there after the computer sleeps or restarts.
+links:
+  - target: DEL-LIGHT-CONTROL
+    type: criterion-of

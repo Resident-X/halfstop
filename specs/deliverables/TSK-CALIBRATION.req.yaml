@@ -1,0 +1,43 @@
+id: TSK-CALIBRATION
+type: deliverable
+category: task
+title: The user approves a look and the next call starts with it
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Guide the user through setting the comfort limit once and approving a look for each camera, with one light or several. Cover what happens when a light is added or removed afterwards.
+links:
+  - target: DEL-APPROVED-LOOK.C1
+    type: derives-from
+  - target: TSK-LIGHT-RESPONSE
+    type: depends-on
+  - target: TSK-CALL-SWITCHING
+    type: depends-on
+  - target: DEC-LOOK-IS-PERSONAL
+    type: justified-by
+  - target: REQ-LOOK-CALIBRATION.C1
+    type: targets
+  - target: REQ-LOOK-CALIBRATION.C2
+    type: targets
+  - target: REQ-LOOK-CALIBRATION.C3
+    type: targets
+  - target: REQ-LOOK-CALIBRATION.C4
+    type: targets
+  - target: REQ-LOOK-CALIBRATION.C5
+    type: targets
+  - target: REQ-LOOK-CALIBRATION.C6
+    type: targets
+  - target: REQ-LOOK-COMFORT.C2
+    type: targets
+  - target: REQ-LOOK-COMFORT.C3
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C1
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C6
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C3
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C4
+    type: targets

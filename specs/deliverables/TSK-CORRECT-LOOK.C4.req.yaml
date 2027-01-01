@@ -1,0 +1,13 @@
+id: TSK-CORRECT-LOOK.C4
+type: criterion
+title: A real call keeps its look and a correction lasts
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  During a real call, the look holds through a change in room light, and a correction that the owner makes is in effect on the next call.
+links:
+  - target: TSK-CORRECT-LOOK
+    type: criterion-of

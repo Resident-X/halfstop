@@ -1,0 +1,13 @@
+id: TSK-CALL-SWITCHING.C4
+type: criterion
+title: A real call lights the owner with no action
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  On a real call, the lights come on when the camera comes into use and return to their earlier state when the call ends, with no action by the owner.
+links:
+  - target: TSK-CALL-SWITCHING
+    type: criterion-of

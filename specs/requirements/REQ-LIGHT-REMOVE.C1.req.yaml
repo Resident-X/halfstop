@@ -1,0 +1,12 @@
+id: REQ-LIGHT-REMOVE.C1
+type: criterion
+title: A removed light is left alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  After the user removes a light, the application makes no further change to that light unless the user adds it again.
+links:
+  - target: REQ-LIGHT-REMOVE
+    type: criterion-of

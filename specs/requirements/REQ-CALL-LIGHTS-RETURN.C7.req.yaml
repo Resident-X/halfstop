@@ -1,0 +1,14 @@
+id: REQ-CALL-LIGHTS-RETURN.C7
+type: criterion
+title: A running effect is resumed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a call ends, an effect that was running on a managed light before the call runs again.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of
+  - target: DEF-CALL
+    type: uses-term

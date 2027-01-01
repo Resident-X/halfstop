@@ -1,0 +1,13 @@
+id: TSK-HOLD-LOOK.C2
+type: criterion
+title: Watchers do not notice the changes
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  None of the configured number of watchers, each watching the configured number of calls without being told when the lights change, points out a change.
+links:
+  - target: TSK-HOLD-LOOK
+    type: criterion-of

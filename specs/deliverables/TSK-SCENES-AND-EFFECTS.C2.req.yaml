@@ -1,0 +1,13 @@
+id: TSK-SCENES-AND-EFFECTS.C2
+type: criterion
+title: An effect runs and stops
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user starts an effect on real lights, is told beforehand if it flashes, and stops it in one action.
+links:
+  - target: TSK-SCENES-AND-EFFECTS
+    type: criterion-of

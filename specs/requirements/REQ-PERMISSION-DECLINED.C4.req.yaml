@@ -1,0 +1,20 @@
+id: REQ-PERMISSION-DECLINED.C4
+type: criterion
+title: A calibrated camera keeps its settings when the permission is withdrawn
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a call starts on a calibrated camera while automatic lighting is on, and the user has since withdrawn the camera permission, the managed lights take the setting last established as giving the approved look for that camera, if the application can detect without the permission that the camera is in use, and the application does not adjust them during the call.
+links:
+  - target: REQ-PERMISSION-DECLINED
+    type: criterion-of
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

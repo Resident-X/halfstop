@@ -1,0 +1,38 @@
+id: JRN-VIDEO-CALL
+type: requirement
+category: journey
+title: User takes a video call
+status: active
+priority: must
+version: 1
+text: |
+  The user takes a video call and gives no thought to the lights.
+
+  Main success scenario:
+  1. The user joins a call, and their camera comes into use.
+  2. The application sets the lights to give the approved look.
+  3. Daylight changes during the call.
+  4. The application adjusts the lights to hold the approved look, and nobody watching notices the changes.
+  5. The user leaves the call.
+  6. The application returns the lights to their setting from before the call.
+
+  Extensions:
+  1a. The user has not calibrated the camera: the application applies the default light setting.
+  2a. A light is unreachable: the application sets the others.
+  4a. The application cannot read the user's face reliably: it leaves the lights as they are.
+  4b. The approved look is not reachable: the application tells the user without interrupting the call.
+  5a. The camera stops only briefly: the application leaves the lights as they are.
+  5b. The user puts the computer to sleep instead of leaving the call: the application returns the lights first.
+rationale: |
+  This is the main purpose of the application.
+links:
+  - target: PER-CALLER.C1
+    type: derives-from
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

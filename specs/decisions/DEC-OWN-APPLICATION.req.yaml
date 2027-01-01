@@ -1,0 +1,32 @@
+id: DEC-OWN-APPLICATION
+type: decision
+category: strategic
+title: A new application is built rather than an existing one extended
+status: active
+version: 1
+decided_by: recorded from discussion with the owner
+text: |
+  The need is met by a new application. NeewerLite, Neewer-Bridge and Lolgato, all published under the MIT licence, are used as references and credited.
+rationale: |
+  ## Context
+  The main need is lighting that follows the user's face during a call. No product was found that adjusts lights from the face. Existing projects cover manual control of lights, which is the smaller part of the need.
+
+  ## Trade-offs
+  Building new repeats manual-control work that exists elsewhere. Extending an existing project would save only that smaller part.
+
+  ## Reversibility
+  Costly once the application is in use. Facts learnt from the referenced projects remain usable either way.
+
+  ## Consequences
+  Protocol facts may be learnt from the referenced projects and are credited. Code is copied only where the licence allows it.
+options_considered:
+  - option: Build a new application
+    reason_rejected: ""
+  - option: Extend NeewerLite
+    reason_rejected: It covers manual control, the smaller part of the need, and does not adjust lights from the face
+  - option: Use Home Assistant integrations
+    reason_rejected: They control lights but do not adjust them from the face
+chosen: Build a new application
+links:
+  - target: PER-CALLER.C1
+    type: addresses

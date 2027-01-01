@@ -1,0 +1,13 @@
+id: TSK-FIRST-LIGHT.C1
+type: criterion
+title: A real light answers to the application
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  The owner adds a real light, switches it on and off, sets its brightness and warmth from within another application, and controls the same light again after closing and reopening the application.
+links:
+  - target: TSK-FIRST-LIGHT
+    type: criterion-of

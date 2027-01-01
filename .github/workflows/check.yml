@@ -1,0 +1,21 @@
+# The same check that runs on a developer's Mac, on a clean one. It uses no secret.
+# The requirement graph is checked before a pull request is merged, not here: its engine is private.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check

@@ -1,0 +1,14 @@
+id: REQ-LIGHT-QUICK-ACCESS.C2
+type: criterion
+title: A scene can be chosen from within another application
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  While another application is in the foreground, the user can choose a scene, and the other application stays as the user left it, with its windows, its contents and any call in progress unchanged.
+links:
+  - target: REQ-LIGHT-QUICK-ACCESS
+    type: criterion-of
+  - target: DEF-SCENE
+    type: uses-term

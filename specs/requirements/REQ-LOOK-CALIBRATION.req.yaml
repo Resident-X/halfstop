@@ -1,0 +1,24 @@
+id: REQ-LOOK-CALIBRATION
+type: requirement
+category: functional
+title: Calibrate with guidance
+status: active
+priority: must
+version: 1
+text: |
+  The application shall guide the user through calibration.
+rationale: |
+  Only the user can say which look they want. They know nothing about lighting technique, so the application has to lead. Lights come and go after calibration, and neither may cost the user the look they have approved.
+links:
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C2
+    type: derives-from
+  - target: DEC-LOOK-IS-PERSONAL
+    type: justified-by
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

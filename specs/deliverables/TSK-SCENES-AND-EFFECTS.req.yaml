@@ -1,0 +1,33 @@
+id: TSK-SCENES-AND-EFFECTS
+type: deliverable
+category: task
+title: The user enjoys the lights outside calls
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  Saved scenes and changing light effects. Only full light control and the lights following calls have to come first, so the owner can bring it forward from its phase. The built-in effects of the first supported lights have not been tested, so the work starts by trying them.
+links:
+  - target: RM-FIRST-RELEASE.C5
+    type: derives-from
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: depends-on
+  - target: REQ-LIGHT-SCENES.C1
+    type: targets
+  - target: REQ-LIGHT-SCENES.C2
+    type: targets
+  - target: REQ-LIGHT-EFFECTS.C1
+    type: targets
+  - target: REQ-LIGHT-EFFECTS.C2
+    type: targets
+  - target: REQ-LIGHT-EFFECTS.C3
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C2
+    type: targets
+  - target: TSK-CALL-SWITCHING
+    type: depends-on
+  - target: REQ-CALL-LIGHTS-RETURN.C7
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C4
+    type: targets

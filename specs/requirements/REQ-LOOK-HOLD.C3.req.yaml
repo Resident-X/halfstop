@@ -1,0 +1,14 @@
+id: REQ-LOOK-HOLD.C3
+type: criterion
+title: Skin colour is held
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  When ambient light changes and the skin colour of the approved look is reachable, the user's skin colour returns to within the configured tolerance of the approved look within the configured time, or as soon as the configured rates of change allow if that is later.
+links:
+  - target: REQ-LOOK-HOLD
+    type: criterion-of
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

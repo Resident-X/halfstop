@@ -1,0 +1,40 @@
+id: JRN-FIRST-SETUP
+type: requirement
+category: journey
+title: New user sets up the application and approves a look
+status: active
+priority: must
+version: 1
+text: |
+  A new user goes from having the application to seeing themself looking good on camera.
+
+  Main success scenario:
+  1. The user installs the application.
+  2. The application offers the supported lights in range.
+  3. The user adds their light or lights.
+  4. The user sets the comfort limit of the lights.
+  5. The user starts calibration for their camera.
+  6. The application measures the light response of each light.
+  7. The user adjusts the look in a live picture of themself and approves it.
+  8. The application offers to be available after each login.
+  9. The application keeps the result for the next call.
+
+  Extensions:
+  3a. The user has several lights of the same model: the application lets the user tell which physical light is which.
+  5a. The user declines the camera permission: the application keeps manual control working, says what is missing and says how to grant the permission later.
+  6a. The user moves or leaves the picture: the application rejects the measurement.
+  6b. A light has no useful effect on the face: the application advises the user how to move it.
+  7a. The user cancels: the application keeps any earlier calibration.
+rationale: |
+  The user gains little from the application on a call until this journey is complete, so it has to succeed for someone with no other help.
+links:
+  - target: PER-NEW-OWNER.C1
+    type: derives-from
+  - target: DEF-CALIBRATION
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

@@ -1,0 +1,14 @@
+id: JRN-CHANGED-DESK.C1
+type: criterion
+title: The look is regained without outside help
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  After a light has been moved, the user regains an approved look by following only what the application shows.
+links:
+  - target: JRN-CHANGED-DESK
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

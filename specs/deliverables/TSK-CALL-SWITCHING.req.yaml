@@ -1,0 +1,51 @@
+id: TSK-CALL-SWITCHING
+type: deliverable
+category: task
+title: The lights come on when a call starts and return when it ends
+status: active
+priority: must
+level: task
+version: 1
+text: |
+  Apply the default light setting, or the user's own in its place, when a selected camera comes into use, within the default comfort limit. Return the lights when the call ends, the computer goes to sleep or the application quits. Offer to be available after login. Cover lights that come on without the camera permission.
+links:
+  - target: DEL-CALL-LIGHTS.C1
+    type: derives-from
+  - target: TSK-FIRST-LIGHT
+    type: depends-on
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: REQ-CALL-LIGHTS-ON.C2
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C3
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C4
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C5
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C7
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C1
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C2
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C4
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C5
+    type: targets
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C1
+    type: targets
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C2
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C3
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C8
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C6
+    type: targets
+  - target: REQ-LOOK-COMFORT.C6
+    type: targets
+  - target: OBL-LEAST-ACCESS.C3
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C3
+    type: targets

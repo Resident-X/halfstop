@@ -1,0 +1,17 @@
+id: DEL-MAINTENANCE
+type: deliverable
+category: epic
+title: 'Maintenance: fixes and upkeep'
+status: active
+level: epic
+version: 1
+text: |
+  Keep what has been delivered working. This is the standing home for defects in delivered behaviour, small corrections, cleanup, and dependency and tool updates. Each item targets the requirement criterion whose behaviour it restores.
+
+  The lane is continuous: it is never finished, its state is only that of the work it holds at the time, and it stands outside the phases of the roadmap.
+attributes:
+  role: maintenance
+  closure: continuous
+links:
+  - target: DEC-MAINTENANCE-CONTINUOUS-LANE
+    type: justified-by

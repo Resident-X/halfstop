@@ -1,0 +1,13 @@
+id: TSK-HOLD-LOOK.C1
+type: criterion
+title: The look holds as the room light changes
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  When the room light changes during a call, the look returns to the approved one where it is reachable, with the lights within the comfort limit.
+links:
+  - target: TSK-HOLD-LOOK
+    type: criterion-of

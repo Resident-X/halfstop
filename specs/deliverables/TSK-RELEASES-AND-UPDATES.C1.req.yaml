@@ -1,0 +1,13 @@
+id: TSK-RELEASES-AND-UPDATES.C1
+type: criterion
+title: Each way to install works on a real computer
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  The application has been installed and started on a real computer by building it from source, with Homebrew, and from the download of a release.
+links:
+  - target: TSK-RELEASES-AND-UPDATES
+    type: criterion-of

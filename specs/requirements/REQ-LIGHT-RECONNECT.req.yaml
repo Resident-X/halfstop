@@ -1,0 +1,16 @@
+id: REQ-LIGHT-RECONNECT
+type: requirement
+category: functional
+title: Regain control of a returning light
+status: active
+priority: must
+version: 1
+text: |
+  When a managed light becomes reachable again, the application shall regain control of it without user action.
+rationale: |
+  Computers sleep and lights are switched off between calls. A user who has to reconnect by hand will find out during a call that the lights did not come on.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

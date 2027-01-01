@@ -1,0 +1,13 @@
+id: TSK-LIGHT-RESPONSE.C2
+type: criterion
+title: A bad measurement is refused
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  When the owner moves or leaves the picture during the measurement, the application refuses the result.
+links:
+  - target: TSK-LIGHT-RESPONSE
+    type: criterion-of

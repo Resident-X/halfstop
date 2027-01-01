@@ -1,0 +1,12 @@
+id: REQ-CALL-UNDISTURBED.C6
+type: criterion
+title: Observation gives way to the call
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the application cannot observe a camera in use without exceeding an allowance for the call, it does not observe that camera.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of

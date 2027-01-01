@@ -1,0 +1,12 @@
+id: REQ-CALL-LIGHTS-ON.C8
+type: criterion
+title: The user can choose the default light setting
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  The user can replace the default light setting with a setting of their own.
+links:
+  - target: REQ-CALL-LIGHTS-ON
+    type: criterion-of

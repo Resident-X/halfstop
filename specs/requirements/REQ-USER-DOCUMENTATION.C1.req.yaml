@@ -1,0 +1,12 @@
+id: REQ-USER-DOCUMENTATION.C1
+type: criterion
+title: Every way to install is explained
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  For each supported way to install the application, a new user can install it by following only the documentation, which says what warnings the user will see and how to proceed safely.
+links:
+  - target: REQ-USER-DOCUMENTATION
+    type: criterion-of

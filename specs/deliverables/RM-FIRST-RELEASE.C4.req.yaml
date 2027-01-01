@@ -1,0 +1,13 @@
+id: RM-FIRST-RELEASE.C4
+type: criterion
+title: 'Phase 4: the look holds through the call'
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  During a call, the owner keeps the approved look as the daylight changes and can put it right when it is off.
+links:
+  - target: RM-FIRST-RELEASE
+    type: criterion-of

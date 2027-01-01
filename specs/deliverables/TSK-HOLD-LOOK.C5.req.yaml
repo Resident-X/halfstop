@@ -1,0 +1,13 @@
+id: TSK-HOLD-LOOK.C5
+type: criterion
+title: Observing a call keeps the pictures private
+status: active
+version: 1
+measurement_type: binary
+verification: test
+closes_by: cascade
+text: |
+  While the application observes a camera during a call, no picture is stored or sent, and the observation stops when the call ends.
+links:
+  - target: TSK-HOLD-LOOK
+    type: criterion-of

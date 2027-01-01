@@ -1,0 +1,14 @@
+id: REQ-LOOK-SMOOTH.C4
+type: criterion
+title: Watchers do not point out the changes
+status: active
+version: 1
+measurement_type: threshold
+verification: demonstration
+text: |
+  The configured number of watchers each watch the configured number of live or recorded calls in which automatic lighting changes the lights, without being told when it does, and none of them points out a change.
+links:
+  - target: REQ-LOOK-SMOOTH
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

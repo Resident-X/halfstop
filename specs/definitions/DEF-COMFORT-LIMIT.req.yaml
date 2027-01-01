@@ -1,0 +1,7 @@
+id: DEF-COMFORT-LIMIT
+type: definition
+title: comfort limit
+status: active
+version: 1
+text: |
+  The comfort limit of a managed light is the most light output from that light that the user has accepted as comfortable to sit in front of. It belongs to the light and not to a camera. Until the user has set one, the configured default limit takes its place.

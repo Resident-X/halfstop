@@ -1,0 +1,14 @@
+id: REQ-LOOK-COMFORT.C6
+type: criterion
+title: The default limit applies until the user sets one
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Until the user has set a comfort limit for a light, no setting that the application chooses for that light exceeds the configured default limit.
+links:
+  - target: REQ-LOOK-COMFORT
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

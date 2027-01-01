@@ -1,0 +1,12 @@
+id: REQ-CALL-UNDISTURBED.C3
+type: criterion
+title: The frame rate is kept
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  While the application observes a camera in use, the frame rate reaching the other application falls by no more than the configured allowance compared with the rate without the observation.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of

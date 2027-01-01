@@ -1,0 +1,12 @@
+id: REQ-UPDATE-NOTICE.C3
+type: criterion
+title: The check does not identify the user
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  The check for a newer release sends nothing that identifies the user, their lights or their cameras.
+links:
+  - target: REQ-UPDATE-NOTICE
+    type: criterion-of

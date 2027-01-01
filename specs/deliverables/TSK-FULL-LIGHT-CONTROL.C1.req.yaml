@@ -1,0 +1,13 @@
+id: TSK-FULL-LIGHT-CONTROL.C1
+type: criterion
+title: Each light can be set fully, alone or with the others
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner sets the tint and the colour of one light without changing the other, and of both lights in one action.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL
+    type: criterion-of

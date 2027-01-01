@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit that holds personal or secret content.
+exec scripts/public-clean staged

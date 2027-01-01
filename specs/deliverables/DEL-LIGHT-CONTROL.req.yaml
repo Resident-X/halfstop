@@ -1,0 +1,13 @@
+id: DEL-LIGHT-CONTROL
+type: deliverable
+category: epic
+title: The owner controls their real lights from the computer
+status: active
+priority: must
+level: epic
+version: 1
+text: |
+  Give the owner an application worth running every day, before it does anything for calls.
+links:
+  - target: RM-FIRST-RELEASE.C1
+    type: derives-from

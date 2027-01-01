@@ -1,0 +1,12 @@
+id: REQ-LIGHT-ADD.C3
+type: criterion
+title: Adding a light needs no account or internet connection
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A user who has signed in to no account and whose computer has no internet connection can add a supported light.
+links:
+  - target: REQ-LIGHT-ADD
+    type: criterion-of

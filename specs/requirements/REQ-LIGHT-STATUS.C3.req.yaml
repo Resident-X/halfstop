@@ -1,0 +1,12 @@
+id: REQ-LIGHT-STATUS.C3
+type: criterion
+title: A reported battery level is shown
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  For a managed light that reports its battery level, the user is shown the level last reported.
+links:
+  - target: REQ-LIGHT-STATUS
+    type: criterion-of

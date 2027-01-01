@@ -1,0 +1,14 @@
+id: OBL-SKIN-TONE-EQUITY.C1
+type: criterion
+title: The tolerance is the same for every skin tone
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  For each skin tone in the configured range, the application holds the reachable look within the same configured tolerance.
+links:
+  - target: OBL-SKIN-TONE-EQUITY
+    type: criterion-of
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

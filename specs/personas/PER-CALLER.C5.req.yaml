@@ -1,0 +1,12 @@
+id: PER-CALLER.C5
+type: criterion
+title: Camera pictures serve only the user's purpose
+status: active
+version: 1
+measurement_type: binary
+verification: analysis
+text: |-
+  The application puts the user's camera pictures to no use that the user did not ask for.
+links:
+  - target: PER-CALLER
+    type: criterion-of

@@ -1,0 +1,14 @@
+id: REQ-PROBLEM-REPORTING
+type: requirement
+category: functional
+title: Report a problem
+status: active
+priority: should
+version: 1
+text: |
+  The project shall give people a way to report a problem with the application.
+rationale: |
+  A problem that nobody reports is not corrected. A security problem reported in public puts every user at risk until it is corrected, so it needs a private route.
+links:
+  - target: PER-MAINTAINER.C2
+    type: derives-from

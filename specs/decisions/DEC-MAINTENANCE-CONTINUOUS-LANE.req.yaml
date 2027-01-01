@@ -1,0 +1,29 @@
+id: DEC-MAINTENANCE-CONTINUOUS-LANE
+type: decision
+category: tactical
+title: Maintenance is a continuous lane outside the phases, and each item in it traces to the requirement it restores
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  Fixes and upkeep have one standing home outside the roadmap's phases: a maintenance epic that is never finished. It has a single criterion, which closes by cascade over its children. Each defect, cleanup or dependency update is a child of it that targets the requirement criterion whose behaviour it restores. Work that cannot name such a criterion is not maintenance. The lane is reached by name and not from the roadmap.
+rationale: |
+  ## Context
+  Defects and upkeep go on after a piece of work is finished, and finished work takes no more children. The phases are steps towards the release and not a place for fixes. The owner asked for a maintenance epic.
+
+  ## Trade-offs
+  One standing criterion keeps the plan from growing with every fix. In return, each item has to say which requirement it restores.
+
+  ## Reversibility
+  Cheap. A stricter rule for what may enter can be added later.
+
+  ## Consequences
+  A fault in work that is still being built is fixed there. When a requirement itself was wrong, the requirement is changed instead.
+options_considered:
+  - option: One continuous lane with a single criterion
+    reason_rejected: ""
+  - option: A criterion for every fix
+    reason_rejected: The plan would grow with every fix
+  - option: Fixes attached to the phase they touch
+    reason_rejected: It would reopen finished work and mix upkeep with progress towards the release
+chosen: One continuous lane with a single criterion

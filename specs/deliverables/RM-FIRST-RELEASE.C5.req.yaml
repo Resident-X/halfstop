@@ -1,0 +1,13 @@
+id: RM-FIRST-RELEASE.C5
+type: criterion
+title: 'Phase 5: other people can set it up and enjoy it'
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  Someone other than the owner can obtain, set up, use and enjoy the application without help from the owner.
+links:
+  - target: RM-FIRST-RELEASE
+    type: criterion-of

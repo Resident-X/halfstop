@@ -1,0 +1,24 @@
+id: REQ-LOOK-LIGHT-RESPONSE
+type: requirement
+category: functional
+title: Learn what each light does
+status: active
+priority: must
+version: 1
+text: |
+  The application shall determine the light response of each managed light from the camera picture.
+rationale: |
+  Where a light stands and where it points decide what it does to the face, and the user cannot be expected to describe either. Cycling the lights during a call would be visible to the others on the call.
+links:
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C2
+    type: derives-from
+  - target: JRN-CHANGED-DESK.C1
+    type: derives-from
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

@@ -1,0 +1,18 @@
+id: JRN-VIDEO-CALL.C1
+type: criterion
+title: A call needs no attention to the lights
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  With no action by the user on the lights or the application, the user has the approved look from joining a call on a calibrated camera to leaving it whenever that look is reachable, is otherwise told that it is not, and finds the lights at their setting from before the call after leaving.
+links:
+  - target: JRN-VIDEO-CALL
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-REACHABLE-LOOK
+    type: uses-term

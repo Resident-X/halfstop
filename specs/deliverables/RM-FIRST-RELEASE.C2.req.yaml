@@ -1,0 +1,13 @@
+id: RM-FIRST-RELEASE.C2
+type: criterion
+title: 'Phase 2: the lights come on for calls and go back afterwards'
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  On the owner's calls, the lights come on with the default light setting and return to their earlier state, with no action by the owner.
+links:
+  - target: RM-FIRST-RELEASE
+    type: criterion-of

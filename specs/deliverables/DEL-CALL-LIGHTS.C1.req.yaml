@@ -1,0 +1,13 @@
+id: DEL-CALL-LIGHTS.C1
+type: criterion
+title: The lights follow calls, and observing a call is understood
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The lights come on and go back with the owner's calls, and it is settled how a camera is observed during one.
+links:
+  - target: DEL-CALL-LIGHTS
+    type: criterion-of

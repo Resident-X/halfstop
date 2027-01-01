@@ -1,0 +1,14 @@
+id: REQ-LOOK-SMOOTH.C1
+type: criterion
+title: The face changes slowly
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  During a call, the changes that automatic lighting makes alter the brightness and the skin colour of the user's face no faster than the configured rates.
+links:
+  - target: REQ-LOOK-SMOOTH
+    type: criterion-of
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

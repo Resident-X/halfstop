@@ -1,0 +1,12 @@
+id: REQ-CALL-LIGHTS-ON.C6
+type: criterion
+title: The camera that came into use last decides the look
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While several selected cameras are in use, the look applied is that of the one among them that came into use last.
+links:
+  - target: REQ-CALL-LIGHTS-ON
+    type: criterion-of

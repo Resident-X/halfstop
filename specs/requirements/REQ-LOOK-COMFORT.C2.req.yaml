@@ -1,0 +1,14 @@
+id: REQ-LOOK-COMFORT.C2
+type: criterion
+title: Setup asks for the limit once
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  During first setup, the user is asked to set the comfort limit of the lights while sitting in front of them at the output being judged, and calibrating a further camera does not ask again.
+links:
+  - target: REQ-LOOK-COMFORT
+    type: criterion-of
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

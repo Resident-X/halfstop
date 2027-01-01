@@ -1,0 +1,7 @@
+id: DEF-CAMERA-IN-USE
+type: definition
+title: camera in use
+status: active
+version: 1
+text: |
+  A camera in use is a camera that is delivering pictures to at least one application other than this one. This application's own observation of a camera does not put it in use.

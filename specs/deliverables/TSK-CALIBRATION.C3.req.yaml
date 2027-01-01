@@ -1,0 +1,13 @@
+id: TSK-CALIBRATION.C3
+type: criterion
+title: A changed set of lights does not cost the look
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  After the user adds or removes a light, the approved look is unchanged and calls still start with it, and the user is offered the measurement that an added light needs.
+links:
+  - target: TSK-CALIBRATION
+    type: criterion-of

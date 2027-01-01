@@ -1,0 +1,14 @@
+id: JRN-EVERYDAY-LIGHT.C1
+type: criterion
+title: A call hands the lights back
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  A user who is running an effect takes a call with the approved look and has the same effect running again after the call.
+links:
+  - target: JRN-EVERYDAY-LIGHT
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

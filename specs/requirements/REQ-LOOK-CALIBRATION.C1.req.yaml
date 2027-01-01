@@ -1,0 +1,14 @@
+id: REQ-LOOK-CALIBRATION.C1
+type: criterion
+title: The user approves the look from a live picture
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  During calibration, the user sees a live picture of themself under the lights, and a look becomes the approved look only when the user accepts it.
+links:
+  - target: REQ-LOOK-CALIBRATION
+    type: criterion-of
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

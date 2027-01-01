@@ -1,0 +1,29 @@
+id: JRN-INSTALL-AND-UPDATE
+type: requirement
+category: journey
+title: User installs, updates and removes the application
+status: active
+priority: should
+version: 1
+text: |
+  A new user finds the application, decides to trust it, and keeps it up to date or removes it.
+
+  Main success scenario:
+  1. The user finds the application and reads whether it supports their light and system, and what it does with camera pictures.
+  2. The user chooses one of the supported ways to install it.
+  3. The user installs the application and starts it.
+  4. The application asks for a permission when a function first needs it, and says why.
+  5. The application tells the user later that a newer release exists.
+  6. The user moves to the newer release in the way they installed the application.
+  7. The application works as before, with the user's settings kept.
+
+  Extensions:
+  1a. The user's light or system is not supported: the user learns this before installing.
+  3a. The computer warns the user about a download: the documentation has told the user what to expect and how to check the download and proceed safely.
+  5a. The user has turned the check off: the application does not look for newer releases.
+  7a. The user does not want the application: the user removes it together with the data it has kept.
+rationale: |-
+  The application asks for the camera, so a new user has to be able to trust it before installing it, and to leave it without trace.
+links:
+  - target: PER-NEW-OWNER.C2
+    type: derives-from

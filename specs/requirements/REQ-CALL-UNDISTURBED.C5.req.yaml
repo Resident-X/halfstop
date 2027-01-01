@@ -1,0 +1,12 @@
+id: REQ-CALL-UNDISTURBED.C5
+type: criterion
+title: The load on the computer is bounded
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  While a camera is in use, the load that the application places on the computer stays within the configured allowance.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of

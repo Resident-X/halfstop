@@ -1,0 +1,12 @@
+id: OBL-RELEASE-AUTHENTIC.C2
+type: criterion
+title: A release names its source
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |
+  Each release names the exact source from which it was built.
+links:
+  - target: OBL-RELEASE-AUTHENTIC
+    type: criterion-of

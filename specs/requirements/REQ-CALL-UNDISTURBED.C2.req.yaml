@@ -1,0 +1,12 @@
+id: REQ-CALL-UNDISTURBED.C2
+type: criterion
+title: The picture is not interrupted
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  While the application observes a camera in use, no gap in the pictures reaching the other application exceeds the configured allowance.
+links:
+  - target: REQ-CALL-UNDISTURBED
+    type: criterion-of

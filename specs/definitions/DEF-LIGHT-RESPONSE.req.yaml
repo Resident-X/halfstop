@@ -1,0 +1,7 @@
+id: DEF-LIGHT-RESPONSE
+type: definition
+title: light response
+status: active
+version: 1
+text: |
+  The light response of a managed light is the measured change that light causes in each part of the user's face and background as seen by a given camera.

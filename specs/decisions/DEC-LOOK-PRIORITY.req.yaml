@@ -1,0 +1,36 @@
+id: DEC-LOOK-PRIORITY
+type: decision
+category: strategic
+title: The comfort limit is kept first, the approved look is reached second, and the least light is used third
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  When the aims compete, the application keeps to the comfort limit first, reaches the approved look second, and uses the least light third. The face counts as having the approved look only while it is bright enough to be seen clearly. Least light decides only between settings that hold the look equally well.
+rationale: |
+  ## Context
+  The owner asked that the lights be no brighter than needed and did not rule on comfort against the look. This order was decided under the owner's delegation, because the user sits in front of the lights all day.
+
+  ## Trade-offs
+  In a bright room the approved look may not be reached. The user is told so and is not dazzled.
+
+  ## Reversibility
+  Cheap. Revisit if the owner says otherwise.
+
+  ## Consequences
+  Every setting the application chooses is bounded by the comfort limit, even when the look falls short.
+options_considered:
+  - option: Comfort limit, then approved look, then least light
+    reason_rejected: ""
+  - option: Approved look, then comfort limit, then least light
+    reason_rejected: The user sits in front of the lights all day, so glare costs them more than a look that falls short
+chosen: Comfort limit, then approved look, then least light
+links:
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term
+  - target: REQ-LOOK-COMFORT.C1
+    type: addresses
+  - target: REQ-LOOK-LEAST-LIGHT.C1
+    type: addresses

@@ -1,0 +1,36 @@
+id: DEC-NATIVE-SWIFT
+type: decision
+category: strategic
+title: The application is written in Swift as a native macOS application
+status: active
+version: 1
+decided_by: recorded from discussion with the owner
+text: |
+  The application is a native macOS application written in Swift.
+rationale: |
+  ## Context
+  The application needs Bluetooth, the camera, face analysis and a presence in the menu bar. All four are native macOS functions. A test application drove both test lights and both test cameras.
+
+  ## Trade-offs
+  The application runs on macOS only. In return it reaches every function it needs directly, without a bridge to maintain.
+
+  ## Reversibility
+  Costly. A change of language means rewriting the application, though the requirements would stand.
+
+  ## Consequences
+  Support for another operating system would need a new decision.
+options_considered:
+  - option: Native Swift
+    reason_rejected: ""
+  - option: Python
+    reason_rejected: Reaches the native functions it needs only through a bridge
+  - option: Tauri or Electron
+    reason_rejected: Reaches the native functions it needs only through a bridge
+chosen: Native Swift
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL.C1
+    type: addresses
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: addresses
+  - target: REQ-LOOK-HOLD.C1
+    type: addresses

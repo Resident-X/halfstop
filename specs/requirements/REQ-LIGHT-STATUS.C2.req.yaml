@@ -1,0 +1,12 @@
+id: REQ-LIGHT-STATUS.C2
+type: criterion
+title: An unconfirmed setting is distinguished
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The user can tell a setting that the light has confirmed from a setting that was sent and not confirmed.
+links:
+  - target: REQ-LIGHT-STATUS
+    type: criterion-of

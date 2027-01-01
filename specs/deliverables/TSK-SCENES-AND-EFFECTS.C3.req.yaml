@@ -1,0 +1,13 @@
+id: TSK-SCENES-AND-EFFECTS.C3
+type: criterion
+title: A call hands the effect back
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  A call that starts while an effect is running takes over the lights, and the effect runs again after the call.
+links:
+  - target: TSK-SCENES-AND-EFFECTS
+    type: criterion-of

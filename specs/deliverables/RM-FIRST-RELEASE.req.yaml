@@ -1,0 +1,16 @@
+id: RM-FIRST-RELEASE
+type: deliverable
+category: roadmap
+title: 'First release: the lights make the user look their best on every call'
+status: active
+level: roadmap
+version: 1
+text: |
+  The first release makes the user look their best on video calls without attention to the lights, and gives them everyday control of the same lights.
+
+  Phases, each ending with something the owner can run: control of real lights; lights that come on for a call and go back afterwards; the user's own approved look at the start of every call; that look held through the call; and a release that other people can set up and enjoy.
+
+  Out of this release: installing updates from within the application, lights of other families, and lighting two people well at once.
+rationale: |
+  ## Why this order
+  Each phase can be used on its own, so the application is in use early and its faults are found early. Control of the lights comes first because everything else needs it. Lights that come on for a call are useful before the application knows anything about faces. Measuring what the lights do has to come before a look can be approved, and a look has to be approved before it can be held. Making the application ready for other people comes last. Scenes and effects are in that phase too, but can be brought forward once the lights follow calls.

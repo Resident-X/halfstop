@@ -1,0 +1,14 @@
+id: REQ-CALL-LIGHTS-RETURN.C3
+type: criterion
+title: The application's own observation is not a call
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When this application is the only one receiving pictures from a selected camera, the application treats that camera as not in use.
+links:
+  - target: REQ-CALL-LIGHTS-RETURN
+    type: criterion-of
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

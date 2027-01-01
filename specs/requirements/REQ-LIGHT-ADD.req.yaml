@@ -1,0 +1,20 @@
+id: REQ-LIGHT-ADD
+type: requirement
+category: functional
+title: Add a light
+status: active
+priority: must
+version: 1
+text: |
+  The application shall let the user add any supported light that is in range. A supported light is one of a type that the application declares it can control.
+rationale: |
+  Nothing else works until a light has been added. Two lights of the same model look the same in a list, so the user has to be able to tell which is which. An account or an internet connection would be a needless obstacle to using a light on one's own desk.
+links:
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C2
+    type: derives-from
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

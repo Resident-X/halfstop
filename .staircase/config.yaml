@@ -1,0 +1,44 @@
+# staircase project configuration (see AGENTS.md)
+
+project:
+  name: "halfstop"
+  id: proj-64e61b236bb19db199272c9e788b7682
+
+specs_dir: specs
+
+# Single owner, AI builds: self-seal is admissible.
+gating_profile: solo-autonomous
+
+# `staircase next` ranks actionable work by priority weight x leverage / effort.
+build_order:
+  combination_rule: "lexicographic"
+  priority_weights:
+    must: 8
+    should: 4
+    could: 2
+    default: 1
+
+# Local semantic search (pure-Go, in-process). The model is a link to the machine-wide
+# cache (`task sc:embed`) and is never committed.
+embedder:
+  source: local
+  model: potion-retrieval-32M
+  model_path: .staircase/models/potion-retrieval-32M
+  model_checksum: "sha256:07609e5bd33aad37900b3fd62f4ec96f6daec88ca4d46b9d8b928bfababf6ea0"
+
+default_actor: owner
+
+# Model and effort per abstract executor tier (`staircase executor resolve <tier>`).
+executor_assignments:
+  - tier: small-fast
+    provider: anthropic
+    model: haiku
+    invocation: claude -p --model haiku --effort low --output-format json --allowedTools "{tools}" < {prompt_file}
+  - tier: mid-tier
+    provider: anthropic
+    model: sonnet
+    invocation: claude -p --model sonnet --effort medium --output-format json --allowedTools "{tools}" < {prompt_file}
+  - tier: reasoning-tier
+    provider: anthropic
+    model: opus
+    invocation: claude -p --model opus --effort high --output-format json --allowedTools "{tools}" < {prompt_file}

@@ -1,0 +1,13 @@
+id: RM-FIRST-RELEASE.C1
+type: criterion
+title: 'Phase 1: the owner controls their real lights from the computer'
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner sets their own lights from the running application while they work in another one.
+links:
+  - target: RM-FIRST-RELEASE
+    type: criterion-of

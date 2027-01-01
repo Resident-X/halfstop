@@ -1,0 +1,15 @@
+id: PER-MAINTAINER
+type: requirement
+category: persona-goal
+title: Person changing the application
+status: active
+priority: must
+version: 1
+text: |
+  Someone who changes the application, often without the lights to hand.
+
+  Their relationship to the application: they correct and extend it, and answer for what each change does to a user's call.
+
+  Their goals: to know that a change is correct before it reaches a user's call, and to hear of problems that other people find.
+rationale: |
+  Faults in automatic behaviour show up during a user's call, which is the worst place to find them.

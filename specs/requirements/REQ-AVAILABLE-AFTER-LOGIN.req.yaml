@@ -1,0 +1,16 @@
+id: REQ-AVAILABLE-AFTER-LOGIN
+type: requirement
+category: functional
+title: Be available after login
+status: active
+priority: should
+version: 1
+text: |
+  When a user who has chosen this behaviour logs in to the computer, the application shall become available without user action.
+rationale: |
+  Lights that depend on the user remembering to start something will be missing on the first call of the day.
+links:
+  - target: JRN-VIDEO-CALL.C1
+    type: derives-from
+  - target: JRN-FIRST-SETUP.C1
+    type: derives-from
