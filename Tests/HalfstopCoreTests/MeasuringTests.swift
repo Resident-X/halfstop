@@ -170,6 +170,22 @@ import Testing
         bench.app.perform(.remove(light.id))
     }
 
+    // REQ-LIGHT-STATUS.C2: what a measurement asks of a light is not how the panel shows it. The panel does not say that the
+    // light has not confirmed a switch that the user never made, however long it takes.
+    @Test func thePanelDoesNotSpeakOfTheMeasurementsSwitches() throws {
+        let (bench, one, two) = try pair()
+        start(bench)
+        try waitForPicture(1, bench)
+        for light in [one, two] { light.loses = { $0 != Wire.question } }
+        var steps = 0
+        while isMeasuring(bench) {
+            bench.wait(100)
+            steps += 1
+            if isMeasuring(bench) { #expect(bench.row(one)?.status == nil && bench.row(two)?.status == nil) }
+        }
+        #expect(steps > 20)
+    }
+
     // REQ-LOOK-LIGHT-RESPONSE.C1, DEC-MEASURING-GIVES-WAY: a removed light leaves the result that is shown. The figures of
     // the others are then of more light than there is, and the window says so, but not for a light that was left out.
     @Test func aRemovedLightLeavesTheResult() throws {
@@ -185,6 +201,7 @@ import Testing
         remove(lights[1], from: bench)
         #expect(try window(bench).results == [results[0], results[2]] && window(bench).resultsNote == Texts.lightRemovedSince)
         #expect(try window(bench).problem == nil && window(bench).start?.title == Texts.measureAgain)
+        #expect(try window(bench).spoken == Texts.lightRemovedSince)
         bench.app.perform(.startMeasuring)
         bench.wait(Self.long)
         #expect(try window(bench).results.map(\.name) == ["A", "C"] && window(bench).resultsNote == Texts.restIsRoom)

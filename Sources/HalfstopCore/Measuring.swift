@@ -281,7 +281,8 @@ private struct OwnUse {
         let title = problem != nil ? Texts.tryAgain : results.isEmpty ? Texts.startMeasuring : Texts.measureAgain
         state.start = ButtonState(title, .startMeasuring, isEnabled: state.obstacle == nil && !isAsking)
         state.spoken = refusal ?? state.problem
-            ?? (results.isEmpty ? nil : ([Texts.measured] + results.map(\.spoken)).joined(separator: " "))
+            ?? (results.isEmpty ? nil : isOutdated ? Texts.lightRemovedSince
+                : ([Texts.measured] + results.map(\.spoken)).joined(separator: " "))
         return state
     }
 }

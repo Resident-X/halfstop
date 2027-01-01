@@ -50,8 +50,8 @@ Lights confirm only on and off. They never confirm brightness, white or colour, 
 2. Click **Remove…** under the name of the light.
 3. Halfstop asks you first. Click **Remove**, or **Cancel** to keep the light.
 
-The light stays as it is at that moment, and Halfstop leaves it alone. If a call had switched it on, it stays on after
-the call. Switch it off at the light if you don't want that. You can also remove a light that is out of reach.
+The light stays as it is at that moment, and Halfstop leaves it alone. If a call or a measurement had switched it on, it
+stays on. Switch it off at the light if you don't want that. You can also remove a light that is out of reach.
 
 To use the light again, [add it](../README.md#add-your-light) like a new one. Halfstop has forgotten its name, its
 values and what you kept for calls.
