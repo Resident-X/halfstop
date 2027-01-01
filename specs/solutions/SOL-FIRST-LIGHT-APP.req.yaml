@@ -85,3 +85,7 @@ links:
     type: justified-by
   - target: OBL-ACCESSIBLE-CONTROLS.C1
     type: targets
+brief_confirmation:
+  confirmer: independent brief reviewer (opus)
+  fingerprint: e2e9e042bf8d9dc4f30e60d69a69ad6bf57b76430a16aa07cc0d0c799ea1cfe7
+  gating_profile: ""
