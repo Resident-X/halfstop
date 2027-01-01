@@ -2,7 +2,7 @@ id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
 type: criterion
 title: The panel says what a light has not confirmed
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
@@ -11,7 +11,8 @@ text: |
   - a light that confirms within that time never saying so, also when one command was lost
   - a light that answers the opposite shown as the switch asked, without changing back and forth, and the words staying as long as that lasts
   - the words going as soon as the light confirms, or is shown as out of reach
-  - the words going when the switch is given up before the light confirms it, as when the user sets a value while a call is switching the light, or the user switches off the lights for calls; the light then shown as it next answers
+  - the words going when the switch is given up before the light confirms it, as when the user sets a value while the light is being given back after a call or switched off for one, or switches off the lights for calls; the light then shown as it next answers
+  - the words and their time going on when the switch is not given up, as when the user sets a value while a call is switching the light on and it is still to come on
   - after a newer switch, the words standing for the newer one only, with its own time, and an older answer not ending them
   - one quiet line for the whole panel, below the last light so that it moves none of them, saying that the lights confirm only on and off, not brightness or colour, shown only while at least one added light can be reached, and no mark on any single control
   - nothing in the panel appearing, disappearing or shifting for this reason while the user is moving a control; what changed meanwhile is shown when the control is let go
