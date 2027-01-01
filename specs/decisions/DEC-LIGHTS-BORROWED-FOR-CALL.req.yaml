@@ -19,7 +19,7 @@ text: |
 
   During a call:
   - While automatic lighting is on, a light that was lost and is reached again takes the call setting again.
-  - A light the user sets by hand keeps what the user chose until the call ends. The application does not set it again in that call, also when the light was lost and found or automatic lighting was switched off and on. It still returns at the end. Everything that sets a light from the panel counts as setting it by hand, also through All Lights.
+  - A light the user sets by hand keeps what the user chose until the call ends. The application does not light it for that call again, also when automatic lighting was switched off and on. If it was lost and is reached again, it takes what the user chose, as DEC-RETURNING-LIGHT says. It still returns at the end. Everything that sets a light from the panel counts as setting it by hand, also through All Lights.
   - Switching automatic lighting off leaves every light as it is until the call ends. Until it is switched on again, no further light is lit.
   - Deselecting the camera in use, and unplugging it, count as that camera no longer being in use. The hold applies.
 
