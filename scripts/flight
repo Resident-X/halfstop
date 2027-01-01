@@ -5,15 +5,17 @@
   flight open ID SLUG          worktree and branch for a node, ready to build in
   flight resume ID             carry on with work whose builder has ended, after a restart for example
   flight note ID TEXT          log where a piece of work has got to
-  flight log [COUNT]           the latest entries of the log
+  flight record KIND ID TEXT   log what git cannot tell later; KIND is issue, owner, decision or loop; ID may be -
+  flight log [COUNT|all]       the latest entries of the log, or the whole history in order of time
   flight close ID              remove a worktree whose work is merged, or that holds no work
   flight park ID WHY           set unfinished work aside: keeps the branch, removes the worktree
   flight sweep                 close everything merged, report what was left and why
   flight device take|free ID   the one holder of the real lights and cameras
 
 What is true is read from git, GitHub and the graph each time. The log only adds what those cannot say: which
-session started a builder, so a restart is noticed, and where that builder had got to. It is kept in .git, so it
-outlives worktrees and restarts and can never be published.
+session started a builder, so a restart is noticed, where that builder had got to, and what went wrong or was decided
+on the way, so the owner can review the whole build. Entries are only ever added. It is kept in .git, so it outlives
+worktrees and restarts and can never be published.
 Work that is not on main is never deleted. Merging is not done here: it is a separate, visible command.
 """
 import json
@@ -27,6 +29,8 @@ from pathlib import Path
 
 BUILDERS = int(os.environ.get("HALFSTOP_BUILDERS", "2"))
 QUIET_MINUTES = 45
+TEXT_LIMIT = 400
+RECORDS = ("issue", "owner", "decision", "loop")
 MAINTENANCE = "DEL-MAINTENANCE"
 
 
@@ -58,9 +62,14 @@ def alive(session):
     return bool(pid) and started(pid) == since
 
 
-def log(event, node, text=""):
+def log(event, node, text="", commit=None):
+    text = " ".join(text.split())
+    if len(text) > TEXT_LIMIT:
+        text = text[:TEXT_LIMIT - 1] + "…"
+    if commit is None and (TREES / node / ".git").exists():
+        commit = git("rev-parse", "--short", "HEAD", cwd=TREES / node, check=False)
     entry = {"at": time.strftime("%Y-%m-%d %H:%M"), "event": event, "node": node, "text": text,
-             "session": this_session()}
+             "commit": commit or "", "session": this_session()}
     cut_short = LOG.exists() and LOG.stat().st_size and not LOG.read_bytes().endswith(b"\n")
     with open(LOG, "a") as f:
         f.write(("\n" if cut_short else "") + json.dumps(entry) + "\n")
@@ -151,6 +160,17 @@ def delete_merged(branch):
     if git("merge-base", "--is-ancestor", branch, base(), check=False) is None:
         return False
     return git("branch", "-D", branch, check=False) is not None
+
+
+def merge_of(tip):
+    """(what brought this commit to main, that merge's short hash)."""
+    merges = git("log", "--first-parent", "--merges", "--reverse", "--format=%h %s", "--ancestry-path",
+                 f"{tip}..{base()}", check=False)
+    if not merges:
+        return "", None
+    commit, _, subject = merges.splitlines()[0].partition(" ")
+    number = re.search(r"#(\d+)", subject)
+    return f"PR {number[1]}" if number else subject, commit
 
 
 def remove(node, branch, keep_branch):
@@ -248,9 +268,10 @@ def sweep():
             continue
         kind, detail = state(node, branch)
         if kind == "merged":
+            text, commit = merge_of(git("rev-parse", branch))
             problem = remove(node, branch, keep_branch=False)
             if not problem:
-                log("merged", node)
+                log("merged", node, text, commit)
             print(f"kept {node}: {problem}" if problem else f"closed {node}")
     if DEVICE.exists() and not alive(builder(DEVICE.read_text())[0]):
         print(f"freed the lights and cameras from {DEVICE.read_text()}, whose builder has ended; check how it left them")
@@ -366,10 +387,15 @@ elif args[0] == "open" and len(args) == 3:
 elif args[0] == "resume" and len(args) == 2:
     resume(args[1])
 elif args[0] == "note" and len(args) == 3:
-    log("note", args[1], " ".join(args[2].split())[:200])
-elif args[0] == "log" and len(args) <= 2:
-    for e in entries()[-int(args[1]) if len(args) == 2 else -20:]:
-        print(f"{e['at']}  {e['event']:<7} {e['node']}  {e['text']}")
+    log("note", args[1], args[2])
+elif args[0] == "record" and len(args) == 4 and args[1] in RECORDS and args[3].strip():
+    log(args[1], args[2], args[3])
+elif args[0] == "log" and (len(args) == 1 or len(args) == 2 and re.fullmatch(r"all|[1-9]\d*", args[1])):
+    count = args[1] if len(args) == 2 else "20"
+    history = sorted(entries(), key=lambda e: e["at"])  # an entry added later still shows at the time it is about
+    for e in history if count == "all" else history[-int(count):]:
+        later = " (added later)" if e.get("backfilled") else ""
+        print(f"{e['at']}  {e['event']:<8} {e['node']}  {e.get('commit') or '-'}  {e['text']}{later}")
 elif args[0] == "close" and len(args) == 2:
     close(args[1])
 elif args[0] == "park" and len(args) == 3 and args[2].strip():
