@@ -11,15 +11,16 @@ text: |
   Outside a call:
   - A light that says it is on takes the white or colour and the brightness shown for it. If none is shown, nothing is sent.
   - A light that says it is off stays off and is sent nothing. It takes the values shown when it is next switched on.
-  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights while it was away, or one made just before it was lost. That switch is carried out on its return.
+  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call takes the light over, or when the application quits; other changes, sleep and the end of a call do not end it.
   - Switching all lights covers those that are away. Only the last such switch counts. It is forgotten when the application quits.
   - All other changes for all lights leave out the lights that are away, which keep their values.
   - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile.
 
   While the lights are on for a call:
   - A light the call has lit, and one still to be lit, takes the call setting, switched on.
-  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. Switching all lights sets a light that is away by hand too.
+  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost. Switching all lights sets a light that is away by hand too.
   - If automatic lighting has been switched off, the rules for outside a call apply.
+    - A call that starts on a light with an unconfirmed switch notes that switch as how the light was, and ends it.
 
   After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since.
 rationale: |

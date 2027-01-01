@@ -8,6 +8,17 @@ text: |-
   The user sees which lights can be reached, and a light that was away comes back by itself with what was last chosen for it. Switching all lights also counts for those that are away.
 
   Placement: no second way to send is added. The one way in which a call's setting is sent and repeated until the light confirms it also carries the user's switches and what a returning light takes.
+
+  Design settled before the build:
+  - The connection to each light keeps one record, the user's switch that is not yet confirmed, whether the light is reachable or away, in memory only. It is sent as an order when the light can be reached. A new order kind, a second record beside it or a second sender is not added.
+  - A switch goes out before values that are waiting. What is repeated is the values shown now, not those of the moment the order was made.
+  - One place decides what is due for a light when it is reached: first what a call needs or owes, then the user's switch, then, for a light lost and reached again in this run that says it is on, the values shown.
+  - A light that leaves a question unanswered for the configured time is let go and connected again, by the one place that connects and lets go. Any answer ends that wait, and repeating the question does not start it again. A flash keeps its own time limit.
+  - Sleep and quitting wait for a reachable light's switch within their own limits, and not for a light that is away.
+  - Two limits are added beside the others: how often a light is asked while the panel is open (3 s), and how long it may stay silent (5 s). Together they keep within the time in which a lost light has to be shown.
+  - The simulated light learns to stay connected and neither hear nor answer until it is connected anew.
+
+  Existing tests contradict the criteria and change with them: aLightLostWhileAValueWaits, bluetoothOffAndOnAgain, theUsersLightStaysTheirsDuringTheCall and aLightFoundUnderTheUsersHandIsTheirs because the rule changes; others only because more questions are sent, and those compare commands without the questions instead.
 links:
   - target: TSK-FULL-LIGHT-CONTROL.C2
     type: derives-from
@@ -29,8 +40,10 @@ links:
     type: justified-by
   - target: DEF-MANAGED-LIGHT
     type: uses-term
-  - target: TSK-CALL-SWITCHING
+  - target: SOL-CALL-LIGHTS-FOLLOW
     type: depends-on
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by
 design_question_answers:
   - answered_by: SOL-LIGHTS-COME-BACK.C1
     class: new-condition
