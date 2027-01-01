@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: Each light gives white or colour, chosen in one step
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
 text: |
   A light gives either white light or colour, and the user chooses which with one choice, "White" or "Colour", for each light and for all lights together. Under the brightness are the two controls that belong to the choice: warmth and tint for white, the colour and its strength for colour. The others are not shown.
@@ -11,7 +11,7 @@ text: |
   - Brightness belongs to the light, not to the choice, so changing from white to colour does not change the level or the proportion between lights.
   - Choosing takes effect at once. The light returns to the white or the colour it had last. A light that had none yet gets the configured default: daylight without a tint, or a soft orange.
   - A light that is off keeps every change and takes it when it is switched on.
-  - As long as the application has never set a light, its values read "Not set" and White is chosen. The first change fills in the rest with the configured defaults, except that a change for all lights fills in the level of the brightest light, if one is known.
+  - As long as the application has never set a light, its values read "Not set" and White is chosen. The first change, which can also be a choice made for all lights, White as well as Colour, fills in the rest with the configured defaults, except that a change for all lights fills in the level of the brightest light, if one is known.
 
   For all lights together:
   - The same choice and the same controls are offered as for one light. A change of warmth, tint, colour or strength gives every light that can be reached that same value, as white or as colour according to the control. The choice itself changes nothing else: each light shows its own last white or colour.
