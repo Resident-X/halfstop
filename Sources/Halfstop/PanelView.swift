@@ -5,7 +5,7 @@ import SwiftUI
 struct PanelView: View {
     let model: PanelModel
     @State private var contentHeight: CGFloat = 0
-    /// The button that has the keyboard, where a question about a light has put it.
+    /// The button that has the keyboard, where a question has put it. For the field of a name it is the one that saves it.
     @FocusState private var focus: PanelAction?
 
     private var panel: PanelState { model.panel }
@@ -30,7 +30,7 @@ struct PanelView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 300)
-        .onChange(of: Asking(panel)) { focus = $1.focus(after: $0, add: panel.addButton.action) ?? focus }
+        .onChange(of: Asking(panel)) { focus = $1.focus(after: $0) ?? focus }
     }
 
     /// Many lights scroll instead of running off the screen.
@@ -52,6 +52,10 @@ struct PanelView: View {
             }
             ForEach(panel.lights) { LightView(row: $0, controller: controller, focus: $focus) }
             if let confirming = panel.confirming { QuietText(confirming) }
+            if let scenes = panel.scenes {
+                Divider()
+                ScenesView(scenes: scenes, controller: controller, focus: $focus)
+            }
             if let search = panel.search {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
@@ -70,23 +74,38 @@ struct PanelView: View {
     }
 }
 
-/// Which light the user is asked about, among which, to put the keyboard where they go on.
+/// What the user is asked, to put the keyboard where they go on.
 private struct Asking: Equatable {
-    let light: ControlTarget?
-    let lights: [LightRow.ID]
+    /// The safe answer, or the name of a scene that is being saved.
+    private var first: PanelAction?
+    /// The button that led to the question.
+    private var asker: PanelAction?
+    /// The buttons that lead to questions, those of the lights and those of the scenes, each with the one to go on with
+    /// after the last.
+    private let askers: [[PanelAction]]
 
     init(_ panel: PanelState) {
-        light = panel.lights.first { $0.removal != nil }?.id
-        lights = panel.lights.map(\.id)
+        askers = [panel.lights.compactMap(\.remove?.action) + [panel.addButton.action],
+                  (panel.scenes.map { $0.scenes.map(\.delete.action) + [$0.save.action] }) ?? []]
+        if let light = panel.lights.first(where: { $0.removal != nil }) {
+            (first, asker) = (light.removal?.cancel.action, light.remove?.action)
+        } else if let scene = panel.scenes?.scenes.first(where: { $0.deletion != nil }) {
+            (first, asker) = (scene.deletion?.cancel.action, scene.delete.action)
+        } else if let scenes = panel.scenes, let naming = scenes.naming {
+            (first, asker) = (naming.save.action, scenes.save.action)
+        }
     }
 
-    /// The safe answer, then the button that led to the question, or the next one if its light is gone.
-    func focus(after old: Asking, add: PanelAction) -> PanelAction? {
-        guard light != old.light else { return nil }
-        if case .light(let id) = light { return .keepLight(id) }
-        guard let asked = old.light, let index = old.lights.firstIndex(of: asked) else { return nil }
-        if case .light(let id) = lights.dropFirst(index).first { return .askToRemove(id) }
-        return add
+    /// Once it is answered, the button that led to it, or the next one if that is gone.
+    func focus(after old: Asking) -> PanelAction? {
+        guard first != old.first else { return nil }
+        if let first { return first }
+        guard let asker = old.asker else { return nil }
+        for (before, now) in zip(old.askers, askers) {
+            if now.contains(asker) { return asker }
+            if let index = before.firstIndex(of: asker) { return now.dropFirst(index).first }
+        }
+        return nil
     }
 }
 
@@ -317,7 +336,7 @@ private struct LoginView: View {
     }
 }
 
-private struct PanelButton: View {
+struct PanelButton: View {
     let button: ButtonState
     let controller: LightController
 
@@ -334,7 +353,7 @@ private struct PanelButton: View {
     }
 }
 
-private struct QuietText: View {
+struct QuietText: View {
     let text: String
     init(_ text: String) { self.text = text }
 
@@ -343,7 +362,7 @@ private struct QuietText: View {
     }
 }
 
-private struct BodyText: View {
+struct BodyText: View {
     let text: String
     init(_ text: String) { self.text = text }
 

@@ -30,6 +30,14 @@
         case notPutBack(LightID, name: String, wasOn: Bool)
     }
 
+    /// What the user is asked or asked for below their lights or in a row. Only one at a time, as each needs their answer.
+    private enum Question: Equatable {
+        case removing(LightID)
+        /// What the user has typed, or nothing while they have not touched the name.
+        case namingScene(typed: String?)
+        case deletingScene(String)
+    }
+
     private enum Saving { case works, failed, blocked }
 
     /// Someone who waits for the lights to have what they are owed.
@@ -56,6 +64,7 @@
     public var hasShortcut = false { didSet { publish() } }
 
     private var lights: [ManagedLight] = []
+    private var scenes: [LightScene] = []
     private var links: [LightID: LightLink] = [:]
     private var drags: [ControlID: Drag] = [:]
     private var dragCount = 0
@@ -81,8 +90,7 @@
     private var isPanelOpen = false
     private var isAdding = false
     private var isAsking = false
-    /// The light that the user is asked about: whether to remove it.
-    private var removing: LightID?
+    private var question: Question?
     private var offers: [Offer] = []
     private var isLooking = false
     private var hasFound = false
@@ -182,7 +190,7 @@
         endDrags()
         for link in links.values { link.putBack() }
         settleSearch()
-        removing = nil
+        question = nil
     }
 
     private func finishWaiting() {
@@ -241,11 +249,26 @@
             hasAnsweredLoginOffer = true
             save()
         case .askToRemove(let id):
-            if lights.contains(where: { $0.id == id }) { removing = id }
+            if lights.contains(where: { $0.id == id }) { question = .removing(id) }
         case .keepLight(let id):
-            if removing == id { removing = nil }
+            if question == .removing(id) { question = nil }
         case .remove(let id):
-            if removing == id { remove(id) }
+            if question == .removing(id) { remove(id) }
+        case .askToSaveScene:
+            if !lights.isEmpty, typedSceneName == nil { question = .namingScene(typed: nil) }
+        case .cancelSavingScene:
+            if typedSceneName != nil { question = nil }
+        case .saveScene:
+            endDrags()
+            saveScene()
+        case .chooseScene(let name):
+            chooseScene(name)
+        case .askToDeleteScene(let name):
+            if scenes.named(name) != nil { question = .deletingScene(name) }
+        case .keepScene(let name):
+            if question == .deletingScene(name) { question = nil }
+        case .deleteScene(let name):
+            if question == .deletingScene(name) { deleteScene(name) }
         case .quit:
             quit()
         }
@@ -256,6 +279,13 @@
     public func rename(_ id: LightID, to name: String) {
         guard let index = offers.firstIndex(where: { $0.id == id }) else { return }
         offers[index].typed = name
+        held = nil
+        publish()
+    }
+
+    public func nameScene(_ name: String) {
+        guard typedSceneName != nil else { return }
+        question = .namingScene(typed: name)
         held = nil
         publish()
     }
@@ -585,9 +615,13 @@
 
     /// The light as the panel shows it, or as it is about to return. At 0% it is off, so that a call does not switch
     /// it on first. Nothing if it cannot be reached, or is on and was never set.
-    private func stateToKeep(_ light: ManagedLight) -> LightState? {
+    ///
+    /// A light that missed its return gets none while automatic lighting is off. A scene keeps it as the user sees it. For
+    /// calls it still counts as what it is owed, which it gets when this call ends.
+    private func stateToKeep(_ light: ManagedLight, forScene: Bool = false) -> LightState? {
         guard let link = links[light.id], link.isReachable else { return nil }
         let isOn = switch calls.note(light.id)?.stand {
+        case .waiting where forScene && !calls.isLighting: link.isOn
         case .owed, .waiting: calls.note(light.id)?.before?.isOn ?? link.isOn
         case .lit, .setDuringCall, .setAfterStop, .leftToUser, nil: link.isOn
         }
@@ -613,6 +647,55 @@
         for index in lights.indices { lights[index].part = newPart(lights[index]) ?? lights[index].part }
         save()
     }
+
+    // MARK: Scenes
+
+    /// What the user has typed, or what stands there until they do. Nothing while no scene is being named.
+    private var typedSceneName: String? {
+        if case .namingScene(let typed) = question { typed ?? scenes.unusedName } else { nil }
+    }
+
+    /// The name that the scene would be saved under.
+    private var sceneName: String? {
+        typedSceneName.map { $0.trimmingWhitespace() }.map { $0.isEmpty ? scenes.unusedName : $0 }
+    }
+
+    private var canSaveScene: Bool { lights.contains { stateToKeep($0, forScene: true)?.isOn == true } }
+
+    /// A light that cannot be saved keeps the part it had in the scene that is replaced.
+    private func saveScene() {
+        guard let name = sceneName, canSaveScene else { return }
+        let old = scenes.named(name)
+        scenes.keep(LightScene(name: name, parts: lights.compactMap { light in
+            stateToKeep(light, forScene: true).map { LightScene.Part(light: light.id, setting: $0.setting) } ?? old?.part(light.id)
+        }))
+        question = nil
+        save()
+    }
+
+    /// The user sets each light of the scene by hand, all in one step. Lights that are away are switched on their return.
+    private func chooseScene(_ name: String) {
+        guard let scene = scenes.named(name), isInReach(scene) else { return }
+        endDrags()
+        let before = lights.map(\.setting?.brightness)
+        for index in lights.indices {
+            guard let own = scene.part(lights[index].id)?.setting else { continue }
+            lights[index].setting = .inScene(own, after: lights[index].setting)
+        }
+        if lights.map(\.setting?.brightness) != before {
+            for index in lights.indices { lights[index].setting?.forgetLevel() }  // the values now shown count
+        }
+        save()
+        for part in scene.parts { setByHand(part.light, switching: part.setting != nil) }
+    }
+
+    private func deleteScene(_ name: String) {
+        question = nil
+        scenes.removeAll { $0.isCalled(name) }
+        save()
+    }
+
+    private func isInReach(_ scene: LightScene) -> Bool { scene.parts.contains { links[$0.light]?.isReachable == true } }
 
     /// Whatever changes is saved at once, which is before any light is commanded.
     private func updateCalls(_ change: (inout CallRules) -> Void) {
@@ -683,7 +766,7 @@
     /// Forgets a light, which stays as it is (DEC-REMOVED-LIGHT). What the user is moving is dropped without being sent, and
     /// its link is told last, when nothing that could ask something of the light knows it any more.
     private func remove(_ id: LightID) {
-        removing = nil
+        question = nil
         guard let index = lights.firstIndex(where: { $0.id == id }) else { return }
         drags = drags.filter { $0.key.target != .light(id) }
         for (control, drag) in drags where drag.lights.contains(id) {
@@ -691,6 +774,7 @@
             drags[control]?.lost.append(lights[index].setting)  // so that the others do not jump
         }
         lights.remove(at: index)
+        scenes = scenes.with(lights.map(\.id))
         if lights.count < 2 { drags = drags.filter { $0.key.target != .all } }
         forgetNotPutBack(id)
         updateCalls { $0.removed(id) }
@@ -816,6 +900,7 @@
             lights = settings.lights
             calls = CallRules(settings.calls ?? KeptCalls(), lights: lights.map(\.id))
             hasAnsweredLoginOffer = settings.hasAnsweredLoginOffer ?? false
+            scenes = (settings.scenes ?? []).putRight(for: lights.map(\.id))
         } catch {
             do {
                 try store.setAside()
@@ -830,7 +915,7 @@
         guard saving != .blocked else { return }
         do {
             try store.write(Settings(lights: lights, calls: calls.kept,
-                                     hasAnsweredLoginOffer: hasAnsweredLoginOffer).bytes())
+                                     hasAnsweredLoginOffer: hasAnsweredLoginOffer, scenes: scenes).bytes())
             saving = .works
         } catch {
             saving = .failed
@@ -870,6 +955,7 @@
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
         panel.confirming = held.map(\.confirming) ?? (reachable(.all).isEmpty ? nil : Texts.confirmOnlyOnAndOff)
+        panel.scenes = lights.isEmpty ? nil : scenesSection()
         let canSearch = switch radio.access {
         case .allowed, .starting, .ready: true
         case .notAsked, .declined, .off: false
@@ -879,6 +965,42 @@
         panel.login = held.map(\.login) ?? loginSection()
         panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
+    }
+
+    /// While a control is moved, the notes stay as they were. The rest changes only with what the user does here.
+    private func scenesSection() -> ScenesSection {
+        ScenesSection(
+            title: Texts.scenes,
+            save: ButtonState(Texts.askToSaveScene, .askToSaveScene, spokenName: Texts.spokenAskToSaveScene,
+                              isEnabled: typedSceneName == nil),
+            naming: sceneNaming(), explanation: scenes.isEmpty && typedSceneName == nil ? Texts.whatScenesAre : nil,
+            scenes: scenes.map { scene in
+                let name = scene.name, isInReach = isInReach(scene), isAsked = question == .deletingScene(name)
+                return SceneRow(
+                    id: name,
+                    choose: ButtonState(name, .chooseScene(name), spokenName: Texts.choose(name),
+                                        spokenValue: isInReach ? Texts.inReach : Texts.outOfReach, isEnabled: isInReach),
+                    delete: ButtonState(Texts.askToDelete, .askToDeleteScene(name), spokenName: Texts.delete(name),
+                                        isEnabled: !isAsked),
+                    deletion: !isAsked ? nil : RemovalQuestion(
+                        text: Texts.deleteQuestion(name),
+                        cancel: ButtonState(Texts.cancel, .keepScene(name), spokenName: Texts.spokenCancelDeleting(name)),
+                        remove: ButtonState(Texts.delete, .deleteScene(name), spokenName: Texts.delete(name))))
+            })
+    }
+
+    private func sceneNaming() -> SceneNaming? {
+        guard let typed = typedSceneName, let name = sceneName else { return nil }
+        let old = scenes.named(name)
+        let notes = lights.filter { stateToKeep($0, forScene: true) == nil }.map { light in
+            Texts.notSaved(light.name, isInReach: links[light.id]?.isReachable == true, keepsPart: old?.part(light.id) != nil)
+        } + (canSaveScene ? [] : [Texts.cannotSaveScene])
+        return SceneNaming(
+            name: typed, suggestedName: scenes.unusedName, spokenFieldName: Texts.sceneNameField,
+            save: ButtonState(old == nil ? Texts.save : Texts.replace, .saveScene,
+                              spokenName: old == nil ? Texts.save(name) : Texts.replace(name), isEnabled: canSaveScene),
+            cancel: ButtonState(Texts.cancel, .cancelSavingScene, spokenName: Texts.spokenCancelSaving(name)),
+            notes: held?.scenes?.naming?.notes ?? notes)
     }
 
     private func callsSection() -> CallsSection {
@@ -1066,13 +1188,15 @@
     /// Not usable while it has just been used, so that only one button at a time is called "Remove" and the light's name.
     private func removeButton(_ target: ControlTarget, _ name: String) -> ButtonState? {
         guard case .light(let id) = target else { return nil }
-        return ButtonState(Texts.askToRemove, .askToRemove(id), spokenName: Texts.remove(name), isEnabled: removing != id)
+        return ButtonState(Texts.askToRemove, .askToRemove(id), spokenName: Texts.remove(name), isEnabled: question != .removing(id))
     }
 
     private func removalQuestion(_ target: ControlTarget, _ name: String) -> RemovalQuestion? {
-        guard case .light(let id) = target, removing == id else { return nil }
+        guard case .light(let id) = target, question == .removing(id) else { return nil }
+        let left = scenes.with(lights.map(\.id).filter { $0 != id })
         return RemovalQuestion(
-            text: Texts.removeQuestion(name),
+            text: Texts.removeQuestion(name, isInScene: scenes.contains { $0.part(id) != nil },
+                                       lostScenes: scenes.map(\.name).filter { left.named($0) == nil }),
             cancel: ButtonState(Texts.cancel, .keepLight(id), spokenName: Texts.spokenCancelRemoving(name)),
             remove: ButtonState(Texts.remove, .remove(id), spokenName: Texts.remove(name)))
     }
@@ -1102,11 +1226,5 @@
 
     private func slider(_ control: ControlID) -> SliderState? {
         panel.rows.flatMap(\.sliders).first { $0.control == control }
-    }
-}
-
-private extension String {
-    func trimmingWhitespace() -> String {
-        String(drop { $0.isWhitespace }.reversed().drop { $0.isWhitespace }.reversed())
     }
 }

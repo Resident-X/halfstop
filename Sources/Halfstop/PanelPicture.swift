@@ -9,7 +9,10 @@ import SwiftUI
 ///
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
-    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove }
+    private enum Scene: String {
+        case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove
+        case saving, replacing, deleting
+    }
 
     static func writeIfAsked() -> Bool {
         let arguments = CommandLine.arguments
@@ -47,7 +50,8 @@ import SwiftUI
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)
         if scene == .search { clock.advance(milliseconds: 10_000) }
-        if [.lights, .white, .colour, .lost, .call, .offer, .unconfirmed, .remove].contains(scene) {
+        if [.lights, .white, .colour, .lost, .call, .offer, .unconfirmed, .remove,
+            .saving, .replacing, .deleting].contains(scene) {
             for (light, name) in zip(lights, ["Left", "Right"]) {
                 controller.rename(light.id, to: name)
                 controller.perform(.add(light.id))
@@ -62,7 +66,9 @@ import SwiftUI
             if scene == .colour { controller.choose(.all, .colour) }
             clock.advance(milliseconds: 1000)
         }
-        if scene == .lost {
+        if ![.white, .offer].contains(scene) { save(controller, "Morning Calls") }
+        if scene == .deleting { save(controller, "Evening") }
+        if scene == .lost || scene == .saving || scene == .replacing {
             radio.move(lights[1], inRange: false)
             clock.advance(milliseconds: 10_000)
         }
@@ -72,11 +78,21 @@ import SwiftUI
             clock.advance(milliseconds: 2000)
         }
         if scene == .remove { controller.perform(.askToRemove(lights[1].id)) }
+        if scene == .saving || scene == .replacing { controller.perform(.askToSaveScene) }
+        if scene == .saving { controller.setSwitch(.all, on: false) }
+        if scene == .replacing { controller.nameScene("morning calls") }
+        if scene == .deleting { controller.perform(.askToDeleteScene("Morning Calls")) }
         if scene == .call {
             cameras.use()
             clock.advance(milliseconds: 1000)
         }
         return try draw(PanelModel(controller))
+    }
+
+    private static func save(_ controller: LightController, _ name: String) {
+        controller.perform(.askToSaveScene)
+        controller.nameScene(name)
+        controller.perform(.saveScene)
     }
 
     private static func draw(_ model: PanelModel) throws -> Data {

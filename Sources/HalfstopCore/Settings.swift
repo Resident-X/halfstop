@@ -28,13 +28,16 @@ public struct Settings: Equatable, Sendable, Codable {
     var calls: KeptCalls?
     /// Nothing until the user has answered the offer to open the application after login. The system keeps the choice.
     var hasAnsweredLoginOffer: Bool?
+    /// Nothing while there is none, as in a file from before scenes.
+    var scenes: [LightScene]?
 
     public init(lights: [ManagedLight] = []) { self.lights = lights }
 
-    init(lights: [ManagedLight], calls: KeptCalls, hasAnsweredLoginOffer: Bool) {
+    init(lights: [ManagedLight], calls: KeptCalls, hasAnsweredLoginOffer: Bool, scenes: [LightScene]) {
         self.lights = lights
         self.calls = calls
         self.hasAnsweredLoginOffer = hasAnsweredLoginOffer ? true : nil
+        self.scenes = scenes.isEmpty ? nil : scenes
     }
 
     public init(bytes: [UInt8]) throws {
