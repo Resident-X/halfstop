@@ -131,6 +131,20 @@ import Testing
         #expect(look(away) == .colour(brightness: 25, hue: 240, strength: 80))
     }
 
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light that is on with nothing known keeps the part it had when the user keeps again.
+    @Test func aLightNeverSetKeepsItsPart() throws {
+        let lit = SimulatedLight("1", isOn: true), dark = SimulatedLight("2")
+        let bench = try Bench.controlling([lit, dark], settings: [warm, nil])
+        bench.app.perform(.keepForCalls)
+        bench.app.setSwitch(.light(dark.id), on: true)
+        bench.app.change(lit.brightnessControl, to: 10)
+        bench.wait(100)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes == ["B stays off."])
+        call(bench)
+        #expect(!dark.isOn && lit.brightness == 10)
+    }
+
     // MARK: During a call
 
     enum Change: CaseIterable { case another, first, toDefault }
@@ -166,6 +180,10 @@ import Testing
         bench.wait(3000)
         let asBegun = change == .first ? default_ : .white(brightness: 20, kelvin: 3200, tint: 5)
         #expect(look(one) == asBegun)
+        // The panel and what is saved say the same.
+        #expect(bench.levels[0] == (change == .first ? "30%" : "20%"))
+        #expect(bench.slider(one.warmthControl)?.value == (change == .first ? 5600 : 3200))
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights[0].setting?.output == asBegun)
         endCall(bench)
         #expect(look(one) == .white(brightness: 70, kelvin: 3200, tint: 5))
         #expect(!two.isOn)
@@ -201,6 +219,20 @@ import Testing
         #expect(two.isOn)
         endCall(bench)
         #expect(look(two) == .colour(brightness: 25, hue: 240, strength: 80))
+    }
+
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light that the user sets before the call has lit it is not taken for a new setting.
+    @Test func aLightSetAsTheCallBeginsIsNoNewSetting() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], settings: [warm])
+        bench.app.perform(.keepForCalls)
+        bench.radio.delays.answering = 0.3
+        bench.cameras.use()
+        bench.wait(50)
+        bench.app.change(light.brightnessControl, to: 10)
+        bench.wait(2000)
+        #expect(light.brightness == 10)
+        #expect(try setting(bench).notes.isEmpty)
     }
 
     // DEC-LIGHTS-BORROWED-FOR-CALL: a light in reach that has not confirmed its return is kept as what it returns to, also
@@ -251,6 +283,73 @@ import Testing
         #expect(try canKeep())
         bench.app.perform(.useDefaultForCalls)
         #expect(try canKeep() && setting(bench).useDefault == nil)
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8: each value a light gives counts as a change by itself, and so does white or colour. What it only
+    // remembers does not.
+    @Test(arguments: LightSetting.Mode.allCases) func whatCountsAsAChange(mode: LightSetting.Mode) throws {
+        let light = SimulatedLight("1", isOn: true)
+        let own = LightSetting(brightness: 20, kelvin: 3200, tint: 5, hue: 240, strength: 80, mode: mode)
+        let bench = try Bench.controlling([light], settings: [own])
+        func canKeep() throws -> Bool { try setting(bench).keep.isEnabled }
+        bench.app.perform(.keepForCalls)
+        #expect(try !canKeep())
+        let white = [(light.warmthControl, 3200.0, 3300.0), (light.tintControl, 5, 6)]
+        let colour = [(light.hueControl, 240.0, 241.0), (light.strengthControl, 80, 81)]
+        let (given, remembered) = mode == .white ? (white, colour) : (colour, white)
+        for (control, kept, other) in [(light.brightnessControl, 20, 21)] + given {
+            bench.app.change(control, to: other)
+            #expect(try canKeep())
+            bench.app.change(control, to: kept)
+            #expect(try !canKeep())
+        }
+        bench.app.choose(.light(light.id), mode == .white ? .colour : .white)
+        #expect(try canKeep())
+        for (control, _, other) in remembered { bench.app.change(control, to: other) }
+        bench.app.choose(.light(light.id), mode)
+        #expect(try !canKeep())
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8: a light that would take the default and is now off can be kept as off.
+    @Test func aLightWithoutAPartCanBeKeptOff() throws {
+        let lit = SimulatedLight("1", isOn: true), away = SimulatedLight("2", isInRange: false)
+        let bench = try Bench.controlling([lit, away], settings: [warm, blue])
+        bench.app.perform(.keepForCalls)
+        #expect(try !setting(bench).keep.isEnabled)
+        bench.radio.move(away, inRange: true)
+        bench.wait(2000)
+        #expect(try setting(bench).keep.isEnabled)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes == ["B stays off."])
+    }
+
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light that shows its part as a call gives it, held to 30%, is unchanged, and keeps its
+    // part when another light is kept anew. Every other level is a change, also above 30%.
+    @Test(arguments: LightSetting.Mode.allCases) func aPartHeldToTheLimitIsUnchanged(mode: LightSetting.Mode) throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true)
+        let own = LightSetting(brightness: 60, kelvin: 4000, hue: 120, strength: 70, mode: mode)
+        let bench = try Bench.controlling([one, two], settings: [own, warm])
+        func canKeep() throws -> Bool { try setting(bench).keep.isEnabled }
+        func expectAChange(except unchanged: Set<Int>) throws {
+            for level in [29, 30, 31, 59, 60, 61, 80] {
+                bench.app.change(one.brightnessControl, to: Double(level))
+                #expect(try canKeep() == !unchanged.contains(level), "\(level)%")
+            }
+        }
+        bench.app.perform(.keepForCalls)
+        call(bench)
+        #expect(one.brightness == 30)
+        #expect(try !canKeep())
+        bench.app.change(two.brightnessControl, to: 10)
+        #expect(try canKeep())
+        bench.app.perform(.keepForCalls)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.map(\.part?.setting?.brightness) == [60, 10])
+        try expectAChange(except: [30, 60])
+
+        bench.app.perform(.useDefaultForCalls)
+        bench.app.change(one.brightnessControl, to: 30)
+        bench.app.perform(.keepForCalls)
+        try expectAChange(except: [30])
     }
 
     // REQ-CALL-LIGHTS-ON.C8, OBL-ACCESSIBLE-CONTROLS.C1: the panel says which setting calls use and how to keep one, and

@@ -539,16 +539,19 @@
         return LightState(isOn: true, setting: setting)
     }
 
+    /// What keeping would give the light as its part. Nothing if it leaves the part as it is.
+    private func newPart(_ light: ManagedLight) -> LightState? {
+        stateToKeep(light).flatMap { $0.shows(light.part) ? nil : $0 }
+    }
+
     private var canKeepForCalls: Bool {
-        let states = lights.map(stateToKeep)
-        return states.contains { $0?.givesLight == true }
-            && zip(lights, states).contains { light, state in state.map { !$0.looks(like: light.part) } ?? false }
+        lights.contains { stateToKeep($0)?.givesLight == true } && lights.contains { newPart($0) != nil }
     }
 
     /// It counts from the next call and changes no light, so no light counts as set by hand either.
     private func keepForCalls() {
         guard canKeepForCalls else { return }
-        for index in lights.indices { lights[index].part = stateToKeep(lights[index]) ?? lights[index].part }
+        for index in lights.indices { lights[index].part = newPart(lights[index]) ?? lights[index].part }
         save()
     }
 
@@ -790,7 +793,7 @@
         }
         panel.search = held.map(\.search) ?? (isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil)
         panel.calls = lights.isEmpty ? nil : callsSection()
-        panel.login = held.map(\.login) ?? loginSection(isSearching: panel.search != nil)
+        panel.login = held.map(\.login) ?? loginSection()
         panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
     }
@@ -849,7 +852,7 @@
                                              spokenValue: value) : nil)
     }
 
-    private func loginSection(isSearching: Bool) -> LoginSection? {
+    private func loginSection() -> LoginSection? {
         guard !lights.isEmpty || login == .on else { return nil }
         let notice: Notice? = switch login {
         case .awaitingApproval:
@@ -861,7 +864,7 @@
         case .on, .off:
             nil
         }
-        let isOffered = !hasAnsweredLoginOffer && !isSearching && login == .off
+        let isOffered = !hasAnsweredLoginOffer && !isAdding && login == .off
         return LoginSection(
             title: Texts.opensAfterLogin, isOn: login == .on,
             spokenValue: login == .on ? Texts.switchedOn : Texts.switchedOff, notice: notice,

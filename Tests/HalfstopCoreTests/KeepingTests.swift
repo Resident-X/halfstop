@@ -152,7 +152,7 @@ import Testing
         for run in [simulation, .ready, simulation] {
             let clock = SimulatedClock()
             let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(),
-                                      login: SimulatedLoginItem(), scheduler: clock, store: run.store(in: folder))
+                                      login: run.login(), scheduler: clock, store: run.store(in: folder))
             app.panelOpened()
             app.perform(.addLight)
             if run != .ready { #expect(app.panel.notices.map(\.button?.title) == [button]) }
@@ -164,6 +164,11 @@ import Testing
             for offer in app.panel.search?.offers ?? [] { app.perform(.add(offer.id)) }
             #expect(app.panel.lights.count == ([.declined, .off].contains(run) ? 1 : 2))
         }
+    }
+
+    // DEC-OPEN-AFTER-LOGIN: no simulated run changes the system's login items.
+    @Test(arguments: Simulation.allCases) func aSimulatedRunHasItsOwnLoginItems(simulation: Simulation) {
+        #expect(simulation.login() is SimulatedLoginItem)
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C1: a mistyped option never starts a run with real lights; what macOS adds is ignored.

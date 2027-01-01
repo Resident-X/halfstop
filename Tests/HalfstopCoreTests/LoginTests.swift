@@ -36,6 +36,12 @@ import Testing
         bench.app.panelClosed()
         bench.app.panelOpened()
         #expect(try login(bench).offer == nil)
+        // Nor while Bluetooth is off, when nothing is searched.
+        bench.radio.change(to: .off)
+        #expect(bench.panel.search == nil)
+        #expect(try login(bench).offer == nil)
+        bench.radio.change(to: .ready)
+        #expect(try login(bench).offer == nil)
         bench.app.perform(.finishAdding)
         let offer = try #require(login(bench).offer)
         #expect(bench.login.status == .off)
@@ -65,6 +71,16 @@ import Testing
         bench = try reopen(bench)
         #expect(try login(bench).offer == nil)
         #expect(try !login(bench).isOn)
+    }
+
+    // DEC-OPEN-AFTER-LOGIN: so is switching it off where it was on without the offer, as from System Settings.
+    @Test func switchingItOffIsAnAnswerToo() throws {
+        let item = SimulatedLoginItem()
+        item.status = .on
+        let bench = try opened(item)
+        bench.app.setOpensAfterLogin(false)
+        #expect(try login(bench).offer == nil)
+        #expect(try login(reopen(bench)).offer == nil)
     }
 
     // DEC-OPEN-AFTER-LOGIN: accepting is an answer also if the system refuses.

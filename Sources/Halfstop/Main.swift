@@ -51,7 +51,7 @@ struct HalfstopApp: App {
         model = PanelModel(LightController(
             radio: simulation?.radio(scheduler) ?? BluetoothRadio(),
             cameras: pretended ?? CameraWatch(),
-            login: simulation == nil ? SystemLoginItem() : SimulatedLoginItem(),
+            login: simulation?.login() ?? SystemLoginItem(),
             scheduler: scheduler,
             store: simulation?.store() ?? SettingsFile(),
             isSimulated: simulation != nil,
@@ -125,7 +125,8 @@ struct WindowWatcher: NSViewRepresentable {
             return true
         }
 
-        /// Several signs lead to one question, whether the window is visible, and the library ignores a repeated answer.
+        /// Several signs lead to one question, whether the window is visible. Told again that it is, the library only asks
+        /// for the login item again, which the user may have changed in System Settings meanwhile.
         override func viewDidMoveToWindow() {
             notifications.forEach(NotificationCenter.default.removeObserver)
             notifications = []

@@ -8,8 +8,12 @@ struct LightState: Equatable, Sendable, Codable {
 
     var givesLight: Bool { isOn && (setting?.brightness ?? 0) > 0 }
 
-    /// Leaves out what is only remembered, as the colour of a light that gives white.
-    func looks(like other: LightState?) -> Bool { isOn == other?.isOn && setting?.output == other?.setting?.output }
+    /// Whether this is the light's part, as the user kept it or as a call gives it. Leaves out what is only remembered, as
+    /// the colour of a light that gives white.
+    func shows(_ part: LightState?) -> Bool {
+        guard let part, isOn == part.isOn else { return false }
+        return !isOn || [part.setting, LightSetting.forCall(part, after: nil)].contains { $0?.output == setting?.output }
+    }
 }
 
 extension LightSetting {

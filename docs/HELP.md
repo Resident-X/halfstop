@@ -59,8 +59,8 @@ To return to 30% and daylight white for all lights, click **Use the Default**.
 
 ## My lights are dimmer on a call than I set them
 
-Halfstop turns no light on above 30% for a call, so that it doesn't dazzle you. A light that you kept at 60% comes on at 30%. A light
-that you kept at 20% comes on at 20%. Halfstop remembers what you set and changes only what the call gets.
+Halfstop turns no light on above 30% for a call, so that it doesn't dazzle you. A light that you kept at 60% comes on at
+30%. A light that you kept at 20% comes on at 20%. Halfstop remembers what you set and changes only what the call gets.
 
 If you want more light during a call, raise the brightness in the panel. That lasts until the call ends.
 
@@ -81,8 +81,8 @@ You can also switch the light on by hand during a call.
 - Halfstop can't reach any of your lights. Look for a message under their names.
 - Calls already use what the panel shows, so there is nothing to keep.
 
-A light that is out of reach, or says "Not set", when you click **Keep for Calls** keeps the part it had. If it had
-none, it uses the default setting.
+When you click **Keep for Calls**, a light that is out of reach keeps the part it had. So does a light that is on and
+says "Not set". If such a light had no part yet, it uses the default setting.
 
 ## Halfstop doesn't open after login
 
