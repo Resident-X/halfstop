@@ -122,7 +122,7 @@ To change a scene:
 4. Type the name of the scene.
 5. Click **Replace**.
 
-Halfstop saves all your lights as they are at that moment.
+Halfstop saves each light it can as it is at that moment.
 
 To delete a scene, click **Delete…** beside its name, then **Delete**. Your lights stay as they are. You can't undo
 this.
@@ -131,7 +131,7 @@ If you choose a scene during a call, it lasts until the call ends. Your lights t
 call. To change the light that every call starts with, use [Keep for Calls](#i-want-another-light-on-calls).
 
 A light that was greyed out, so that the call hadn't set it yet, keeps the scene after the call. So does every light in
-the scene if you choose it after the camera stops.
+the scene if you choose it after the camera stops, unless a camera is used again within 10 seconds.
 
 ## A light is missing from my scene
 
