@@ -297,7 +297,7 @@ import Testing
         let white = [(light.warmthControl, 3200.0, 3300.0), (light.tintControl, 5, 6)]
         let colour = [(light.hueControl, 240.0, 241.0), (light.strengthControl, 80, 81)]
         let (given, remembered) = mode == .white ? (white, colour) : (colour, white)
-        for (control, kept, other) in [(light.brightnessControl, 20, 21)] + given {
+        for (control, kept, other) in [(light.brightnessControl, 20, 21), (light.brightnessControl, 20, 30)] + given {
             bench.app.change(control, to: other)
             #expect(try canKeep())
             bench.app.change(control, to: kept)
@@ -321,6 +321,20 @@ import Testing
         #expect(try setting(bench).keep.isEnabled)
         bench.app.perform(.keepForCalls)
         #expect(try setting(bench).notes == ["B stays off."])
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8: a light that was kept on and is now off is a change by itself.
+    @Test func aLightKeptOnCanBeKeptOff() throws {
+        let lit = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([lit, other], settings: [warm, blue])
+        bench.app.perform(.keepForCalls)
+        #expect(try !setting(bench).keep.isEnabled && setting(bench).notes.isEmpty)
+        bench.app.setSwitch(.light(other.id), on: false)
+        #expect(try setting(bench).keep.isEnabled)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes == ["B stays off."])
+        call(bench)
+        #expect(look(lit) == .white(brightness: 20, kelvin: 3200, tint: 5) && look(other) == nil)
     }
 
     // DEC-LIGHTS-BORROWED-FOR-CALL: a light that shows its part as a call gives it, held to 30%, is unchanged, and keeps its
