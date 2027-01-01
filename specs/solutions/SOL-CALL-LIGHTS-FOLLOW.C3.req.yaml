@@ -1,0 +1,18 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C3
+type: criterion
+title: Every light goes back once when the call ends
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When no selected camera has been in use for the configured hold, every light that the call has lit returns within the configured time after it to what was noted before the call, also a light the user set by hand during the call. What the call changed never replaces what was noted.
+  - A light that was on gets back the brightness and warmth noted. If they were never known, it stays at what it has, and the same holds for a light that was off.
+  - A light that was off is switched off. The panel shows the brightness and warmth noted, and the light takes them when the user next switches it on.
+  - A return is done only when the light, asked afterwards, says that it is on or off as noted. Until then it is tried again.
+  - A light that cannot be reached is owed its return and gets it when next reached, unless the user has set it since or a new call has started. A new call keeps the older note.
+  - Each light returns once. Afterwards the application leaves it to the user.
+  Out of scope: changes made at the light itself, which the application cannot know, and colour and effects.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of

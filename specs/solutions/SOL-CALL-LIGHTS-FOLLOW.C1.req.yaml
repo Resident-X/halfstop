@@ -1,0 +1,18 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C1
+type: criterion
+title: Every light comes on when a call starts
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When a call starts while automatic lighting is on, every managed light that can be reached, also one that is off, is on at the default light setting within the configured time: the default comfort limit and 5600 K. Nothing the application chooses exceeds that limit.
+  - Each light is first asked whether it is on. If it has not answered within half a second, the last answer counts.
+  - A light that cannot be reached holds back no other. It is noted and lit when it is reached during the call, and is owed nothing until it has been lit.
+  - A light added during a call takes part from the next call.
+  - Opening the application, waking the computer, switching automatic lighting on and selecting a camera each start a call if a selected camera is then in use.
+  - While automatic lighting is off, or when only a deselected camera comes into use, no light changes.
+  Out of scope: a call setting of the user's own, and an approved look.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of

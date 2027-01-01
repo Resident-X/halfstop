@@ -1,0 +1,70 @@
+id: SOL-CALL-SETTING-AND-LOGIN
+type: deliverable
+category: solution
+title: The user's own setting for calls, and being there after login
+status: active
+version: 1
+text: |-
+  The user keeps the lights as they like them for calls with one button in the panel, and can choose to have the application open after login, which is offered once.
+links:
+  - target: TSK-CALL-SWITCHING.C3
+    type: derives-from
+  - target: REQ-CALL-LIGHTS-ON.C8
+    type: targets
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C1
+    type: targets
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C2
+    type: targets
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: depends-on
+design_question_answers:
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C1
+    class: new-condition
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C1
+    class: whole-set
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C4
+    class: served-statement
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C5
+    class: existing-capability
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C4
+    class: consumer-intent
+  - answered_by: SOL-CALL-SETTING-AND-LOGIN.C4
+    class: consumer-self-sufficiency
+interfaces:
+  - the kept settings file
+  - the panel and its texts
+  - the simulation and its launch options
+locus:
+  - marking: existing
+    ref: Sources/HalfstopCore
+  - marking: existing
+    ref: Sources/Halfstop
+  - marking: existing
+    ref: Tests/HalfstopCoreTests
+  - marking: existing
+    ref: README.md
+  - marking: existing
+    ref: docs/HELP.md
+  - marking: created
+    ref: the link to the system's list of what opens after login, in the application
+plan_provenance:
+  approved_plan_id: PLAN-TSK-CALL-SWITCHING-1
+  target: TSK-CALL-SWITCHING

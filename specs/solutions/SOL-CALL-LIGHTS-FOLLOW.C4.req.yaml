@@ -1,0 +1,15 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C4
+type: criterion
+title: No light is left on when the application or the computer stops
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  When the computer goes to sleep or shuts down, the user logs out, or the application quits during a call or its hold, the call ends at once and every light that the call has lit and that can be reached returns first. Sleep and quitting wait for the lights, each for at most its configured time, and then go ahead.
+  If the application ends without warning during a call, what was noted is there when it opens again. If a selected camera is then in use, the same call goes on with the older note. If not, the lights return.
+  Settings saved by the earlier version are still read, with every light and name kept.
+  Out of scope: a light that cannot be reached before the computer stops, which is owed its return instead.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of

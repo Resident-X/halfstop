@@ -1,0 +1,16 @@
+id: SOL-CALL-SETTING-AND-LOGIN.C1
+type: criterion
+title: The user keeps their own setting for calls
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The user sets the lights by hand as they like them on a call and keeps that for calls with one button in the panel. From then on each light takes its part of that setting when a call starts, in place of the default light setting, also after a restart. It lasts until the user keeps another or returns to the default with a second button.
+  - Every part of the setting above the default comfort limit is held to that limit, and the panel says so.
+  - A light added later takes the default light setting.
+  - Keeping a setting, or returning to the default, changes no light by itself, also during a call. What was noted before the call stays as it was, and the lights still return to it.
+  Out of scope: a comfort limit of the user's own, a setting for each camera, and scenes.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN
+    type: criterion-of

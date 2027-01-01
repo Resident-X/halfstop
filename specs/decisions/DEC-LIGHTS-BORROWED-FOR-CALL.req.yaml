@@ -1,7 +1,7 @@
 id: DEC-LIGHTS-BORROWED-FOR-CALL
 type: decision
 category: operational
-title: The application borrows the lights for a call and gives each back once when it ends
+title: The lights are borrowed for a call and each is given back once when it ends
 status: active
 version: 1
 decided_by: delegate of the owner
@@ -16,13 +16,15 @@ text: |
   - Opening the application, waking the computer, switching automatic lighting on or selecting a camera while a selected camera is in use starts a call, as a camera coming into use does.
 
   During a call:
+  - A light that was lost and is reached again takes the call setting again.
   - A light the user sets by hand keeps what the user chose until the call ends. The application does not set it again in that call, also when the light was lost and found or automatic lighting was switched off and on. It still returns at the end.
-  - Switching automatic lighting off leaves every light as it is until the call ends, and lights nothing more in that call.
+  - Switching automatic lighting off leaves every light as it is until the call ends. Until it is switched on again, no further light is lit.
   - Deselecting the camera in use, and unplugging it, count as that camera no longer being in use. The hold applies.
 
   When a call ends:
-  - A light that was on gets back the brightness and warmth noted. If they were never known, it stays at what it has, because there is nothing to return to.
+  - A light that was on gets back the brightness and warmth noted. If they were never known, it stays at what it has, because there is nothing to return to. The same holds for a light that was off.
   - A light that was off is switched off. The panel shows the brightness and warmth noted, and the light takes them when the user next switches it on.
+  - A return is done when the light itself, asked afterwards, says that it is on or off as noted. Until then it is tried again, because a command that was sent may not have arrived.
   - A light that cannot be reached at that moment is owed its return. It returns when it is next reached, unless the user has set it since or a new call has started. A new call keeps the older note.
   - Sleep, shutdown, logging out and quitting end the call at once, also during the hold. Sleep and quitting wait for the lights, each for at most a configured time.
 

@@ -1,0 +1,17 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C5
+type: criterion
+title: The panel holds the switch and the cameras, and says when the lights are on for a call
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The panel, which opens over any application and leaves that application and its call as they were, shows:
+  - a switch for automatic lighting, on from the start
+  - every camera connected, by the name macOS gives it, each selected until the user deselects it, also one connected for the first time later
+  - while the lights are on for a call, a line that says so, and that is gone once the call has ended
+  The switch and the choice of cameras survive a restart. All of it works from the keyboard, has a name and a value for the screen reader, and is worded for someone who knows nothing about how a camera is detected. The README and the help say what happens around a call, how to leave a camera out or switch this off, and what has not been tried on real equipment, with no need to read the source.
+  Out of scope: opening the application after login, and the other everyday controls.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of
