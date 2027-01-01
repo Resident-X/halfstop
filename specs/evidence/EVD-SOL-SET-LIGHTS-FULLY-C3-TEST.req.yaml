@@ -1,0 +1,18 @@
+id: EVD-SOL-SET-LIGHTS-FULLY-C3-TEST
+type: evidence
+title: test evidence for SOL-SET-LIGHTS-FULLY.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T11:45:12.478765Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/ProportionTests.swift::theLightsKeepTheirProportion,aDimmerLightStaysLit,theProportionReturnsFromNothing,oneLightSetsANewProportion,oneLightAfterAllWereDimmedToNothing,matchMakesTheLightsEqual,matchLeavesNoFractions,matchEndsADrag,aLightThatIsOffCounts,aLightThatWasAway,lightsThatComeAndGoDuringADrag,theOthersGoOnWithoutTheBrightest,lettingGoChangesNothing,lightsNeverSet,anotherChangeFillsInTheBrightest
+    - Tests/HalfstopCoreTests/ControlTests.swift::allLightsTogether,allLightsWhenSomeValuesAreNotKnown,allLightsCountsThoseInReach
+  artifact_version: 0b0b7d7c849f5c29f4c6b963d611dd43ec6f6016
+attested_by: crun-007046a4da6885dd
+links:
+  - target: SOL-SET-LIGHTS-FULLY.C3
+    type: satisfies
