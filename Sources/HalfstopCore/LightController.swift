@@ -255,6 +255,7 @@
             save()
         case .openMeasuring:
             measuring.open()
+            publish()  // the window takes its name from what is shown, so that comes first
             openPage(action)
         case .startMeasuring:
             measuring.start()

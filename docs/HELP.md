@@ -208,7 +208,7 @@ while the camera switches off.
 
 ## The result says "Not known"
 
-Halfstop gives no figure where the pictures leave it open. It still says which side the light reaches. Most often:
+Halfstop gives no figure where the pictures leave it open. It usually still says which side the light reaches. Most often:
 
 - two of your lights stand close together. With three or more lights, Halfstop can't tell those two apart.
 - other light is in the room, such as a bright window behind you, and you have only one or two lights. Close the curtains,

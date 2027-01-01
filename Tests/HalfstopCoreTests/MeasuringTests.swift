@@ -71,6 +71,20 @@ import Testing
         #expect(!isMeasuring(bench) && bench.cameras.inOwnUse == nil)
     }
 
+    // SOL-SEE-WHAT-LIGHTS-DO.C7: the window has its name from the moment it opens, for the title and the screen reader, and
+    // does so each time.
+    @Test func theWindowHasItsNameAsItOpens() throws {
+        let (bench, _, _) = try pair()
+        var shown: MeasuringState?, names: [String?] = []
+        bench.app.onMeasuringChange = { shown = $0 }
+        bench.onPage = { if $0 == .openMeasuring { names.append(shown?.title) } }
+        for _ in 0..<2 {
+            bench.app.perform(.openMeasuring)
+            bench.app.measuringWindowClosed()
+        }
+        #expect(names == ["See What Each Light Does", "See What Each Light Does"])
+    }
+
     // REQ-LOOK-LIGHT-RESPONSE.C1: the result stays when the window is closed and opened again, until the next measurement.
     @Test func theResultStaysUntilTheNextMeasurement() throws {
         let (bench, _, _) = try pair()

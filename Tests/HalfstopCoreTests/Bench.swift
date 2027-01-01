@@ -11,6 +11,8 @@
     let app: LightController
     private(set) var sent: [(light: LightID, bytes: [UInt8], at: Int)] = []
     private(set) var pages: [PanelAction] = []
+    /// Called as a page or window opens, for what the application shows at that moment.
+    var onPage: ((PanelAction) -> Void)?
     private(set) var changes: [PanelState] = []
 
     init(_ lights: [SimulatedLight] = [], added: [ManagedLight] = [], access: RadioAccess = .allowed,
@@ -27,7 +29,10 @@
         pictures = SimulatedPictures(lights, room: room, cameras: cameras, scheduler: clock, access: cameraAccess)
         app = LightController(radio: radio, cameras: cameras, pictures: pictures, login: login, scheduler: clock, store: store,
                               isSimulated: isSimulated, openPage: { open($0) })
-        open = { [weak self] in self?.pages.append($0) }
+        open = { [weak self] in
+            self?.pages.append($0)
+            self?.onPage?($0)
+        }
         app.onChange = { [weak self] in self?.changes.append($0) }
         radio.onSend = { [weak self] light, bytes in
             guard let self else { return }
