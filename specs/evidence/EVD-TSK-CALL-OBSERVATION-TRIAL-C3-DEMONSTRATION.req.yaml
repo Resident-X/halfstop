@@ -9,7 +9,7 @@ observed_at: "2027-01-01T05:37:17Z"
 artifact:
   kind: external
   reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
-  artifact_version: d03221af2fea872aa1ee34151d57e0ed664e4b03
+  artifact_version: 7bfddf5381f1444e80fc74ffa492a70cef203422
 text: |-
   Hardware-tested. Without a call, in a room they were asked to make dim, the owner changed the colour of one light and watched the picture of the built-in camera, and then of the external one. Both times they answered that the new colour stayed visible, although part of the measured change was gone after settling. DEC-CAMERA-OBSERVATION holds the colours and the conditions.
 links:

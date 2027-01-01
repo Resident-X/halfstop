@@ -5,11 +5,11 @@ status: active
 version: 1
 result: pass
 method: inspection
-observed_at: "2027-01-01T06:03:22Z"
+observed_at: "2027-01-01T06:05:40Z"
 artifact:
   kind: external
   reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
-  artifact_version: d03221af2fea872aa1ee34151d57e0ed664e4b03
+  artifact_version: 7bfddf5381f1444e80fc74ffa492a70cef203422
 text: |-
   The decision was read against its rule and the owner's finished result, kept outside the repository. DEC-CAMERA-OBSERVATION names brief repeated observation as the option chosen, gives the reasons for not choosing continuous sharing or the fallback of calibrating before the call only, and holds the findings that the choice rests on.
 links:

@@ -9,7 +9,7 @@ observed_at: "2027-01-01T05:37:17Z"
 artifact:
   kind: external
   reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
-  artifact_version: d03221af2fea872aa1ee34151d57e0ed664e4b03
+  artifact_version: 7bfddf5381f1444e80fc74ffa492a70cef203422
 text: |-
   Hardware-tested. The owner joined browser calls with a second device while the guide took short looks at the built-in camera, and then at the external one. They watched both screens for a minute each time and saw no disturbance. Continuous sharing was not tried, because brief repeated observation passed. DEC-CAMERA-OBSERVATION holds every try and its conditions.
 links:
