@@ -16,6 +16,10 @@
     private struct Drag {
         var value: Double
         var moved = false
+        /// The lights in reach ever since it began. Brightness for all is shared between these only, so that no light
+        /// jumps when one is lost or returns.
+        var lights: Set<LightID>
+        let order: Int
     }
 
     /// Something that happened, told until the panel has been open with it and closes.
@@ -42,6 +46,10 @@
     private var lights: [ManagedLight] = []
     private var links: [LightID: LightLink] = [:]
     private var drags: [ControlID: Drag] = [:]
+    private var dragCount = 0
+    /// The panel as it was when the user began to move a control. Until they let go, what is where stays as it is here,
+    /// and only values, switches and what can be used change.
+    private var held: PanelState?
     private var saving = Saving.works
     private var news: [News] = []
 
@@ -85,7 +93,7 @@
     public func panelClosed() {
         guard isPanelOpen else { return }
         isPanelOpen = false
-        news = []
+        news.removeAll { panel.notices.contains(notice($0)) }  // not what came while a control was being moved
         endUse()
         publish()
     }
@@ -104,7 +112,7 @@
 
     /// What closing the panel and quitting have in common.
     private func endUse() {
-        for control in Array(drags.keys) { endDrag(control) }
+        endDrags()
         for link in links.values { link.putBack() }
         settleSearch()
     }
@@ -139,53 +147,87 @@
             flash(id)
         case .add(let id):
             add(id)
+        case .match:
+            endDrags()
+            match()
         case .quit:
             quit()
         }
+        held = nil  // what the user does themselves shows at once
         publish()
     }
 
     public func rename(_ id: LightID, to name: String) {
         guard let index = offers.firstIndex(where: { $0.id == id }) else { return }
         offers[index].typed = name
+        held = nil
         publish()
     }
 
     public func setSwitch(_ target: ControlTarget, on: Bool) {
         guard !isQuitting else { return }
-        for light in reachable(target) { links[light.id]?.switchPower(on, white: light.white) }
+        for light in reachable(target) { links[light.id]?.switchPower(on, output: light.setting?.output) }
+        publish()
+    }
+
+    /// White or colour: each light returns to the one it had last. Controls may go with it, so moving them ends first.
+    public func choose(_ target: ControlTarget, _ mode: LightSetting.Mode) {
+        guard !isQuitting else { return }
+        endDrags()
+        let targets = reachable(target)
+        let start = start(for: target)
+        keep(targets.map { light in
+            var setting = light.setting ?? start
+            setting.mode = mode
+            return setting
+        }, for: targets, isNewProportion: target != .all)
+        save()
         publish()
     }
 
     public func beginDrag(_ control: ControlID) {
         guard !isQuitting, drags[control] == nil, let slider = slider(control), slider.isEnabled else { return }
-        drags[control] = Drag(value: slider.value)
+        dragCount += 1
+        drags[control] = Drag(value: slider.value, lights: Set(reachable(control.target).map(\.id)), order: dragCount)
         publish()
     }
 
     /// A new value, from a drag or at once, as from the keyboard.
     public func change(_ control: ControlID, to value: Double) {
         guard !isQuitting else { return }
-        let value = rounded(value, control.kind)
-        if let drag = drags[control] {
-            guard !drag.moved || drag.value != value else { return }
-            drags[control] = Drag(value: value, moved: true)
-            set(control, value) { $0.take($1) }
+        let value = Double(control.kind.whole(value))
+        let drag = drags[control]
+        if let drag, drag.moved {
+            guard drag.value != value else { return }
         } else {
-            guard slider(control)?.isEnabled == true else { return }
-            set(control, value) { $0.take($1) }
-            save()
+            guard let slider = slider(control), slider.isEnabled, !isWhereItStands(slider, value) else { return }
         }
+        drags[control]?.value = value
+        drags[control]?.moved = true
+        set(control, value) { $0.take($1) }
+        if drag == nil { save() }
         publish()
     }
 
     public func endDrag(_ control: ControlID) {
-        guard let drag = drags.removeValue(forKey: control) else { return }
-        if drag.moved {
-            set(control, drag.value) { $0.takeLast($1) }
-            save()
-        }
+        guard let drag = drags[control] else { return }
+        if drag.moved { set(control, drag.value) { $0.takeLast($1) } }
+        drags[control] = nil
+        if drag.moved { save() }
         publish()
+    }
+
+    /// In the order they began, so that the result is always the same.
+    private func endDrags() {
+        for control in drags.sorted(by: { $0.value.order < $1.value.order }).map(\.key) { endDrag(control) }
+    }
+
+    /// Whether a control for all lights has not been moved at all: pressing it must not make the lights alike. It still
+    /// sets lights that have no brightness yet.
+    private func isWhereItStands(_ slider: SliderState, _ value: Double) -> Bool {
+        guard slider.control.target == .all, slider.value == value else { return false }
+        let settings = reachable(.all).map(\.setting)
+        return slider.control.kind == .brightness ? !settings.contains(nil) : settings.contains { $0 != nil }
     }
 
     // MARK: Control
@@ -196,28 +238,73 @@
         }
     }
 
-    /// Keeps a value and hands it to the lights it is for, filling in the half that has never been set.
-    private func set(_ control: ControlID, _ value: Double, send: (LightLink, White) -> Void) {
-        var targets = reachable(control.target)
-        if targets.isEmpty, drags[control] != nil, case .light(let id) = control.target {
-            targets = lights.filter { $0.id == id }  // lost in the middle of a drag: the value is kept
-        }
-        for target in targets {
-            guard let index = lights.firstIndex(where: { $0.id == target.id }), let link = links[target.id] else { continue }
-            let known = lights[index].white
-            let white = switch control.kind {
-            case .brightness: White(brightness: value, kelvin: Double(known?.kelvin ?? Limits.defaultKelvin))
-            case .warmth: White(brightness: Double(known?.brightness ?? Limits.defaultBrightness), kelvin: value)
-            }
-            lights[index].white = white
-            send(link, white)
+    /// The lights that a value is for.
+    private func targets(of control: ControlID) -> [ManagedLight] {
+        guard let drag = drags[control] else { return reachable(control.target) }
+        return switch control.target {
+        case .light(let id): lights.filter { $0.id == id }  // also if lost meanwhile: the value is kept
+        case .all where control.kind == .brightness: lights.filter { drag.lights.contains($0.id) }
+        case .all: reachable(.all)
         }
     }
 
-    private func rounded(_ value: Double, _ kind: ControlID.Kind) -> Double {
-        switch kind {
-        case .brightness: Double(White(brightness: value, kelvin: 0).brightness)
-        case .warmth: Double(White(brightness: 0, kelvin: value).kelvin)
+    /// What a light that has never been set starts from: the defaults, and for all lights the level of the brightest.
+    private func start(for target: ControlTarget) -> LightSetting {
+        var start = LightSetting()
+        if target == .all, let brightest = reachable(.all).compactMap(\.setting)
+            .max(by: { ($0.brightness, $0.level ?? 0) < ($1.brightness, $1.level ?? 0) }) {
+            start.setBrightness(brightest.brightness, level: brightest.level)
+        }
+        return start
+    }
+
+    private func set(_ control: ControlID, _ value: Double, send: @escaping (LightLink, Output) -> Void) {
+        let targets = targets(of: control)
+        if control == ControlID(.all, .brightness) {
+            keep(Proportion.setting(targets.map(\.setting), brightestTo: Int(value)), for: targets, isNewProportion: true)
+        } else {
+            let start = start(for: control.target)
+            keep(targets.map { light in
+                var setting = light.setting ?? start
+                setting.set(control.kind, to: value)
+                return setting
+            }, for: targets, isNewProportion: control.target != .all, send: send)
+        }
+    }
+
+    /// Gives all lights in reach the level of the brightest.
+    private func match() {
+        guard isMatchOffered else { return }
+        let targets = reachable(.all)
+        let brightest = start(for: .all).brightness
+        keep(targets.map { light in
+            var setting = light.setting ?? LightSetting()
+            setting.setBrightness(brightest, level: nil)
+            return setting
+        }, for: targets, isNewProportion: true)
+        save()
+    }
+
+    private var isMatchOffered: Bool {
+        let known = reachable(.all).map { $0.setting?.brightness }
+        return Set(known).count > 1
+    }
+
+    /// Keeps new settings and hands them to their lights: with `send` in any case, and without it where the light is to
+    /// give something else than before. `isNewProportion` says that a brightness that changes counts for the proportion,
+    /// so that for the other lights only what they show counts from now on.
+    private func keep(_ settings: [LightSetting], for targets: [ManagedLight], isNewProportion: Bool,
+                      send: ((LightLink, Output) -> Void)? = nil) {
+        let hasChanged = zip(targets, settings).contains { $0.setting?.brightness != $1.brightness }
+        for index in lights.indices {
+            if let target = targets.firstIndex(where: { $0.id == lights[index].id }) {
+                let setting = settings[target], before = lights[index].setting
+                lights[index].setting = setting
+                guard let link = links[lights[index].id] else { continue }
+                if let send { send(link, setting.output) } else if setting.output != before?.output { link.take(setting.output) }
+            } else if isNewProportion, hasChanged {
+                lights[index].setting?.forgetLevel()
+            }
         }
     }
 
@@ -378,7 +465,10 @@
 
     private func publish() {
         links = links.filter { !$0.value.isIdle }
+        for control in drags.keys { drags[control]?.lights.formIntersection(reachable(control.target).map(\.id)) }
+        if drags.isEmpty { held = nil }
         let now = describe()
+        if !drags.isEmpty, held == nil { held = now }
         if now != panel {
             panel = now
             onChange?(now)
@@ -393,7 +483,7 @@
                               isEnabled: !isAddingUnavailable),
             quitButton: ButtonState(Texts.quit, .quit))
         panel.simulationNote = isSimulated ? Texts.simulated : nil
-        panel.notices = notices()
+        panel.notices = held?.notices ?? notices()
         panel.welcome = lights.isEmpty && !isAdding && !isAddingUnavailable ? Texts.welcome : nil
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
@@ -401,18 +491,13 @@
         case .allowed, .starting, .ready: true
         case .notAsked, .declined, .off: false
         }
-        panel.search = isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil
+        panel.search = held.map(\.search) ?? (isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil)
         panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
     }
 
     private func notices() -> [Notice] {
-        var notices = news.map { item in
-            switch item {
-            case .settingsSetAside: Notice(text: Texts.setAside)
-            case .notPutBack(_, let name, let wasOn): Notice(text: Texts.couldNotPutBack(name, wasOn: wasOn))
-            }
-        }
+        var notices = news.map(notice)
         switch saving {
         case .works: break
         case .failed: notices.append(Notice(text: Texts.cannotSave))
@@ -420,6 +505,13 @@
         }
         if needsRadio || isAddingUnavailable, let notice = bluetoothNotice() { notices.append(notice) }
         return notices
+    }
+
+    private func notice(_ item: News) -> Notice {
+        switch item {
+        case .settingsSetAside: Notice(text: Texts.setAside)
+        case .notPutBack(_, let name, let wasOn): Notice(text: Texts.couldNotPutBack(name, wasOn: wasOn))
+        }
     }
 
     private func bluetoothNotice() -> Notice? {
@@ -466,69 +558,70 @@
             else if radio.access != .ready { Texts.waitingForBluetooth }
             else if link?.isNotFound == true { Texts.notFound }
             else { Texts.lookingForLight }
-        let target = ControlTarget.light(light.id)
-        return LightRow(
-            id: target, name: light.name, status: status,
-            power: power(target, name: light.name, isOn: link?.isOn == true, isEnabled: isReachable),
-            sliders: [
-                brightness(target, name: light.name, light.white?.brightness, isEnabled: isReachable),
-                warmth(target, name: light.name, light.white?.kelvin, isEnabled: isReachable),
-            ])
+        return row(.light(light.id), name: light.name, of: [light], status: status, isOn: link?.isOn == true,
+                   isEnabled: isReachable)
     }
 
+    /// Judged by the lights in reach. With none of them in reach, it shows what is known, and nothing can be moved.
     private func allRow() -> LightRow {
         let reachable = reachable(.all)
-        let known = reachable.compactMap { $0.white?.brightness }
-        let isMixed = !known.isEmpty && (known.count < reachable.count || Set(known).count > 1)
-        let average = known.isEmpty ? nil
-            : White(brightness: Double(known.reduce(0, +)) / Double(known.count), kelvin: 0).brightness
+        return row(.all, name: Texts.allLights, of: reachable.isEmpty ? lights : reachable, status: nil,
+                   isOn: reachable.contains { links[$0.id]?.isOn == true }, isEnabled: !reachable.isEmpty)
+    }
+
+    private func row(_ target: ControlTarget, name: String, of lights: [ManagedLight], status: String?, isOn: Bool,
+                     isEnabled: Bool) -> LightRow {
+        let held = held?.rows.first { $0.id == target }
+        let modes = Set(lights.map { $0.setting?.mode ?? .white })
+        let chosen = held.map(\.choice.chosen) ?? (modes.count == 1 ? modes.first : nil)
+        func slider(_ kind: ControlID.Kind, strip: SliderState.Strip? = nil) -> SliderState {
+            self.slider(ControlID(target, kind), name, of: lights, strip: strip, isEnabled: isEnabled)
+        }
+        let details: [SliderState]
+        switch chosen {
+        case .white: details = [slider(.warmth), slider(.tint)]
+        case .colour:
+            let hue = slider(.hue, strip: .rainbow)
+            details = [hue, slider(.strength, strip: .whiteTo(hue: hue.value))]
+        case nil: details = []
+        }
         return LightRow(
-            id: .all, name: Texts.allLights, status: nil,
-            power: power(.all, name: Texts.allLights, isOn: reachable.contains { links[$0.id]?.isOn == true },
-                         isEnabled: !reachable.isEmpty),
-            sliders: [brightness(.all, name: Texts.allLights, average, isMixed: isMixed, isEnabled: !reachable.isEmpty)])
+            id: target, name: name, status: held.map(\.status) ?? status,
+            power: SwitchState(target: target, spokenName: name, spokenValue: isOn ? Texts.switchedOn : Texts.switchedOff,
+                               isOn: isOn, isEnabled: isEnabled),
+            brightness: slider(.brightness),
+            match: target == .all ? ButtonState(Texts.match, .match, spokenName: Texts.spokenMatch,
+                                                isEnabled: held?.match?.isEnabled ?? isMatchOffered) : nil,
+            choice: ChoiceState(target: target, chosen: chosen, spokenName: Texts.control(name, Texts.whiteOrColour),
+                                spokenValue: chosen?.title ?? Texts.mixed, isEnabled: isEnabled),
+            details: details)
     }
 
-    private func power(_ target: ControlTarget, name: String, isOn: Bool, isEnabled: Bool) -> SwitchState {
-        SwitchState(target: target, spokenName: name, spokenValue: isOn ? Texts.switchedOn : Texts.switchedOff,
-                    isOn: isOn, isEnabled: isEnabled)
-    }
-
-    private func brightness(_ target: ControlTarget, name: String, _ value: Int?, isMixed: Bool = false,
-                            isEnabled: Bool) -> SliderState {
-        slider(ControlID(target, .brightness), name, Texts.brightness, ends: nil, Limits.brightness,
-               value: value, or: Limits.defaultBrightness, isEnabled: isEnabled,
-               text: isMixed ? Texts.mixed : Texts.percent,
-               spoken: isMixed ? Texts.spokenMixed : Texts.spokenPercent,
-               draggedText: Texts.percent, draggedSpoken: Texts.spokenPercent)
-    }
-
-    private func warmth(_ target: ControlTarget, name: String, _ value: Int?, isEnabled: Bool) -> SliderState {
-        slider(ControlID(target, .warmth), name, Texts.warmth, ends: (Texts.warm, Texts.cool), Limits.kelvin,
-               value: value, or: Limits.defaultKelvin, isEnabled: isEnabled,
-               text: Texts.kelvin, spoken: Texts.spokenKelvin,
-               draggedText: Texts.kelvin, draggedSpoken: Texts.spokenKelvin)
-    }
-
-    /// A control being dragged shows the user's own value and stays usable, whatever happens to the lights meanwhile.
-    private func slider(_ control: ControlID, _ light: String, _ title: String, ends: (String, String)?,
-                        _ range: ClosedRange<Int>, value: Int?, or start: Int, isEnabled: Bool,
-                        text: (Int) -> String, spoken: (Int) -> String,
-                        draggedText: (Int) -> String, draggedSpoken: (Int) -> String) -> SliderState {
+    /// The value of one light or of several: for brightness the highest, otherwise the first one known, and "Mixed" if
+    /// it is not the same for all. A control being dragged shows the user's own value and stays usable, whatever happens
+    /// to the lights meanwhile.
+    private func slider(_ control: ControlID, _ name: String, of lights: [ManagedLight], strip: SliderState.Strip?,
+                        isEnabled: Bool) -> SliderState {
+        let kind = control.kind
+        let values = lights.map { $0.setting?[kind] }
+        let value = kind == .brightness ? values.compactMap(\.self).max() : values.compactMap(\.self).first
+        let isMixed = kind != .brightness && Set(values).count > 1
         let drag = drags[control]
-        let moved = drag.flatMap { $0.moved ? Int($0.value) : nil }
+        func text(_ inWords: (ControlID.Kind, Int) -> String) -> String {
+            if let drag, drag.moved { return inWords(kind, Int(drag.value)) }
+            return isMixed ? Texts.mixed : value.map { inWords(kind, $0) } ?? Texts.notSet
+        }
+        let ends = Texts.ends(kind)
         return SliderState(
-            control: control, title: title, lowEnd: ends?.0, highEnd: ends?.1,
-            range: Double(range.lowerBound)...Double(range.upperBound),
-            value: drag?.value ?? Double(value ?? start),
-            valueText: moved.map(draggedText) ?? value.map(text) ?? Texts.notSet,
-            spokenName: Texts.control(light, title),
-            spokenValue: moved.map(draggedSpoken) ?? value.map(spoken) ?? Texts.notSet,
-            isEnabled: isEnabled || drag != nil)
+            control: control, title: Texts.title(kind), lowEnd: ends?.low, highEnd: ends?.high, strip: strip,
+            range: Double(kind.range.lowerBound)...Double(kind.range.upperBound),
+            value: drag?.value ?? Double(value ?? LightSetting()[kind]),
+            valueText: text(Texts.value), spokenName: Texts.control(name, Texts.title(kind)),
+            spokenValue: text(Texts.spokenValue), isEnabled: isEnabled || drag != nil)
     }
 
     private func slider(_ control: ControlID) -> SliderState? {
-        ([panel.all].compactMap { $0 } + panel.lights).flatMap(\.sliders).first { $0.control == control }
+        panel.rows.flatMap(\.sliders).first { $0.control == control }
     }
 }
 

@@ -5,6 +5,8 @@ public enum PanelAction: Hashable, Sendable {
     case addLight, finishAdding
     case askForBluetooth, openBluetoothPrivacy, openBluetoothSettings
     case flash(LightID), add(LightID)
+    /// Gives all lights the brightness of the brightest.
+    case match
     case quit
 }
 
@@ -15,7 +17,7 @@ public enum ControlTarget: Hashable, Sendable {
 
 /// A control that can be dragged.
 public struct ControlID: Hashable, Sendable {
-    public enum Kind: Sendable { case brightness, warmth }
+    public enum Kind: Sendable { case brightness, warmth, tint, hue, strength }
     public let target: ControlTarget
     public let kind: Kind
     public init(_ target: ControlTarget, _ kind: Kind) {
@@ -47,11 +49,24 @@ public struct SwitchState: Equatable, Sendable {
     public let isEnabled: Bool
 }
 
+/// The choice between white and colour.
+public struct ChoiceState: Equatable, Sendable {
+    public let target: ControlTarget
+    /// Nothing while some lights are white and others coloured.
+    public let chosen: LightSetting.Mode?
+    public let spokenName: String
+    public let spokenValue: String
+    public let isEnabled: Bool
+}
+
 public struct SliderState: Equatable, Sendable {
+    /// What is drawn along the control, to show what each place on it gives.
+    public enum Strip: Equatable, Sendable { case rainbow, whiteTo(hue: Double) }
     public let control: ControlID
     public let title: String
     public let lowEnd: String?
     public let highEnd: String?
+    public let strip: Strip?
     public let range: ClosedRange<Double>
     public let value: Double
     public let valueText: String
@@ -71,7 +86,14 @@ public struct LightRow: Equatable, Sendable, Identifiable {
     /// Why the light cannot be controlled, if it cannot.
     public let status: String?
     public let power: SwitchState
-    public let sliders: [SliderState]
+    public let brightness: SliderState
+    /// For all lights only. Its place is kept free while it is not offered, which is while it is not enabled.
+    public let match: ButtonState?
+    public let choice: ChoiceState
+    /// The controls for white or those for colour, and none while neither is chosen.
+    public let details: [SliderState]
+
+    public var sliders: [SliderState] { [brightness] + details }
 }
 
 public struct OfferRow: Equatable, Sendable, Identifiable {
@@ -104,4 +126,6 @@ public struct PanelState: Equatable, Sendable {
     public var shortcut: String?
     public var addButton: ButtonState
     public var quitButton: ButtonState
+
+    var rows: [LightRow] { (all.map { [$0] } ?? []) + lights }
 }

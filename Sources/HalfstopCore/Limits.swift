@@ -6,16 +6,27 @@ public enum Limits {
     /// whether it is on before a flash, and, from the start of putting it back, that it is as it was, however often it is
     /// lost meanwhile (DEC-STARTING-LIMITS).
     public static let reaching: Double = 10
-    /// The brightness filled in when only the warmth has been chosen: the default comfort limit (DEC-STARTING-LIMITS).
+    /// The brightness filled in when only another value has been chosen: the default comfort limit (DEC-STARTING-LIMITS).
     public static let defaultBrightness = 30
-    /// The warmth filled in when only the brightness has been chosen: daylight (SOL-FIRST-LIGHT-APP).
+    /// The white filled in when none has been chosen: daylight without a tint (DEC-WHITE-OR-COLOUR).
     public static let defaultKelvin = 5600
+    public static let defaultTint = 0
+    /// The colour filled in when none has been chosen: a soft orange, as it may come on in the middle of a call
+    /// (DEC-WHITE-OR-COLOUR).
+    public static let defaultHue = 30
+    public static let defaultStrength = 50
 
     /// The whole range of the lights, in percent.
     public static let brightness = 0...100
     /// The warmth the lights offer, and its steps (Neewer-Bridge).
     public static let kelvin = 2500...8500
     public static let kelvinStep = 100
+    /// From green to magenta, with 0 for neither (NeewerLite and Neewer-Bridge).
+    public static let tint = -50...50
+    /// The colour in degrees around the rainbow. The lights also take 360, which is the same red as 0 (NeewerLite).
+    public static let hue = 0...359
+    /// How strong the colour is, in percent, from white (NeewerLite and Neewer-Bridge).
+    public static let strength = 0...100
 
     /// The shortest time between two commands to one light (the owner's test on two TL97C-2).
     public static let spacing: Double = 0.06
