@@ -1,0 +1,73 @@
+id: SOL-SET-LIGHTS-FULLY
+type: deliverable
+category: solution
+title: Tint and colour for one light or all, and dimming that keeps their proportion
+status: active
+version: 1
+text: |-
+  The user sets white with its tint, or a colour, for one light or for all lights together, and dims all lights without losing the proportion between them.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C1
+    type: derives-from
+  - target: REQ-LIGHT-MANUAL-CONTROL.C2
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C3
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C4
+    type: targets
+  - target: DEC-WHITE-OR-COLOUR
+    type: justified-by
+  - target: DEC-ALL-LIGHTS-PROPORTION
+    type: justified-by
+  - target: DEC-LIGHTS-LEFT-AS-FOUND
+    type: justified-by
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEF-TINT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+design_question_answers:
+  - answered_by: SOL-SET-LIGHTS-FULLY.C2
+    class: new-condition
+  - answered_by: SOL-SET-LIGHTS-FULLY.C3
+    class: whole-set
+  - answered_by: SOL-SET-LIGHTS-FULLY.C5
+    class: served-statement
+  - answered_by: SOL-SET-LIGHTS-FULLY.C1
+    class: existing-capability
+  - answered_by: SOL-SET-LIGHTS-FULLY.C5
+    class: consumer-intent
+  - answered_by: SOL-SET-LIGHTS-FULLY.C5
+    class: consumer-self-sufficiency
+interfaces: []
+locus:
+  - marking: existing
+    ref: Sources/HalfstopCore/LightProtocol.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Settings.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/PanelState.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/LightController.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/LightLink.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Limits.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Texts.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Simulation.swift
+  - marking: existing
+    ref: Sources/Halfstop/PanelView.swift
+  - marking: existing
+    ref: Sources/Halfstop/PanelPicture.swift
+  - marking: existing
+    ref: README.md
+  - marking: existing
+    ref: docs/HELP.md
+plan_provenance:
+  approved_plan_id: PLAN-TSK-FULL-LIGHT-CONTROL-1
+  target: TSK-FULL-LIGHT-CONTROL

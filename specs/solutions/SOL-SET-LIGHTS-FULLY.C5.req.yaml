@@ -1,0 +1,15 @@
+id: SOL-SET-LIGHTS-FULLY.C5
+type: criterion
+title: The new controls work from the keyboard and are explained
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |-
+  In a run with two simulated lights, a person who uses only the keyboard, with the Mac's own keyboard navigation turned on, chooses White and Colour, sets every new control for one light and for both, and uses Match. The whole panel fits the screen. Shown by a hands-on check, recorded with what was done and seen.
+  Tests show that every new control gives the screen reader its light, its name and its value in plain words.
+  Reading them in review shows that the picture in the README, the README and the help say what this version does, in the words shown on screen, so that someone on a call who knows nothing about lighting or the source code can use it, and no longer say that there is no colour.
+  Out of scope: real lights, which the task's own criterion holds, and use by ear with the screen reader.
+links:
+  - target: SOL-SET-LIGHTS-FULLY
+    type: criterion-of
