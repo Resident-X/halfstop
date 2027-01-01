@@ -39,8 +39,7 @@ Halfstop has switched the light, but the light hasn't answered that it is on or 
 shows what you or a call asked for. Halfstop keeps trying, and the message goes away once the light confirms.
 
 1. Look at the light. It may not be as the switch shows.
-2. Click the switch again.
-3. If the message stays, check that the light has power and is near your Mac.
+2. If the message stays, check that the light has power and is near your Mac.
 
 Lights confirm only on and off. They never confirm brightness, white or colour, so look at the light to check those.
 
@@ -158,7 +157,8 @@ This opens Halfstop only when you log in. If you quit it, open it again yourself
 - A light that you [removed](#i-want-to-remove-a-light) during the call stays as it was.
 - If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
 
-A light that you set during a call also goes back to how it was before the call, in white or colour.
+A light that you set during a call also goes back to how it was before the call, in white or colour. If it
+said "Not set" before the call, it keeps what you set.
 
 ## One of my cameras shouldn't turn on the lights
 
