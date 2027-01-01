@@ -1,0 +1,16 @@
+id: EVD-SOL-LIGHTS-COME-BACK-C3-TEST
+type: evidence
+title: test evidence for SOL-LIGHTS-COME-BACK.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T16:29:12.815007Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/ReturningTests.swift::allLightsIncludesOneThatIsAway,quittingForgetsASwitch,whatElseIsSetForAllLeavesOutOneThatIsAway
+  artifact_version: 23f8d3e995689a5eff4b437630dcbe5d101c0a1c
+attested_by: crun-877bd7dfdb17f35e
+links:
+  - target: SOL-LIGHTS-COME-BACK.C3
+    type: satisfies

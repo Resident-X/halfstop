@@ -13,7 +13,7 @@ text: |-
   - no sentence left that says a light cannot be removed, or that contradicts any of this
   - what has not been tried on real lights, said as such
   - the README still under 450 words, and the picture made with simulated lights
-  Out of scope: how lights come back, which is explained already, and trying any of this on real lights, which the task's own criteria hold.
+  Out of scope: how lights come back, which is explained already, and trying any of this on real lights, which the last criterion of this work holds.
 links:
   - target: SOL-LIGHT-CONFIRMED-AND-REMOVED
     type: criterion-of

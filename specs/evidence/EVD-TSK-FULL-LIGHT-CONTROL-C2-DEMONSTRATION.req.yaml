@@ -1,0 +1,21 @@
+id: EVD-TSK-FULL-LIGHT-CONTROL-C2-DEMONSTRATION
+type: evidence
+title: The return of real lights waits for the owner; it is shown with simulated lights only
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T16:46:11Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 9fd70d9388140339bcc709e649a3f20cbaf01aee
+external_block:
+  clearing_step: 'With no call running, the owner runs the application built by scripts/build-app with their real lights and the panel open. They take the power from one light: it is greyed within 10 seconds. They give the power back: it can be used within 10 seconds of being ready, without any action in the application. They switch off all lights while one has no power, and that one goes off when it is back. They let the Mac sleep and wake it, and then control both lights.'
+text: |
+  Not yet tried on real lights, so not confirmed. With simulated lights the tests of SOL-LIGHTS-COME-BACK pass: a light that falls silent or is lost during sleep is connected anew by itself and can be used again in time. They do not show what real lights do when they lose power, go out of range or stay connected through a sleep, nor how a real light takes being asked every 3 seconds while the panel is open.
+
+  The same run can settle the tint, which was corrected after the owner's first run: at the Green end the light should look greener and at the Magenta end more magenta, for one light and for both in one action.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C2
+    type: satisfies

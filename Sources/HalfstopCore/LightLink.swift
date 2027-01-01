@@ -75,7 +75,7 @@
     private(set) var isOn = false
     private(set) var unconfirmedSwitch: Bool?
     /// Whether the light was on when it was lost, or true once it was sent "on". Kept until the light confirms an order,
-    /// also if it is lost again, until a call sends it "off", or until `forgetPowerToRestore`.
+    /// also if it is lost again, until it is sent "off", or until `forgetPowerToRestore`.
     private(set) var powerToRestore: Bool?
     private(set) var isReachable = false
     private(set) var isNotFound = false
@@ -421,7 +421,7 @@
         } else if let on = order?.power {
             order?.power = nil
             isOn = on
-            if on { powerToRestore = true } else if order?.isSwitch != true { powerToRestore = nil }
+            powerToRestore = on ? true : nil
             bytes = LightProtocol.power(on)
         } else if let output = nextOutput {
             nextOutput = nil

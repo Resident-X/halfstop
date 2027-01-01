@@ -27,6 +27,8 @@ links:
     type: uses-term
   - target: SOL-LIGHTS-COME-BACK
     type: depends-on
+  - target: TSK-FULL-LIGHT-CONTROL.C2
+    type: derives-from
 design_question_answers:
   - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
     class: new-condition
