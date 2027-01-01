@@ -90,12 +90,13 @@ import Testing
         #expect(try window(bench).results.isEmpty && window(bench).problem == nil)
     }
 
-    // REQ-LOOK-LIGHT-RESPONSE.C1: a light tells only whether it is on. Any one level that it does not hear leads to the same
-    // figures as if it had.
+    // REQ-LOOK-LIGHT-RESPONSE.C1, .C3: a light tells only whether it is on. Any one level that it does not hear leads to the
+    // same figures as if it had, and the light returns to its own level.
     @Test func aLevelThatIsLostChangesNoFigure() throws {
+        var levels = 0
         func results(losing lost: Int?) throws -> [EffectRow] {
             let (bench, one, two) = try pair()
-            var levels = 0
+            levels = 0
             for light in [one, two] {
                 light.loses = { bytes in
                     guard bytes[1] == 0x87 else { return false }
@@ -106,11 +107,11 @@ import Testing
             start(bench)
             bench.wait(Self.long)
             expectAsBefore(one, two)
-            if let lost { #expect(levels >= lost) }
             return try window(bench).results
         }
         let all = try results(losing: nil)
-        for lost in 1...10 { #expect(try results(losing: lost) == all) }
+        #expect(levels > 10)
+        for lost in 1...levels { #expect(try results(losing: lost) == all) }
     }
 
     // REQ-LOOK-LIGHT-RESPONSE.C1: with more than one camera the user chooses. Before that it is the first that is selected for
@@ -791,16 +792,20 @@ import Testing
         expectAsBefore(one, two)
     }
 
-    // REQ-LOOK-LIGHT-RESPONSE.C2: a light that flashes to be found stops when a measurement starts, as it would change the room.
-    @Test func nothingFlashesMeanwhile() throws {
+    // REQ-LOOK-LIGHT-RESPONSE.C2: a light that flashes to be found stops when a measurement starts, as it would change the
+    // room, also when the flash began while macOS asked for the permission.
+    @Test(arguments: [CameraAccess.allowed, .notAsked]) func nothingFlashesMeanwhile(access: CameraAccess) throws {
         let light = SimulatedLight("1"), other = SimulatedLight("2")
-        let bench = try Bench([light, other], added: [ManagedLight(id: light.id, name: "A", setting: Self.low)], cameraAccess: .allowed)
+        let bench = try Bench([light, other], added: [ManagedLight(id: light.id, name: "A", setting: Self.low)], cameraAccess: access)
+        bench.pictures.asking = 1
         bench.app.panelOpened()
         bench.app.perform(.addLight)
         bench.wait(1000)
+        if access == .notAsked { start(bench) }
         bench.app.perform(.flash(other.id))
         bench.wait(300)
-        start(bench)
+        #expect(other.isOn && !isMeasuring(bench))
+        if access == .allowed { start(bench) } else { bench.wait(700) }
         bench.wait(300)
         #expect(isMeasuring(bench) && !other.isOn)
         bench.forget()

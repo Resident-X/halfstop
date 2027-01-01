@@ -44,6 +44,7 @@ private struct OwnUse {
     private let scheduler: any Scheduler
     private let situation: () -> Situation
     private let readCameras: () -> Void
+    private let stopFlashes: () -> Void
     private let borrow: ([LightID]) -> Void
     private let set: (LightID, Double, @escaping () -> Void) -> Void
     private let giveBack: () -> Void
@@ -67,13 +68,14 @@ private struct OwnUse {
     /// `borrow` notes how the lights are, and `giveBack` lets them return to that. `set` gives a light a part of the
     /// measuring level.
     init(pictures: any Pictures, scheduler: any Scheduler, situation: @escaping () -> Situation,
-         readCameras: @escaping () -> Void, borrow: @escaping ([LightID]) -> Void,
+         readCameras: @escaping () -> Void, stopFlashes: @escaping () -> Void, borrow: @escaping ([LightID]) -> Void,
          set: @escaping (LightID, Double, @escaping () -> Void) -> Void, giveBack: @escaping () -> Void,
          changed: @escaping () -> Void) {
         self.pictures = pictures
         self.scheduler = scheduler
         self.situation = situation
         self.readCameras = readCameras
+        self.stopFlashes = stopFlashes
         self.borrow = borrow
         self.set = set
         self.giveBack = giveBack
@@ -126,6 +128,7 @@ private struct OwnUse {
     private func begin() {
         let now = situation()
         guard let camera = camera(now)?.id else { return }
+        stopFlashes()  // they would change the light in the room
         let lights = now.lights.filter(\.isReachable)
         (results, isOutdated, problem, refusal) = ([], false, nil, nil)
         ownUse = OwnUse(camera: camera, said: pictures.isUsedByAnother(camera))

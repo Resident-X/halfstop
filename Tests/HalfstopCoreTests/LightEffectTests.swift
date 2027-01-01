@@ -130,6 +130,13 @@ struct LightEffectTests {
         #expect(abs((effects.last?.right ?? 0) - room.truth[2][1]) <= 0.1)
     }
 
+    // REQ-LOOK-LIGHT-RESPONSE.C1, DEC-RESPONSE-FROM-ONE-ROOM: the two are judged together for the side, as the answer may give
+    // nearly all of their light to one of them.
+    @Test func twoLightsInTheSamePlaceFavourTheSameSide() {
+        let effects = Self.exact(Self.noRoomLight, [Self.left, Self.left.map { $0 / 50 }, Self.right]).effects()
+        #expect(effects?.map(\.lights) == [.mostlyLeft, .mostlyLeft, .mostlyRight])
+    }
+
     // DEC-STARTING-LIMITS: two lights count as alike from an agreement of 0.97 on.
     @Test(arguments: [(0.24, true), (0.245, false)])
     func twoLightsThatAreNearlyAlikeAreToldApartFromTheLimitOn(apart: Double, areAlike: Bool) {

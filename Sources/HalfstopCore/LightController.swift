@@ -257,7 +257,6 @@
             measuring.open()
             openPage(action)
         case .startMeasuring:
-            for link in links.values { link.putBack() }  // a flash would change the light in the room
             measuring.start()
         case .cancelMeasuring:
             measuring.stop(nil)
@@ -546,7 +545,10 @@
                     before.setting = setting(id)
                 }
                 link.forgetPowerToRestore()
-                return link.take(before, for: .endOfCall, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
+                return link.take(before, for: .endOfCall, done: { [weak self] in
+                    if before.isOn, self?.measured.contains(id) == true { self?.takeShown(id) }  // as in `set(_:toMeasure:)`
+                    self?.updateCalls { $0.returned(id) }
+                })
             } else if note.stand == .waiting, !hasAnswered {
                 return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
             } else {
@@ -708,6 +710,7 @@
                     isHolding: calls.isHolding, isAwake: calls.mayStart)
             },
             readCameras: { [weak self] in self?.readCameras() },
+            stopFlashes: { [weak self] in self?.links.values.forEach { $0.putBack() } },
             borrow: { [weak self] in self?.borrow($0) },
             set: { [weak self] in self?.set($0, toMeasure: $1, done: $2) },
             giveBack: { [weak self] in self?.mustGiveBack = true },
