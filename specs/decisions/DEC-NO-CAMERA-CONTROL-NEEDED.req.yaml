@@ -3,7 +3,7 @@ type: decision
 category: strategic
 title: The look is held from comparisons within the picture and never depends on camera settings
 status: active
-version: 1
+version: 2
 decided_by: recorded from discussion with the owner
 text: |
   The application judges the look by comparing parts of the same picture: the face with the background, one cheek with the other, and the skin colour. It never depends on a camera setting.
@@ -20,7 +20,7 @@ rationale: |
   Moderate. The requirements do not change if the way of judging the look does.
 
   ## Consequences
-  The brightness of the face in the picture on its own is not part of the look. It is used only as a floor, so that a dark face in a dark room is not taken for a good one. The findings rest on two cameras, so other cameras still have to be tried. Colour in a dim room is untested, and automatic white balance may cancel colour changes there.
+  The brightness of the face in the picture on its own is not part of the look. It is used only as a floor, so that a dark face in a dark room is not taken for a good one. The findings rest on two cameras, so other cameras still have to be tried. In a dim room, the owner saw a new light colour stay visible on both cameras, although part of the measured change was gone once the picture had settled. DEC-CAMERA-OBSERVATION holds the finding and its conditions.
 options_considered:
   - option: Use only comparisons within the picture
     reason_rejected: ""
