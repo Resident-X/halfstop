@@ -208,10 +208,12 @@ import Testing
     enum Moment: CaseIterable { case switchedBack, aboutToBeLit, answeredAndAboutToBeLit, missedItsReturn }
 
     // DEC-SCENE-SET-BY-HAND: a light that is being switched back after a call, or is about to be lit by one, is kept as it was
-    // before. One that gets no return, as automatic lighting is off, is kept as the panel shows it.
+    // before. One that gets no return, as automatic lighting is off, is kept as the panel shows it. Shown off, it needs no
+    // setting, so no note says that it is left out, also when its setting was never known.
     @Test(arguments: Moment.allCases, [true, false]) func aLightBetweenTwoStates(moment: Moment, wasOn: Bool) throws {
         let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: wasOn)
-        let bench = try Bench.controlling([one, two], settings: [warm, blue])
+        let isNeverSet = moment == .missedItsReturn && wasOn  // it is then shown off
+        let bench = try Bench.controlling([one, two], settings: [warm, isNeverSet ? nil : blue])
         if wasOn {
             // A call then switches it off.
             bench.app.setSwitch(.light(two.id), on: false)
@@ -244,12 +246,57 @@ import Testing
             bench.wait(5000)
             #expect(bench.row(two)?.power.isOn == !wasOn)
         }
-        save(bench, "Evening")
+        bench.app.perform(.askToSaveScene)
+        #expect(try naming(bench).notes == [])
+        bench.app.nameScene("Evening")
+        bench.app.perform(.saveScene)
         let isOn = moment == .missedItsReturn ? !wasOn : wasOn
         let parts = try kept(bench)[0].parts
         #expect(parts.map(\.light) == [one.id, two.id])
         #expect(parts[0].setting == warm)
         #expect(parts[1].setting == (isOn ? blue : nil))
+    }
+
+    // DEC-SCENE-SET-BY-HAND: a light that is being switched back is kept as it was before the call, also while its "off"
+    // still waits its turn and the panel shows it on.
+    @Test func aLightWhoseSwitchBackWaitsItsTurn() throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2")
+        let bench = try Bench.controlling([one, two], settings: [warm, blue])
+        call(bench)
+        // The camera stops when it must for the hold to pass just after a routine question, so that the "off" has to wait
+        // for the spacing of commands.
+        let asked = try #require(bench.sent.last { $0.light == two.id && $0.bytes == Wire.question }).at
+        let hold = Int(Limits.hold * 1000), interval = Int(Limits.askingRegularly * 1000)
+        var stop = asked + Int(Limits.spacing * 1000) / 2 - hold
+        while stop < bench.clock.milliseconds { stop += interval }
+        bench.wait(stop - bench.clock.milliseconds)
+        bench.cameras.use(false)
+        bench.wait(hold)
+        #expect(bench.row(two)?.power.isOn == true && two.isOn)
+        save(bench, "Evening")
+        #expect(try kept(bench).map(\.parts) == [[.init(light: one.id, setting: warm), .init(light: two.id, setting: nil)]])
+        bench.wait(100)
+        #expect(!two.isOn)
+    }
+
+    // DEC-SCENE-SET-BY-HAND: the only light, on as it got no return with automatic lighting off, can be saved as it is
+    // shown, and no note says otherwise.
+    @Test func theOnlyLightMissedItsReturn() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light], settings: [blue])
+        call(bench)
+        light.loses = { $0 == Wire.off }
+        endCall(bench)
+        bench.radio.delays.answering = 0.3
+        bench.cameras.use()
+        bench.wait(50)
+        bench.app.setAutomatic(false)
+        bench.wait(5000)
+        #expect(bench.row(light)?.power.isOn == true)
+        bench.app.perform(.askToSaveScene)
+        #expect(try naming(bench).save.isEnabled && naming(bench).notes == [])
+        bench.app.perform(.saveScene)
+        #expect(try kept(bench).map(\.parts) == [[.init(light: light.id, setting: blue)]])
     }
 
     // DEC-LIGHTS-BORROWED-FOR-CALL: what the user keeps for calls counts such a light as what it is still owed.
