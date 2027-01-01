@@ -1,6 +1,6 @@
 /// One light as the radio sees it: its connection, its power, the commands waiting for it, and its flashing.
 ///
-/// Six things have one place each, whatever asks for them:
+/// Seven things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
 ///   holds brightness, white and colour back from a light that is off.
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
@@ -12,6 +12,8 @@
 ///   there is one, the light is shown as switched so, whatever it answers.
 /// - `powerToRestore` is what a light set by hand during a call is switched to if the user has not switched it. It is
 ///   kept apart from the user's switch, as it ends with the call. While it is carried out, the light is shown so.
+/// - `settleConfirming` is the only place that times how long a switch goes unconfirmed. A switch sent again keeps its
+///   time, a newer one starts its own, and a flash is no such switch.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it, and
 ///   one that stays connected but does not answer is let go to be connected anew.
 @MainActor final class LightLink {
@@ -40,8 +42,23 @@
         /// Not sent yet.
         var power: Bool?
         var output: Output?
+        /// The light has answered the opposite since it was sent this.
+        var isContradicted = false
 
         var isSent: Bool { power == nil && output == nil }
+    }
+
+    /// A switch that the light has not confirmed yet.
+    private struct Confirming {
+        let state: LightState
+        let isSwitch: Bool
+        let timer: any Cancellable
+        var isLate = false
+
+        /// Whether an order only goes on with what is being timed.
+        func isSame(as order: Order) -> Bool {
+            order.isSwitch ? state.isOn == order.state.isOn : !isSwitch && state == order.state
+        }
     }
 
     private struct FirstQuestion {
@@ -90,10 +107,15 @@
     private var nextQuestion = false
     private var pause: (any Cancellable)?
     private var lastOutput: Output?
+    /// An order was given up before the light confirmed it, so its next answer tells whether it is on.
+    private var isInDoubt = false
+    /// The newest value set since then. The light gets it if it answers that it is on.
+    private var outputIfOn: Output?
 
     private var flash: Flash?
     private var order: Order?
     private var firstQuestion: FirstQuestion?
+    private var confirming: Confirming?
 
     init(id: LightID, radio: any Radio, scheduler: any Scheduler,
          changed: @escaping () -> Void, trouble: @escaping (Trouble) -> Void, ready: @escaping () -> Void,
@@ -113,6 +135,9 @@
     var isAnswering: Bool { phase == .joined && !isReachable }
     /// Nothing waits to be sent or confirmed, and the last command has had its time.
     var isSettled: Bool { flash == nil && order == nil && nextPower == nil && nextOutput == nil && pause == nil }
+    /// The light has had its time to confirm that it is on or off, and has not.
+    var isUnconfirmed: Bool { isConfirming && confirming?.isLate == true }
+    private var isConfirming: Bool { isReachable && (order != nil || unconfirmedSwitch != nil) }
     /// Nothing holds on to this light any more.
     var isIdle: Bool { !isManaged && flash == nil && phase == .apart }
 
@@ -124,6 +149,7 @@
         unconfirmedSwitch = on
         isOn = on
         flash?.wasOn = on
+        stopConfirming()
         if flash == nil { sendSwitch() } else { sendPutBack() }
     }
 
@@ -145,24 +171,29 @@
     /// Something else decides from now on whether the light is on.
     func forgetSwitch() {
         unconfirmedSwitch = nil
-        if order?.isSwitch == true { order = nil }
+        if order?.isSwitch == true { giveUpOrder() }
     }
 
     /// The light stays as it is, unless the user has switched it.
     func forgetPowerToRestore() {
         powerToRestore = nil
-        if order?.isSwitch == true, unconfirmedSwitch == nil { order = nil }
+        if order?.isSwitch == true, unconfirmedSwitch == nil { giveUpOrder() }
     }
 
     func take(_ output: Output) {
         guard isReachable else { return }
-        nextOutput = output
+        if isInDoubt {
+            if outputIfOn == nil { nextQuestion = true }
+            outputIfOn = output
+        } else {
+            nextOutput = output
+        }
         sendNext()
     }
 
     /// The end of a drag: sends its last value, unless that is what the light has or is about to get.
     func takeLast(_ output: Output) {
-        if (nextOutput ?? lastOutput) != output { take(output) }
+        if (outputIfOn ?? nextOutput ?? lastOutput) != output { take(output) }
     }
 
     func askPower() {
@@ -196,13 +227,15 @@
 
     /// Stops asking and trying for a call. What was sent stays sent.
     func dropOrder() {
-        if order?.isSwitch != true { order = nil }
+        if order?.isSwitch != true { giveUpOrder() }
         firstQuestion?.timer.cancel()
         firstQuestion = nil
     }
 
     private func begin(_ new: Order) {
+        if confirming?.isSame(as: new) == false { stopConfirming() }
         order = new
+        endDoubt()
         olderQuestions += newerQuestions
         newerQuestions = 0
         sendOrder()
@@ -221,6 +254,35 @@
         askAgain?.cancel()
         nextQuestion = true
         sendNext()
+    }
+
+    /// The light is shown as it next answers. Unless it was last known to be on, no value is sent to it before that.
+    private func giveUpOrder() {
+        guard let order else { return }
+        isInDoubt = !order.state.isOn || order.isContradicted
+        self.order = nil
+    }
+
+    private func endDoubt() {
+        isInDoubt = false
+        outputIfOn = nil
+    }
+
+    /// Called once everything that happens at one moment is done, as a switch may be given up and taken up again in it.
+    func settleConfirming() {
+        guard isConfirming else { return stopConfirming() }
+        guard confirming == nil, let state = order?.state ?? unconfirmedSwitch.map({ LightState(isOn: $0) }) else { return }
+        confirming = Confirming(
+            state: state, isSwitch: order?.isSwitch != false,
+            timer: scheduler.after(Limits.confirming) { [weak self] in
+                self?.confirming?.isLate = true
+                self?.changed()
+            })
+    }
+
+    private func stopConfirming() {
+        confirming?.timer.cancel()
+        confirming = nil
     }
 
     private func endFirstQuestion() {
@@ -281,9 +343,9 @@
         guard newerQuestions > 0 else { return }
         newerQuestions -= 1
         // An order that the light contradicts is sent again in its time.
-        if order == nil || order?.state.isOn == on { askRegularly() }
+        if order == nil || order?.state.isOn == on { askRegularly() } else { order?.isContradicted = true }
         let wasReachable = isReachable
-        isOn = unconfirmedSwitch ?? (order?.isSwitch == true ? order?.state.isOn : nil) ?? on
+        isOn = unconfirmedSwitch ?? order?.state.isOn ?? on  // as asked until confirmed, so that nothing flickers
         isReachable = true
         isNotFound = false
         looking?.cancel(); looking = nil
@@ -298,8 +360,12 @@
                 nextQuestion = false
                 powerToRestore = nil
                 if order.isSwitch { unconfirmedSwitch = nil }
+                stopConfirming()
                 order.done()
             }
+            if let output = outputIfOn, on { nextOutput = output }
+            endDoubt()
+            sendNext()
             endFirstQuestion()
             if !wasReachable { ready() }
         }
@@ -317,10 +383,28 @@
         lastOutput = nil
         order = nil
         dropOrder()
+        endDoubt()
+        stopConfirming()
         if flash?.stage == .flashing { putBack() }
     }
 
     // MARK: Connecting and letting go
+
+    /// The user has removed the light. From here on it is sent nothing and stays as it is, also in the middle of a flash or
+    /// of a switch, and nothing is remembered of it (DEC-REMOVED-LIGHT).
+    func forget() {
+        stopFlashTimer()
+        flash = nil
+        isManaged = false
+        lostContact()  // also where there was no connection to let go
+        unconfirmedSwitch = nil
+        powerToRestore = nil
+        isOn = false
+        isNotFound = false
+        formerName = nil
+        looking?.cancel(); looking = nil
+        pause?.cancel(); pause = nil
+    }
 
     private var isWanted: Bool { isManaged || flash != nil }
 

@@ -116,6 +116,18 @@ enum Texts {
         Not found. Check that it's switched on and near this Mac, and that the Neewer app on your phone isn't using it.
         """
     static let waitingForBluetooth = "Waiting for Bluetooth"
+    static let unconfirmed = "Hasn't confirmed on or off yet"
+    static func unconfirmed(_ light: String) -> String { "\(light) hasn't confirmed on or off yet" }
+    static func notConfirmed(_ isOn: Bool) -> String { "\(isOn ? switchedOn : switchedOff), not confirmed yet" }
+    static let confirmOnlyOnAndOff = "Your lights confirm only on and off, not brightness or colour."
+    static let askToRemove = "Remove…"
+    static func removeQuestion(_ light: String) -> String {
+        "Remove \(light)? The light stays as it is now, and Halfstop leaves it alone."
+    }
+    static let remove = "Remove"
+    static func remove(_ light: String) -> String { "Remove \(light)" }
+    static let cancel = "Cancel"
+    static func spokenCancelRemoving(_ light: String) -> String { "Cancel, do not remove \(light)" }
     static let match = "Match"
     static let spokenMatch = "Match the brightness of all lights"
     static let whiteOrColour = "White or colour"

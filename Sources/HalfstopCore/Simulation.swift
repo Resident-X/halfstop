@@ -183,7 +183,11 @@
     public func disconnect(_ id: LightID) {
         wanted.remove(id)
         light(id)?.isConnected = false
-        later(delays.leaving) { $0.onEvent?(.disconnected(id)) }
+        later(delays.leaving) { radio in
+            radio.onEvent?(.disconnected(id))
+            // It is heard again once it is let go, as real lights are while a search runs.
+            if let light = radio.light(id), !radio.wanted.contains(id) { radio.announce(light) }
+        }
     }
 
     public func send(_ bytes: [UInt8], to id: LightID) {

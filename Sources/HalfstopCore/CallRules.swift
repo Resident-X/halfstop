@@ -148,6 +148,12 @@ struct CallRules {
 
     mutating func returned(_ light: LightID) { kept.notes.removeAll { $0.light == light } }
 
+    /// The light is no longer managed. With the last one the call is over, as nothing is left of it.
+    mutating func removed(_ light: LightID) {
+        returned(light)
+        if !isRunning { isHolding = false }
+    }
+
     private func isSelectedInUse(_ cameras: [Camera]) -> Bool {
         cameras.contains { $0.isInUse && isSelected($0.id) }
     }
