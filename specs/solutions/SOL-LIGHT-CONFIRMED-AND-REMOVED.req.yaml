@@ -15,7 +15,7 @@ text: |
   - While a switch is unconfirmed, the light is shown as the switch asked, also when it answers the opposite, so that nothing flickers with each repeat.
   - The words and the remove button share one line under the name of the light. The line is always there, so nothing below it moves when the words come and go. The row for all lights says nothing of its own.
   - The question before a removal opens in the row of the light. The controller holds which light is asked about, for one light at a time.
-  - A removal is one step in the controller: what the user is moving is dropped without being sent, the light, its part in a call and the news about it are forgotten, the settings are saved, and the connection is told to forget everything and let go. The rules of a call in Sources/HalfstopCore/CallRules.swift gain the forgetting of one light.
+  - A removal is one step in the controller: what the user is moving is dropped without being sent, the light, its part in a call and the news about it are forgotten, the settings are saved, and the connection is told to forget everything and let go. The rules of a call in Sources/HalfstopCore/CallRules.swift gain the forgetting of one light. The picture in docs/images/panel.png is made again.
   - The simulated radio learns to report a light again once it is let go while a search runs, as real lights do.
 
   Left out: a second connection object for a removed light, as two would share one light; a system dialog, as it would close the panel; timing in the view, which has no clock to inject.

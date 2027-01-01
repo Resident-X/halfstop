@@ -7,11 +7,11 @@ measurement_type: binary
 verification: test
 text: |
   Offer one quiet action for each light that removes it, in every state of the light, after a confirmation in the panel that names the light and says that it stays as it is. The safe answer comes first and is the one the keyboard is on. Use the existing step that lets go of a light. With simulated lights and injected time, tests show:
-  - nothing changed when the user does not confirm: by the safe answer, by closing the panel, by asking about another light, or because the computer sleeps or the application quits; the question staying open while the light is lost or found, Bluetooth changes, or a call starts or ends
-  - nothing more sent to a removed light from the confirmation on, whatever state it is in: reachable, connecting, away, silent, being let go, being moved by itself or with all lights, flashing or being put back after a flash, lit for a call, set by hand during a call, held after a call, owed its return, or with a switch not confirmed
+  - nothing changed when the user does not confirm: by the safe answer, by closing the panel, by asking about another light, or because the computer sleeps or the application quits; the question, with the controls of the light still shown below it, staying open while the light is lost or found, Bluetooth changes, or a call starts or ends
+  - nothing more sent to a removed light from the confirmation on, until the user finds it again and flashes or adds it, whatever state it is in: reachable, connecting, away, silent, being let go, being moved by itself or with all lights, being put back after a flash, lit for a call, set by hand during a call, held after a call, owed its return, or with a switch not confirmed
   - the connection to the light let go, so that another owner can use it, and not made again when the light or Bluetooth comes back
   - the light still removed after a restart
-  - the other lights, the proportion between them and a running call unaffected, also when the brightest is removed while all lights are being moved
+  - the other lights, the proportion between them and a running call unaffected, also when the brightest is removed while all lights are being moved: the movement goes on for the others without a jump, and a control that is no longer shown takes no more values
   - sleep and quitting not held up by a removed light
   - a removed light found and added again like any new light, also while a search is running or its connection is still being let go, with nothing remembered of its name, values, proportion, switches or call
   - the panel as before the first light was added once the last light is removed, also during a call or just after one, and the next light added then taking part in the next call like any other; the choices about calls, cameras and opening after login kept, as they are the user's and not the light's

@@ -6,7 +6,7 @@ status: active
 version: 1
 decided_by: delegate of the owner
 text: |
-  A light that the user removes stays as it is at that moment, on or off. From the user's confirmation on, the application sends it nothing, and forgets everything about it.
+  A light that the user removes stays as it is at that moment, on or off. From the user's confirmation on, the application forgets everything about it and sends it nothing, unless the user finds it again as a new light.
 
   - This holds also where the application would otherwise change the light back: a light lit for a call or owed its return stays lit, and a light whose flash is not finished stays as the flash left it. This is the one exception to putting a flash back.
   - A command that the computer had already handed to Bluetooth cannot be called back.
