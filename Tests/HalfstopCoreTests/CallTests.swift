@@ -841,6 +841,19 @@ import Testing
         #expect(bench.commands(to: light) == (isAway ? [Wire.off] : []))
     }
 
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light that the user has switched before the call could light it is owed nothing by it.
+    @Test func aSwitchBeforeItIsLitLeavesNothingOwed() throws {
+        let (bench, light, _) = try pair()
+        bench.radio.move(light, inRange: false)
+        bench.wait(1000)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setSwitch(.all, on: false)
+        bench.cameras.use(false)
+        bench.wait(11_000)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).calls?.notes == [])
+    }
+
     enum Ending: CaseIterable { case holdPasses, sleep, quit }
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C5: the control for all lights, held when a call ends, or when the computer sleeps or the
