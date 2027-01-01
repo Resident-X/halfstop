@@ -1,0 +1,22 @@
+id: EVD-SOL-SET-LIGHTS-FULLY-C5-DEMONSTRATION
+type: evidence
+title: The keyboard check waits for a person; the controls answered to simulated key presses
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T11:30:00Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 0b0b7d7c849f5c29f4c6b963d611dd43ec6f6016
+external_block:
+  clearing_step: 'Someone runs the application built by scripts/build-app with --simulated, adds both lights, turns on the Mac''s keyboard navigation and uses only the keyboard: choose White and Colour, set tint, colour and strength for one light and for all, make the brightness differ and use Match, and see that the whole panel fits the screen.'
+text: |
+  Tried without a person, and not yet confirmed by one. The Mac was locked, so key presses were fed to the panel from inside a scratch copy of the application, with keyboard navigation assumed on there and two simulated lights named Left and Right. No real key, screen or light was involved.
+  Seen: Tab and Shift-Tab went through the switch, brightness, White or Colour and the controls below it, for all lights and then for each one, in the order shown. The arrow keys and Space chose White and Colour for one light and for both. The arrow keys set brightness, warmth, tint, colour and strength for one light and for both. Tint stopped at Neutral, in steps of 5. The focus stayed on White or Colour when the panel changed height. The panel was at most 673 points high with two lights, and fitted the screen of that Mac.
+  Not shown: Match, as the scratch copy could not reach buttons by keyboard, and anything a person would see or feel.
+  Met apart from that run: Tests/HalfstopCoreTests/WhiteAndColourTests.swift::whatTheNewControlsSay,aColourHasAName,theArrowKeysReachANeutralTint show what the screen reader is given, and two independent reviews found that the README, its picture and the help say what this version does in the words on screen.
+links:
+  - target: SOL-SET-LIGHTS-FULLY.C5
+    type: satisfies
