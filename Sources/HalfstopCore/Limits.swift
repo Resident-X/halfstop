@@ -66,4 +66,31 @@ public enum Limits {
     /// A light that has not confirmed what a call or its end asked of it is sent it again after this time: a judged value,
     /// longer than an answer takes, and short enough for three tries while sleep or quitting waits.
     public static let tryingAgain: Double = 0.4
+
+    // Measuring what each light does. All of it is from DEC-STARTING-LIMITS, unless it says otherwise.
+
+    /// How far a light's share of the light on a side of the face may be wrong, for it to be given at all.
+    public static let shareTolerance = 0.1
+    /// How much of the brightness of a picture one steady room may leave unexplained.
+    public static let unexplained = 0.06
+    /// What the half level may really be, as lights do not dim exactly as told.
+    public static let halfLevels = [0.45, 0.55]
+    /// How far the camera may have moved its exposure, compared with how far it seems to have.
+    public static let exposureFreedoms = [0.3, 3]
+    /// With three or more lights, two whose patterns agree to more than this cannot be told apart.
+    public static let likeness = 0.97
+    /// A light with less than this share of the light on a side does nothing that is worth a word there: a judged value, the
+    /// same as the tolerance, as less cannot be told from nothing.
+    public static let noticeableShare = 0.1
+    /// A light favours a side that gets this much more of it than the other: a judged value.
+    public static let favouredSide = 1.25
+    /// A face that has moved by more than this, or changed in size by more than that, of the distance between the eyes.
+    public static let moving = 0.35
+    public static let resizing = 0.15
+    /// A face is not looked for where its place is darker than this, or than this part of the background.
+    public static let darkestFace = 0.02
+    public static let darkestAgainstBackground = 0.25
+    /// A part is too bright to be read if more than this of it is as bright as the camera can show: a judged value, which
+    /// leaves room for a shine on the skin.
+    public static let clipped = 0.05
 }
