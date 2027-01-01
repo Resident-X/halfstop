@@ -1,20 +1,20 @@
 # Halfstop
 
 Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. You
-can also set their brightness, white and colour by hand.
+can also set them by hand.
 
 <img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white light, an orange light, controls for both together, and a switch for calls.">
 
-*The panel with two simulated lights.*
+*Two simulated lights.*
 
 ## What it works with
 
 Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
-Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26, colour included.
+Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
 
-**Not tried yet:** a call with real lights, tint since its direction was corrected, the original TL97C, and macOS 14
-and 15.
+**Not tried yet:** real lights on a call or coming back after a loss, tint since its direction was corrected, the
+original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -39,27 +39,26 @@ open dist/Halfstop.app
 
 ## On a call
 
-When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K, like daylight. Ten seconds after the
+When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K. Ten seconds after the
 camera stops, or when your Mac sleeps or you quit, they go back to how they were.
 
-To stop this, switch off **Turn on lights for calls**. To ignore a camera, deselect it under **Cameras**.
+To stop this, switch off **Turn on lights for calls**.
 
 ## Set your lights
 
 - Choose **White** for warmth and tint, or **Colour** for colour and strength.
 - **All Lights** sets them together, and dims them in proportion.
-- Click **Match** to make all lights as bright as the brightest.
+- Press Control-Shift-Command-L to open or close the panel.
 
-## Open it from the keyboard
+If a light is greyed out, Halfstop can't reach it. It comes back by itself with the values shown. If it is off, it stays
+off, unless a call needs it or you switched it in Halfstop meanwhile.
 
-Press Control-Shift-Command-L in any application to open or close the panel.
-
-If something doesn't work, see [Help](docs/HELP.md).
+If this or anything else doesn't work, see [Help](docs/HELP.md).
 
 ## Limits
 
 - The Neewer app on your phone can't use a light while Halfstop is running.
-- You can't remove or rename a light yet, or change the keyboard shortcut or the light for calls. There are no effects.
+- You can't remove or rename a light yet, or change the shortcut or the light for calls. There are no effects.
 
 ## Privacy
 
@@ -68,8 +67,8 @@ permission, and doesn't use the internet.
 
 ## Development
 
-`scripts/check` runs every check, and `scripts/build-app` says how to run Halfstop with simulated lights. `specs/` holds
-the plan, and [AGENTS.md](AGENTS.md) explains how changes are made.
+`scripts/build-app` says how to run Halfstop with simulated lights. [AGENTS.md](AGENTS.md) explains how changes are
+made.
 
 Halfstop builds on what [NeewerLite](https://github.com/keefo/NeewerLite) and
 [Neewer-Bridge](https://github.com/Fohdeesha/Neewer-Bridge) learned about these lights.
