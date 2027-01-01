@@ -23,7 +23,7 @@ The stack is native Swift, tested with Swift Testing. Rows marked *open* are fil
 | **Targeted test run**: how to run named tests only, with a time limit | Test discipline; prompts 2, 3 and 5 | `scripts/check test --filter <name>`, run with a time limit |
 | **Slow tests**: how they are marked, left out of a build, and run by name | Test discipline 1; the shared preamble | No test is marked slow, so the whole suite counts as fast |
 | **Race or repetition run** for concurrent code | Prompt 2 | Skip it and say so |
-| **Test declaration form** (`TEST_DECL` in `references/preflight.py`) | Test discipline 2 | *open*: a Swift Testing test is `@Test func name()`, with an optional display name. Until `TEST_DECL` holds that form, the pre-flight accepts any cited name that occurs in the cited file |
+| **Test declaration form** (`TEST_DECL` in `references/preflight.py`) | Test discipline 2 | A Swift Testing function, `@Test func name()`, with or without arguments to `@Test`; for `scripts/test-app`, a shell function, `name() {`. The pre-flight refuses any other occurrence of a cited name |
 | **Pure core**: which modules hold control and colour logic, and which import them | Test discipline 1; the shared preamble | Read it from the code |
 | **Pull request checks** and a **daily verification of `main`** (`task check:daily`) | Step 6 | `.github/workflows/check.yml` runs `scripts/check` on every pull request. There is no daily run |
 

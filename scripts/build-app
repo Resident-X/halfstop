@@ -1,0 +1,42 @@
+#!/bin/sh
+# Builds Halfstop into dist/Halfstop.app. Needs only Apple's command line tools.
+#   build-app                       signed with this Mac's own identity (see scripts/sign-app)
+#   build-app --without-identity    signed without one; macOS then asks for Bluetooth again after each build
+#   build-app --output FOLDER       into another folder
+# To try it without a light, start it with simulated ones. It then says so, and keeps its settings apart:
+#   dist/Halfstop.app/Contents/MacOS/Halfstop --simulated
+# Instead of --simulated, one of these starts with Bluetooth in another state:
+#   --simulated=not-asked  --simulated=reset  --simulated=declined  --simulated=off
+set -eu
+source="$(cd "$(dirname "$0")/.." && pwd)"
+output="$source/dist"
+without=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --without-identity) without=--without-identity ;;
+    --output) output="${2:?which folder?}"; shift ;;
+    *) sed -n '2,/^set/{/^#/p;}' "$0" >&2; exit 2 ;;
+  esac
+  shift
+done
+mkdir -p "$output"
+output="$(cd "$output" && pwd)"
+cd "$source"
+
+# A build folder of its own, so that it can run beside the tests.
+set -- -c release --product Halfstop --scratch-path .build/app
+swift build "$@"
+# Put together beside its place, so that a build that fails leaves the last good application alone.
+new="$(mktemp -d "$output/.new.XXXXXX")"
+trap 'rm -rf "$new"' EXIT
+trap 'exit 1' HUP INT TERM
+app="$new/Halfstop.app"
+mkdir -p "$app/Contents/MacOS"
+cp App/Info.plist "$app/Contents/"
+cp "$(swift build "$@" --show-bin-path)/Halfstop" "$app/Contents/MacOS/"
+# shellcheck disable=SC2086 # empty means no option
+scripts/sign-app $without "$app"
+codesign --verify --strict "$app"
+rm -rf "$output/Halfstop.app"
+mv "$app" "$output/"
+echo "built $output/Halfstop.app"

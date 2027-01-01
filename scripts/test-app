@@ -1,0 +1,83 @@
+#!/bin/sh
+# Tests the finished application's access to the Mac, and that its signature lasts from one build to the next.
+#   test-app APP        the access of a built application
+#   test-app signing    signing, with a throwaway identity in a temporary folder
+# The user's own identity and keychains are never touched.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+failed=0
+fail() { echo "test-app: $*" >&2; failed=1; }
+
+access_of() {
+  codesign -d --entitlements - --xml "$1" 2>/dev/null | plutil -convert xml1 -o - - |
+    sed -n '/<key>/,$p' | tr -d '\t\n' | sed 's/<key>/\
+/g' | sed -n 's|</key>| |p' | sed 's|</dict></plist>||' | sort
+}
+
+# DEC-SANDBOX: the application runs in the sandbox, and Bluetooth is all it may use.
+access_is_bluetooth_and_nothing_else() {
+  expected='com.apple.security.app-sandbox <true/>
+com.apple.security.device.bluetooth <true/>'
+  [ "$(access_of "$1")" = "$expected" ] || fail "the application may use something else than Bluetooth, or not Bluetooth: $(access_of "$1")"
+}
+
+program() { # name, an existing small program that stands for one version of Halfstop
+  mkdir -p "$work/$1.app/Contents/MacOS"
+  cp "$here/../App/Info.plist" "$work/$1.app/Contents/"
+  cp "$2" "$work/$1.app/Contents/MacOS/Halfstop"
+}
+requirement() { codesign -d -r- "$1" 2>/dev/null | sed -n 's/^designated => //p'; }
+
+# DEC-LOCAL-SIGNING-IDENTITY: two builds carry the same requirement, by which macOS knows an application again. They
+# are signed at the same moment, as by two copies of the source, when there is no identity yet.
+two_builds_are_the_same_application_to_macos() {
+  program one /usr/bin/true; program two /usr/bin/false
+  "$here/sign-app" "$work/one.app" 2>"$work/one" & first=$!
+  "$here/sign-app" "$work/two.app" 2>"$work/two"; second=$?
+  wait "$first" && [ "$second" = 0 ] || { fail "signing failed"; cat "$work/one" "$work/two" >&2; return; }
+  cmp -s "$work/one.app/Contents/MacOS/Halfstop" "$work/two.app/Contents/MacOS/Halfstop" && fail "the two programs are the same"
+  case "$(requirement "$work/one.app")" in
+    *'certificate leaf = H"'*) ;; *) fail "not signed with an identity: $(requirement "$work/one.app")" ;; esac
+  [ "$(requirement "$work/one.app")" = "$(requirement "$work/two.app")" ] || fail "the two builds differ to macOS"
+  access_is_bluetooth_and_nothing_else "$work/one.app"
+  [ "$(stat -f %Lp "$HALFSTOP_SIGNING_FOLDER")" = 700 ] || fail "others can open the folder of the identity"
+  [ -z "$(find "$HALFSTOP_SIGNING_FOLDER" -type f -perm +077)" ] || fail "others can read a file of the identity"
+  [ -z "$(find "$HALFSTOP_SIGNING_FOLDER" -name key -o -name '*.p12' -o -name lock -o -name making)" ] || fail "something was left behind"
+}
+
+# DEC-LOCAL-SIGNING-IDENTITY: an identity that exists and cannot be used stops the build, and is not made again.
+an_unusable_identity_stops_the_build() {
+  for damage in password signing.keychain-db; do
+    kept="$HALFSTOP_SIGNING_FOLDER/identity/$damage"
+    cp "$kept" "$work/kept"; echo damaged >"$kept"
+    program broken /usr/bin/true
+    unsigned="$(shasum "$work/broken.app/Contents/MacOS/Halfstop")"
+    "$here/sign-app" "$work/broken.app" 2>/dev/null && fail "signed with a damaged $damage"
+    [ "$unsigned" = "$(shasum "$work/broken.app/Contents/MacOS/Halfstop")" ] || fail "signed in another way with a damaged $damage"
+    [ "$(cat "$kept")" = damaged ] || fail "the damaged $damage was replaced"
+    cp "$work/kept" "$kept"
+  done
+}
+
+# DEC-LOCAL-SIGNING-IDENTITY: where no identity can be made, the build is signed without one and says what that means.
+without_an_identity_the_build_says_so() {
+  program plain /usr/bin/true
+  HALFSTOP_SIGNING_FOLDER=/dev/null/none "$here/sign-app" "$work/plain.app" 2>"$work/said" || fail "not signed without an identity"
+  grep -q "ask for Bluetooth again" "$work/said" || fail "did not say that macOS will ask again"
+  access_is_bluetooth_and_nothing_else "$work/plain.app"
+}
+
+if [ "${1:-}" = signing ]; then
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  trap 'exit 1' HUP INT TERM
+  export HALFSTOP_SIGNING_FOLDER="$work/a signing folder"
+  before="$(security list-keychains; security default-keychain 2>&1)"
+  two_builds_are_the_same_application_to_macos
+  an_unusable_identity_stops_the_build
+  without_an_identity_the_build_says_so
+  [ "$before" = "$(security list-keychains; security default-keychain 2>&1)" ] || fail "the user's keychain settings changed"
+else
+  access_is_bluetooth_and_nothing_else "${1:?which application?}"
+fi
+exit $failed
