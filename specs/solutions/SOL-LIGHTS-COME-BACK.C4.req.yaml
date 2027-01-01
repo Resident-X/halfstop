@@ -1,0 +1,19 @@
+id: SOL-LIGHTS-COME-BACK.C4
+type: criterion
+title: A call and a light that comes back do not get in each other's way
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Hold the rules for a returning light together with those of a call, for every light that is lost or found while the lights are on for a call or after it. With simulated lights, a simulated camera and injected time, tests show:
+  - a light that the call has lit, and one still to be lit, taking the call setting on its return, switched on, also if it says it is off
+  - a light that the user has set by hand during the call taking what the user chose on its return, and switched on or off accordingly
+  - a switch for all lights during the call counting as set by hand for every light, also one that is away, which is switched accordingly on its return and not lit for the call again
+  - the rules for outside a call applying to a returning light once automatic lighting has been switched off
+  - a light that comes back after the call and is still owed its return getting that and nothing else, unless the user has switched it since, also by switching all lights, in which case the user's switch counts
+  - no light switched twice or changed back and forth because a call starts or ends while it is coming back
+  Out of scope: when a call starts and ends and what the call setting is, which the work on switching for a call holds, and adjusting the lights during a call.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of

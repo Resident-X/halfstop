@@ -1,0 +1,25 @@
+id: SOL-LIGHTS-COME-BACK.C2
+type: criterion
+title: A light that comes back takes what was last chosen for it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Extend the one way in which a call's setting is already sent and repeated until the light confirms it, so that it also carries the user's switches and what a returning light takes. Add no second way to send beside it. Give every light that was lost and is reached again, outside a call, what was last chosen for it, without the user doing anything and without switching it by its return alone. With simulated lights and injected time, tests show:
+  - whether the light is on taken from the light, as someone may have used its own switch
+  - a light that says it is on taking the white or colour and the brightness shown for it, also if these were other values when it was lost
+  - a light that says it is off staying off and sent nothing, and taking the values shown when it is next switched on
+  - a light for which no values are shown sent nothing
+  - a switch of one light that it had not confirmed when it was lost carried out on its return, on as well as off
+  - a light reached for the first time since the application opened sent nothing but the question whether it is on, unless the user has switched all lights meanwhile
+  - all of this also after Bluetooth was off and on again, and after the computer has slept
+  - the light taking part in the brightness for all lights again in the proportion already decided for a returning light, with no other light changed by its return
+  - after every switch the user makes, for one light or for all, the light asked, and the switch repeated until the light says that it is on or off accordingly
+  - a newer switch replacing an older one that is not confirmed, so that only the newer one is repeated
+  - an older answer that was on its way when the user switched changing nothing, neither what is shown nor what is sent
+  - a change of brightness, white or colour made while a switch is not confirmed still reaching the light, with the last value
+  Out of scope: telling the user about a switch that is not confirmed, removing a light, scenes and effects, which do not exist yet, and keeping a brightness that was changed at the light itself, which the application cannot see.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of
