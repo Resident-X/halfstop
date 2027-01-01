@@ -10,7 +10,7 @@ text: |
 
   - This holds also where the application would otherwise change the light back: a light lit for a call or owed its return stays lit, and a light whose flash is not finished stays as the flash left it. This is the one exception to putting a flash back.
   - A command that the computer had already handed to Bluetooth cannot be called back.
-  - The question is asked in the panel, in the place of the light, and says that the light stays as it is. It can be asked in every state of the light. Closing the panel answers it with no.
+  - The question is asked in the panel, in the row of the light, and says that the light stays as it is. It can be asked in every state of the light. Closing the panel answers it with no.
   - The other lights keep their settings and their part of a call. If the removed light was the only one the user had kept on for calls, the others stay off on calls, and the panel names them as before.
   - The user's choices about calls, cameras and opening after login stay when the last light goes.
   - A light that is added again is a new light.
