@@ -11,8 +11,9 @@ switch, dim and warm them by hand.
 
 Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
-**Not tried yet:** this app has not controlled a real light so far. A test program has controlled two TL97C-2 lights
-from a Mac. The original TL97C and any macOS but 26 are untried too. Halfstop isn't connected with Neewer.
+Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
+
+**Not tried yet:** the original TL97C, and any macOS but 26. Halfstop isn't connected with Neewer.
 
 ## Build and open it
 

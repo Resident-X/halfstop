@@ -1,0 +1,17 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C5-DEMONSTRATION
+type: evidence
+title: The panel could not be opened from the keyboard; the rest was done by keyboard
+status: active
+version: 1
+result: fail
+method: demonstration
+observed_at: "2027-01-01T06:44:02Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 7dbaa4107ad7125c308fd7ca3ecaa36108709daa
+text: |-
+  The owner used simulated lights on macOS 26.6.2 with keyboard navigation turned on. Not met: the panel could not be opened from the keyboard. The system shortcut for the status menus highlighted a menu bar icon, but the arrow keys still went to the application in front. The same happened with Halfstop closed, so Halfstop is not the cause. Met, by the owner's report, with the panel opened by mouse: flash, name and add two lights, switch, dim and warm one, switch and dim both, and quit. One arrow key press moved brightness by about 5 percent and warmth by about 300 kelvin. The runs for a permission not asked for, reset and declined, and for Bluetooth off, matched what the steps described. With Bluetooth off, Add a Light only turned into Done, which the owner found unclear.
+links:
+  - target: SOL-FIRST-LIGHT-APP.C5
+    type: satisfies

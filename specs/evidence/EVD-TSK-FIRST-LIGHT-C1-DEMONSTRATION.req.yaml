@@ -1,0 +1,17 @@
+id: EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION
+type: evidence
+title: 'Hardware-tested: the owner added and controlled real lights from the application'
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T06:30:00Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 7dbaa4107ad7125c308fd7ca3ecaa36108709daa
+text: |-
+  Hardware-tested. The owner built and opened the application, and followed the written steps on two real lights: allow Bluetooth, flash each light, name and add them, use the switch, brightness and warmth for a minute while watching for dropouts, control a light with another application in front, then quit, reopen and control it again. They reported that these steps worked. The time is approximate. They also saw that All Lights shows the average when two lights differ, and sets both to one value when moved, as SOL-FIRST-LIGHT-APP describes; they expected the ratio between the lights to be kept.
+links:
+  - target: TSK-FIRST-LIGHT.C1
+    type: satisfies
