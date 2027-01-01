@@ -37,8 +37,11 @@ import Testing
         bench.app.panelOpened()
         #expect(try login(bench).offer == nil)
         bench.app.perform(.finishAdding)
-        #expect(try login(bench).offer != nil)
+        let offer = try #require(login(bench).offer)
         #expect(bench.login.status == .off)
+        // OBL-ACCESSIBLE-CONTROLS.C1: the screen reader says what each answer is to, and that none is given yet.
+        #expect([offer.accept, offer.decline].allSatisfy { $0.spokenName.lowercased().contains("after login") })
+        #expect([offer.accept, offer.decline].map(\.spokenValue) == ["Not chosen yet", "Not chosen yet"])
     }
 
     // REQ-AVAILABLE-AFTER-LOGIN.C2, DEC-OPEN-AFTER-LOGIN: a user who has lights already is offered it too. Closing the
