@@ -396,12 +396,10 @@
         stopFlashTimer()
         flash = nil
         isManaged = false
-        lostContact()  // also where there was no connection to let go
         unconfirmedSwitch = nil
         powerToRestore = nil
         isOn = false
         isNotFound = false
-        formerName = nil
         looking?.cancel(); looking = nil
         pause?.cancel(); pause = nil
     }
