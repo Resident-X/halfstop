@@ -47,7 +47,7 @@ public final class Guide {
   private func lead() throws {
     desk.say(
       "This guide finds out whether looking at your camera disturbs a video call.\n"
-        + "You need a second device, such as a phone, one external camera, and a light whose colour you can change.\n"
+        + "You need three things:\n- a second device that can join a call, such as a phone\n- one external camera\n- a light whose colour you can change\n"
         + "Press Control and C at any time to stop. Your answers are kept.")
     var startAgain = false
     if !findings.answers.isEmpty {
@@ -257,7 +257,7 @@ public final class Guide {
     eye.look(at: camera, step.way ?? .continuous)
   }
 
-  /// Pictures stop being needed only here: a look that is still open first gets its picture, or ends the step without one.
+  /// Before pictures stop being needed, a look that is still open gets its picture, or ends the step without one.
   private func finishLook() throws { while eye.owesPicture { try pause() } }
 
   private func release() {
