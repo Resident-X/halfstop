@@ -2,7 +2,7 @@
 ///
 /// Three things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
-///   holds brightness and warmth back from a light that is off.
+///   holds brightness, white and colour back from a light that is off.
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
 ///   when the light itself says that it is as it was, as a command sent may never have arrived.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it.
@@ -44,10 +44,10 @@
     private var askAgain: (any Cancellable)?
 
     private var nextPower: Bool?
-    private var nextWhite: White?
+    private var nextOutput: Output?
     private var nextQuestion = false
     private var pause: (any Cancellable)?
-    private var lastWhite: White?
+    private var lastOutput: Output?
 
     private var flash: Flash?
 
@@ -62,30 +62,30 @@
 
     var isFlashing: Bool { flash != nil }
     /// Nothing waits to be sent, and the last command has had its time.
-    var isSettled: Bool { flash == nil && nextPower == nil && nextWhite == nil && pause == nil }
+    var isSettled: Bool { flash == nil && nextPower == nil && nextOutput == nil && pause == nil }
     /// Nothing holds on to this light any more.
     var isIdle: Bool { !isManaged && flash == nil && phase == .apart }
 
     // MARK: What the user asks for
 
     /// Switches a reachable light. One that is switched on takes the values shown, if there are any.
-    func switchPower(_ on: Bool, white: White?) {
+    func switchPower(_ on: Bool, output: Output?) {
         guard isReachable else { return }
         requestPower(on)
-        nextWhite = on ? white : nil
+        nextOutput = on ? output : nil
         flash?.wasOn = on
         sendNext()
     }
 
-    func take(_ white: White) {
+    func take(_ output: Output) {
         guard isReachable else { return }
-        nextWhite = white
+        nextOutput = output
         sendNext()
     }
 
     /// The end of a drag: sends its last value, unless that is what the light has or is about to get.
-    func takeLast(_ white: White) {
-        if (nextWhite ?? lastWhite) != white { take(white) }
+    func takeLast(_ output: Output) {
+        if (nextOutput ?? lastOutput) != output { take(output) }
     }
 
     func askPower() {
@@ -153,9 +153,9 @@
     private func lostContact() {
         isReachable = false
         nextPower = nil
-        nextWhite = nil
+        nextOutput = nil
         nextQuestion = false
-        lastWhite = nil
+        lastOutput = nil
         if flash?.stage == .flashing { putBack() }
     }
 
@@ -205,7 +205,7 @@
 
     private func sendNext() {
         guard phase == .joined, pause == nil else { return }
-        if !isOn { nextWhite = nil }
+        if !isOn { nextOutput = nil }
         let bytes: [UInt8]
         if let on = nextPower {
             nextPower = nil
@@ -216,10 +216,10 @@
             bytes = LightProtocol.askPower
             askAgain?.cancel()
             askAgain = scheduler.after(Limits.askingAgain) { [weak self] in self?.askPower() }
-        } else if let white = nextWhite {
-            nextWhite = nil
-            lastWhite = white
-            bytes = LightProtocol.white(white)
+        } else if let output = nextOutput {
+            nextOutput = nil
+            lastOutput = output
+            bytes = LightProtocol.output(output)
         } else {
             return
         }

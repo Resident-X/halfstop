@@ -85,37 +85,86 @@ private struct LightView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            ForEach(row.sliders, id: \.control) { SliderView(slider: $0, controller: controller) }
+            SliderView(slider: row.brightness, match: row.match, controller: controller)
+            ChoiceView(choice: row.choice, controller: controller)
+            ForEach(row.details, id: \.control) { SliderView(slider: $0, controller: controller) }
         }
+    }
+}
+
+private struct ChoiceView: View {
+    let choice: ChoiceState
+    let controller: LightController
+
+    var body: some View {
+        Picker(choice.spokenName, selection: Binding { choice.chosen } set: { mode in
+            if let mode { controller.choose(choice.target, mode) }
+        }) {
+            ForEach(LightSetting.Mode.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .disabled(!choice.isEnabled)
+        .accessibilityLabel(choice.spokenName)
+        .accessibilityValue(choice.spokenValue)
     }
 }
 
 private struct SliderView: View {
     let slider: SliderState
+    var match: ButtonState?
     let controller: LightController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(slider.title)
+                Text(slider.title).accessibilityHidden(true)
+                if let match {
+                    // Keeps its place while it is not offered, so that nothing moves when it is.
+                    PanelButton(match, controller)
+                        .controlSize(.mini)
+                        .opacity(match.isEnabled ? 1 : 0)
+                        .accessibilityHidden(!match.isEnabled)
+                }
                 Spacer()
-                Text(slider.valueText).foregroundStyle(.secondary).monospacedDigit()
+                Text(slider.valueText).foregroundStyle(.secondary).monospacedDigit().accessibilityHidden(true)
             }
             .font(.callout)
-            .accessibilityHidden(true)
             HStack(spacing: 6) {
                 end(slider.lowEnd)
-                Slider(value: Binding { slider.value } set: { controller.change(slider.control, to: $0) },
+                Slider(value: Binding { slider.value } set: { controller.change(slider.control, to: slider.stop(movingTo: $0)) },
                        in: slider.range) { isDragging in
                     if isDragging { controller.beginDrag(slider.control) } else { controller.endDrag(slider.control) }
                 }
                 .controlSize(.small)
+                .tint(slider.strip == nil ? nil : .clear)
                 .accessibilityLabel(slider.spokenName)
                 .accessibilityValue(slider.spokenValue)
                 end(slider.highEnd)
             }
+            strip
         }
         .disabled(!slider.isEnabled)
+    }
+
+    @ViewBuilder private var strip: some View {
+        if let strip = slider.strip {
+            LinearGradient(colors: colours(of: strip), startPoint: .leading, endPoint: .trailing)
+                .frame(height: 5)
+                .clipShape(.capsule)
+                .overlay { Capsule().strokeBorder(.separator, lineWidth: 0.5) }
+                .opacity(slider.isEnabled ? 1 : 0.4)
+                .padding(.horizontal, 9)  // where the middle of the knob can go
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func colours(of strip: SliderState.Strip) -> [Color] {
+        switch strip {
+        case .rainbow: (0...12).map { Color(hue: Double($0) / 12, saturation: 1, brightness: 1) }
+        case .whiteTo(let hue): [.white, Color(hue: hue / 360, saturation: 1, brightness: 1)]
+        }
     }
 
     @ViewBuilder private func end(_ text: String?) -> some View {

@@ -1,0 +1,18 @@
+id: SOL-SET-LIGHTS-FULLY.C1
+type: criterion
+title: Tint and colour reach the light
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Build tint for white light, and colour with its strength, for each light, with the choice between White and Colour. Extend the way the application already holds, sends and simulates white light, and add no second one beside it. With simulated lights, tests show:
+  - every value of tint, colour and strength across the whole range the light offers sent as the exact bytes the light understands
+  - choosing White or Colour taking effect at once, at an unchanged brightness, with the white or the colour the light had last, or the configured default if it had none: daylight without a tint, or a soft orange
+  - the first change on a light the application has never set filling in the rest with the configured defaults, shown at once
+  - a light that is off sent none of it, keeping every change, and taking what is shown when it is switched on
+  - the last value of a drag always sent, also when the panel is closed or the application quits
+  Out of scope: effects, and how tint and colour look on a real light, which was confirmed by camera for this model before.
+links:
+  - target: SOL-SET-LIGHTS-FULLY
+    type: criterion-of

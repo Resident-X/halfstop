@@ -112,7 +112,7 @@ import Testing
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
         app.change(light.brightnessControl, to: 40)
         #expect(app.panel.notices.isEmpty)
-        #expect(try Settings(bytes: #require(try file.read())).lights.first?.white?.brightness == 40)
+        #expect(try Settings(bytes: #require(try file.read())).lights.first?.setting?.brightness == 40)
     }
 
     // REQ-SETTINGS-KEPT.C1: the file keeps what it is given, sets a bad one aside without losing an earlier one, and a

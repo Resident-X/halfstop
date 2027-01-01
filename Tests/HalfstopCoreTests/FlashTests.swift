@@ -243,6 +243,26 @@ import Testing
         #expect(bench.notices == [Texts.couldNotPutBack("Left", wasOn: true)])
     }
 
+    // DEC-LIGHTS-LEFT-AS-FOUND: what there is to tell waits while a control is moved, and is not lost if the panel closes
+    // before the user lets go.
+    @Test func aReportDuringADragIsStillTold() throws {
+        let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2")
+        let bench = try Bench.adding([light, other])
+        bench.app.perform(.add(other.id))
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.radio.move(light, inRange: false)
+        bench.app.beginDrag(other.brightnessControl)
+        bench.wait(10_000)
+        #expect(bench.notices.isEmpty)
+        bench.app.panelClosed()
+        for notices in [[Texts.couldNotPutBack("Light 1", wasOn: true)], []] {
+            bench.app.panelOpened()
+            #expect(bench.notices == notices)
+            bench.app.panelClosed()
+        }
+    }
+
     // DEC-LIGHTS-LEFT-AS-FOUND: Bluetooth going off in the middle is a loss like any other. A flash asked for while it is
     // off does not start later by itself.
     @Test func bluetoothOffInTheMiddleOfAFlash() throws {

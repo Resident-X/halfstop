@@ -1,0 +1,54 @@
+id: DEC-WHITE-OR-COLOUR
+type: decision
+category: tactical
+title: Each light gives white or colour, chosen in one step
+status: active
+version: 2
+decided_by: delegate of the owner
+text: |
+  A light gives either white light or colour, and the user chooses which with one choice, "White" or "Colour", for each light and for all lights together. Under the brightness are the two controls that belong to the choice: warmth and tint for white, the colour and its strength for colour. The others are not shown.
+
+  - Brightness belongs to the light, not to the choice, so changing from white to colour does not change the level or the proportion between lights.
+  - Choosing takes effect at once. The light returns to the white or the colour it had last. A light that had none yet gets the configured default: daylight without a tint, or a soft orange.
+  - A light that is off keeps every change and takes it when it is switched on.
+  - As long as the application has never set a light, its values read "Not set" and White is chosen. The first change, which can also be a choice made for all lights, White as well as Colour, fills in the rest with the configured defaults, except that a change for all lights fills in the level of the brightest light, if one is known.
+
+  For all lights together:
+  - The same choice and the same controls are offered as for one light. A change of warmth, tint, colour or strength gives every light that can be reached that same value, as white or as colour according to the control. The choice itself changes nothing else: each light shows its own last white or colour.
+  - If the lights differ in a value, or it is known for some only, it reads "Mixed". The control then stands at the value of the first light in the list for which it is known, and nothing is sent until the user moves it.
+  - If some lights are white and others coloured, neither is chosen and only the brightness is offered with the choice.
+
+  While the user is moving a control, it stays where it is and keeps working, whatever happens to the lights. Nothing around it appears, disappears or shifts for that reason.
+rationale: |
+  ## Context
+  The supported lights take white light and colour as two different commands, and a light shows the one it got last. Both carry the brightness. A user who wants to look good on a call uses white with the right warmth, sometimes corrects a green or pink cast with the tint, and uses a colour for a background light.
+
+  ## Trade-offs
+  One more step to reach the colour. In return each light takes three controls and one choice instead of five controls, of which two would have no effect at any time.
+
+  A colour is set by its place in the rainbow and its strength. That takes two simple controls that work from the keyboard and can be read out by name. A colour wheel does neither well.
+
+  The default colour is soft and warm, as someone may choose Colour for the first time in the middle of a call. A strong red or blue on the face would be a shock.
+
+  ## Reversibility
+  Cheap. Only the controls and what is filled in would differ. The saved values hold a white and a colour for each light.
+
+  ## Consequences
+  The lights cannot report these values, so what is shown is what was last sent. Changes at the light itself are not seen.
+options_considered:
+  - option: A choice between white and colour that shows only the controls for it
+    reason_rejected: ""
+  - option: Show all controls at once, and let the last one moved decide
+    reason_rejected: Two of them would always have no effect, and the panel would be too long for two lights
+  - option: Separate brightness for white and for colour
+    reason_rejected: Changing the choice would make the light jump and break the proportion between the lights
+  - option: A colour wheel or the colour window of macOS
+    reason_rejected: Hard to use from the keyboard or by ear, and the window covers the call
+  - option: Offer only brightness for all lights together
+    reason_rejected: The user would repeat every change for each light
+chosen: A choice between white and colour that shows only the controls for it
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL.C2
+    type: addresses
+  - target: REQ-LIGHT-MANUAL-CONTROL.C3
+    type: addresses

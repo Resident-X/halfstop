@@ -44,13 +44,13 @@
     public let id: LightID
     public let name: String
     public var isOn: Bool
-    public private(set) var brightness: Int?
-    public private(set) var kelvin: Int?
+    /// The white or the colour it was sent last.
+    private(set) var output: Output?
     public var answersPower = true
     /// Every command, as it arrived.
     public private(set) var received: [[UInt8]] = []
-    /// How often it was sent a brightness or warmth while off.
-    public private(set) var whitesWhileOff = 0
+    /// How often it was sent a white or a colour while off.
+    public private(set) var outputsWhileOff = 0
     public private(set) var notUnderstood = 0
     /// How many attempts to connect it still refuses.
     public var refusals = 0
@@ -75,13 +75,20 @@
         case (0x81, [1]): isOn = true
         case (0x81, [2]): isOn = false
         case (0x85, []): return answersPower ? LightProtocol.frame(0x02, [isOn ? 1 : 2]) : nil
-        case (0x87, let white) where white.count == 4 && white[0] <= 100 && (25...85).contains(white[1]):
-            brightness = Int(white[0])
-            kelvin = Int(white[1]) * 100
-            if !isOn { whitesWhileOff += 1 }
+        case (0x87, let white) where white.count == 4 && white[0] <= 100 && (25...85).contains(white[1]) && white[2] <= 100:
+            show(.white(brightness: Int(white[0]), kelvin: Int(white[1]) * 100, tint: Int(white[2]) - 50))
+        case (0x86, let colour) where colour.count == 4 && colour[1] <= 1 && colour[2] <= 100 && colour[3] <= 100:
+            let hue = Int(colour[0]) + Int(colour[1]) * 256
+            guard hue <= 360 else { notUnderstood += 1; break }
+            show(.colour(brightness: Int(colour[3]), hue: hue, strength: Int(colour[2])))
         default: notUnderstood += 1
         }
         return nil
+    }
+
+    private func show(_ output: Output) {
+        self.output = output
+        if !isOn { outputsWhileOff += 1 }
     }
 }
 
