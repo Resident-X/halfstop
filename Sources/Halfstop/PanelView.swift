@@ -229,6 +229,12 @@ private struct CallsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.callout)
+            BodyText(calls.setting.text)
+            ForEach(Array(calls.setting.notes.enumerated()), id: \.offset) { QuietText($1) }
+            HStack {
+                PanelButton(calls.setting.keep, controller)
+                if let button = calls.setting.useDefault { PanelButton(button, controller) }
+            }
             if let button = calls.pretendCall { PanelButton(button, controller) }
             if let text = calls.onForCall { BodyText(text) }
         }
@@ -248,6 +254,7 @@ private struct PanelButton: View {
         Button(button.title) { controller.perform(button.action) }
             .disabled(!button.isEnabled)
             .accessibilityLabel(button.spokenName)
+            .accessibilityValue(button.spokenValue ?? "")
     }
 }
 

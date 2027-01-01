@@ -5,13 +5,24 @@ struct LightState: Equatable, Sendable, Codable {
     var isOn: Bool
     /// Nothing if it was never known.
     var setting: LightSetting?
+
+    var givesLight: Bool { isOn && (setting?.brightness ?? 0) > 0 }
+
+    /// Leaves out what is only remembered, as the colour of a light that gives white.
+    func looks(like other: LightState?) -> Bool { isOn == other?.isOn && setting?.output == other?.setting?.output }
 }
 
 extension LightSetting {
-    /// What every light takes for a call (DEC-LIGHTS-BORROWED-FOR-CALL). The colour that the light had last stays known,
-    /// so that the user finds it if they choose colour during the call.
-    static func forCall(after last: LightSetting?) -> LightSetting {
-        last.map { LightSetting(hue: Double($0.hue), strength: Double($0.strength)) } ?? LightSetting()
+    /// What a light gives on a call: its part of the user's own setting, held to the comfort limit, or the default
+    /// (DEC-LIGHTS-BORROWED-FOR-CALL). The colour that the light had last stays known when it gives white, and its white
+    /// when it gives colour, so that the user finds it if they choose the other during the call.
+    static func forCall(_ part: LightState?, after last: LightSetting?) -> LightSetting {
+        let own = part?.setting ?? LightSetting()
+        var setting = last ?? own
+        let kinds: [ControlID.Kind] = own.mode == .white ? [.warmth, .tint] : [.hue, .strength]
+        for kind in kinds { setting.set(kind, to: Double(own[kind])) }
+        setting.setBrightness(min(own.brightness, Limits.defaultBrightness), level: nil)
+        return setting
     }
 }
 
@@ -36,6 +47,8 @@ struct CallNote: Equatable, Sendable, Codable {
     var stand: Stand
     /// How the light was before the call, from when it is lit.
     var before: LightState?
+    /// What the light takes in this call, as it was when the call began. Nothing stands for the default.
+    var part: LightState?
 }
 
 /// What is kept between runs about calls.
@@ -81,14 +94,16 @@ struct CallRules {
     // MARK: The call
 
     /// Takes in which cameras are in use. Seeing the same again changes nothing.
-    mutating func see(_ cameras: [Camera], lights: [LightID]) {
+    mutating func see(_ cameras: [Camera], lights: [ManagedLight]) {
         let isInUse = isSelectedInUse(cameras)
         if isRunning {
             if isInUse, isHolding { change(.setAfterStop, to: .setDuringCall) }
             isHolding = !isInUse
         } else if isInUse, kept.isAutomatic, mayStart {
             // A light that is still owed its return keeps the older note.
-            kept.notes = lights.map { CallNote(light: $0, stand: .waiting, before: note($0)?.before) }
+            kept.notes = lights.map {
+                CallNote(light: $0.id, stand: .waiting, before: note($0.id)?.before, part: $0.part)
+            }
         }
     }
 
@@ -99,15 +114,17 @@ struct CallRules {
     }
 
     mutating func lit(_ light: LightID, before: LightState) {
-        set(CallNote(light: light, stand: .lit, before: note(light)?.before ?? before))
+        let note = note(light)
+        set(CallNote(light: light, stand: .lit, before: note?.before ?? before, part: note?.part))
     }
 
     mutating func setByHand(_ light: LightID) {
         guard let note = note(light) else { return }
         switch note.stand {
-        case .waiting: set(CallNote(light: light, stand: .leftToUser))
+        case .waiting: set(CallNote(light: light, stand: .leftToUser, part: note.part))
         case .lit, .setDuringCall:
-            set(CallNote(light: light, stand: isHolding ? .setAfterStop : .setDuringCall, before: note.before))
+            set(CallNote(light: light, stand: isHolding ? .setAfterStop : .setDuringCall, before: note.before,
+                         part: note.part))
         case .owed: returned(light)
         case .setAfterStop, .leftToUser: break
         }

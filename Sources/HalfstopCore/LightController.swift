@@ -214,6 +214,12 @@
         case .match:
             endDrags()
             match()
+        case .keepForCalls:
+            endDrags()
+            keepForCalls()
+        case .useDefaultForCalls:
+            for index in lights.indices { lights[index].part = nil }
+            save()
         case .quit:
             quit()
         }
@@ -415,7 +421,7 @@
                 + now.filter { new in !listed.contains { $0.id == new.id } }
             : now
         let (wasRunning, wasHolding) = (calls.isRunning, calls.isHolding)
-        updateCalls { $0.see(now, lights: lights.map(\.id)) }
+        updateCalls { $0.see(now, lights: lights) }
         if calls.isHolding != wasHolding {
             holding?.cancel()
             holding = calls.isHolding ? scheduler.after(Limits.hold) { [weak self] in self?.holdPassed() } : nil
@@ -461,7 +467,8 @@
         } else if note.stand == .waiting, !hasAnswered {
             link.askFirst { [weak self] in self?.serveCall(id, hasAnswered: true) }
         } else {
-            link.take(LightState(isOn: true, setting: .forCall(after: nil)), sending: { [weak self] in self?.lighting(id, $0) })
+            link.take(LightState(isOn: note.part?.isOn ?? true, setting: .forCall(note.part, after: nil)),
+                      sending: { [weak self] in self?.lighting(id, $0) })
         }
     }
 
@@ -472,7 +479,7 @@
             if isHeld(id) { return setByHand(id) }
             updateCalls { $0.lit(id, before: LightState(isOn: link.isOn, setting: lights[index].setting)) }
         }
-        let setting = LightSetting.forCall(after: lights[index].setting)
+        let setting = LightSetting.forCall(calls.note(id)?.part, after: lights[index].setting)
         if output != nil, lights[index].setting != setting {
             lights[index].setting = setting
             save()
@@ -493,6 +500,33 @@
     /// A control that is held holds the lights that a change to it would act on.
     private func isHeld(_ id: LightID) -> Bool {
         drags.keys.contains { targets(of: $0).contains { $0.id == id } }
+    }
+
+    /// The light as the panel shows it, or as it is about to return. Nothing if it cannot be reached, or is on and was
+    /// never set.
+    private func stateToKeep(_ light: ManagedLight) -> LightState? {
+        guard let link = links[light.id], link.isReachable else { return nil }
+        let isOn = switch calls.note(light.id)?.stand {
+        case .owed, .waiting: calls.note(light.id)?.before?.isOn ?? link.isOn
+        case .lit, .setDuringCall, .setAfterStop, .leftToUser, nil: link.isOn
+        }
+        guard isOn else { return LightState(isOn: false) }
+        guard var setting = light.setting else { return nil }
+        setting.forgetLevel()
+        return LightState(isOn: true, setting: setting)
+    }
+
+    private var canKeepForCalls: Bool {
+        let states = lights.map(stateToKeep)
+        return states.contains { $0?.givesLight == true }
+            && zip(lights, states).contains { light, state in state.map { !$0.looks(like: light.part) } ?? false }
+    }
+
+    /// It counts from the next call and changes no light, so no light counts as set by hand either.
+    private func keepForCalls() {
+        guard canKeepForCalls else { return }
+        for index in lights.indices { lights[index].part = stateToKeep(lights[index]) ?? lights[index].part }
+        save()
     }
 
     /// Whatever changes is saved at once, which is before any light is commanded.
@@ -740,10 +774,37 @@
                     spokenValue: isSelected ? Texts.cameraUsed : Texts.cameraLeftOut, isSelected: isSelected)
             },
             noCameras: listed.isEmpty ? Texts.noCameras : nil,
+            setting: callSetting(),
             onForCall: isOnForCall ? Texts.onForCall : nil,
             pretendCall: pretendCall.map { _ in
                 ButtonState(connected.contains(where: \.isInUse) ? Texts.endPretendCall : Texts.startPretendCall, .pretendCall)
             })
+    }
+
+    private func callSetting() -> CallSetting {
+        let hasOwn = lights.contains { $0.part != nil }
+        let value = hasOwn ? Texts.spokenUsesOwn : Texts.spokenUsesDefault
+        let keep = ButtonState(Texts.keepForCalls, .keepForCalls, spokenName: Texts.spokenKeepForCalls, spokenValue: value,
+                               isEnabled: canKeepForCalls)
+        if var held = held?.calls?.setting {
+            held.keep = keep
+            return held
+        }
+        var notes: [String] = []
+        if hasOwn {
+            if lights.contains(where: { ($0.part?.setting?.brightness ?? 0) > Limits.defaultBrightness }) {
+                notes.append(Texts.heldToLimit)
+            }
+            notes += lights.compactMap { light in
+                guard let part = light.part else { return Texts.takesDefault(light.name) }
+                return part.givesLight ? nil : Texts.staysOff(light.name)
+            }
+        }
+        if calls.isRunning, lights.contains(where: { $0.part != calls.note($0.id)?.part }) { notes.append(Texts.fromNextCall) }
+        return CallSetting(
+            text: hasOwn ? Texts.usesOwn : Texts.usesDefault, notes: notes, keep: keep,
+            useDefault: hasOwn ? ButtonState(Texts.useDefault, .useDefaultForCalls, spokenName: Texts.spokenUseDefault,
+                                             spokenValue: value) : nil)
     }
 
     private func notices() -> [Notice] {

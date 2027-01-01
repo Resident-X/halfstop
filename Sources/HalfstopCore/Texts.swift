@@ -77,6 +77,24 @@ enum Texts {
     static let cameraUsed = "Turns on lights"
     static let cameraLeftOut = "Left out"
     static let onForCall = "Lights are on for a call."
+    private static let limit = value(.brightness, Limits.defaultBrightness)
+    static let usesDefault = """
+        Calls use the default setting: \(limit) and daylight white. \
+        To use your own, set your lights as you like them, then click Keep for Calls.
+        """
+    static let usesOwn = """
+        Calls use your own setting. To change it, set your lights as you like them, then click Keep for Calls.
+        """
+    static let heldToLimit = "Lights you set brighter than \(limit) come on at \(limit)."
+    static func staysOff(_ light: String) -> String { "\(light) stays off." }
+    static func takesDefault(_ light: String) -> String { "\(light) uses the default setting." }
+    static let fromNextCall = "This counts from your next call."
+    static let keepForCalls = "Keep for Calls"
+    static let spokenKeepForCalls = "Keep the lights as they are now for calls"
+    static let useDefault = "Use the Default"
+    static let spokenUseDefault = "Use the default setting for calls"
+    static let spokenUsesDefault = "Calls use the default setting"
+    static let spokenUsesOwn = "Calls use your own setting"
     static let startPretendCall = "Start a Pretend Call"
     static let endPretendCall = "End the Pretend Call"
 

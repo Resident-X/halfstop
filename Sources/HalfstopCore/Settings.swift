@@ -6,9 +6,11 @@ public struct ManagedLight: Equatable, Sendable, Codable {
     public var name: String
     /// Nothing until the application has set it.
     public var setting: LightSetting?
+    /// Its part of the user's own setting for calls. Nothing if it takes the default.
+    var part: LightState?
 
     /// The first version saved white light only, under this name.
-    private enum CodingKeys: String, CodingKey { case id, name, setting = "white" }
+    private enum CodingKeys: String, CodingKey { case id, name, setting = "white", part }
 
     public init(id: LightID, name: String, setting: LightSetting? = nil) {
         self.id = id
