@@ -23,7 +23,8 @@ You can add a light again as soon as Bluetooth is ready.
 
 ## Halfstop says Bluetooth is off
 
-Click **Open System Settings** and turn Bluetooth on. Your lights come back by themselves.
+Click **Open System Settings** and turn Bluetooth on. Lights you have added come back by
+themselves. If you have none yet, click **Add a Light**.
 
 ## The keyboard shortcut doesn't open the panel
 
