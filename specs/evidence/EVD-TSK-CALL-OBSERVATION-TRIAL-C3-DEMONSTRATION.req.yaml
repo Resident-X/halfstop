@@ -1,0 +1,17 @@
+id: EVD-TSK-CALL-OBSERVATION-TRIAL-C3-DEMONSTRATION
+type: evidence
+title: 'Hardware-tested: a new light colour stayed visible in a dim room with both cameras'
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T05:37:17Z"
+artifact:
+  kind: external
+  reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
+  artifact_version: e18f43cf1fe11825557bc368250ddf4e707a9cb8
+text: |-
+  Hardware-tested. Without a call, in a room they were asked to make dim, the owner changed the colour of one light and watched the picture of the built-in camera, and then of the external one. Both times they answered that the new colour stayed visible, although part of the measured change was gone after settling. DEC-CAMERA-OBSERVATION holds the colours and the conditions.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL.C3
+    type: satisfies

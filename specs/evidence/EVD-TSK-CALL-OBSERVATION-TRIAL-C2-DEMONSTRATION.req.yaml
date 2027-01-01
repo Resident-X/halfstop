@@ -1,0 +1,17 @@
+id: EVD-TSK-CALL-OBSERVATION-TRIAL-C2-DEMONSTRATION
+type: evidence
+title: 'Hardware-tested: the end of a call was noticed with both cameras'
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T05:37:17Z"
+artifact:
+  kind: external
+  reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
+  artifact_version: e18f43cf1fe11825557bc368250ddf4e707a9cb8
+text: |-
+  Hardware-tested. The owner left a call while the guide took short looks at the built-in camera, and then did the same with the external one. Both times the end was already noticed when they said that they had left, by the sign "running at all" only. DEC-CAMERA-OBSERVATION holds what each sign showed and how it was read.
+links:
+  - target: TSK-CALL-OBSERVATION-TRIAL.C2
+    type: satisfies
