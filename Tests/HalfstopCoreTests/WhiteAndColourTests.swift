@@ -199,6 +199,7 @@ import Testing
         bench.app.change(all(.warmth), to: 4000)
         bench.app.beginDrag(all(.warmth))
         bench.app.change(all(.warmth), to: 4000)
+        #expect(bench.slider(all(.warmth))?.valueText == "Mixed")
         bench.app.endDrag(all(.warmth))
         bench.wait(200)
         #expect(bench.sent.isEmpty)
@@ -213,6 +214,7 @@ import Testing
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C3, DEC-WHITE-OR-COLOUR: "Not set", with White chosen, until the first light is set.
+    // The first change counts also where the control stands already.
     @Test func notSetUntilALightIsSet() throws {
         let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true)
         let bench = try Bench.controlling([one, two])
@@ -225,6 +227,12 @@ import Testing
         #expect(bench.panel.all?.sliders.map(\.valueText) == ["30%", "Mixed", "Neutral"])
         bench.wait(100)
         #expect(two.output == .white(brightness: 30, kelvin: 5600, tint: 0))
+
+        for (kind, value) in [(.warmth, 5600), (.tint, 0)] as [(ControlID.Kind, Double)] {
+            let new = try Bench.controlling([SimulatedLight("1"), SimulatedLight("2")])
+            new.app.change(all(kind), to: value)
+            #expect(new.panel.all?.sliders.map(\.valueText) == ["30%", "5600 K", "Neutral"])
+        }
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C3: a light out of reach has no say in what is shown for all. With none in reach, what is
@@ -260,6 +268,7 @@ import Testing
         func check(_ what: String) {
             #expect(layout() == before, "\(what)")
             #expect(bench.slider(control)?.value == 4500 && bench.slider(control)?.isEnabled == true, "\(what)")
+            #expect(bench.slider(control)?.valueText == "4500 K", "\(what)")
         }
         bench.radio.move(three, inRange: true)
         bench.wait(2000)

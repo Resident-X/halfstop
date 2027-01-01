@@ -215,9 +215,13 @@ import Testing
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C1: nothing but the user's hand moves a control being dragged, or reorders the lights.
+    // DEC-WHITE-OR-COLOUR: a light found meanwhile waits, and what the user does with the keyboard shows at once.
     @Test func aDraggedControlStaysPut() throws {
         let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true), new = SimulatedLight("3")
-        let bench = try Bench.controlling([light, other], settings: [low, high])
+        let bench = try Bench([light, other, new], added: [ManagedLight(id: light.id, name: "A", setting: low),
+                                                           ManagedLight(id: other.id, name: "B", setting: high)])
+        bench.app.panelOpened()
+        bench.wait(1000)
         bench.app.beginDrag(light.brightnessControl)
         bench.app.change(light.brightnessControl, to: 33)
         func check(_ what: String) {
@@ -235,7 +239,11 @@ import Testing
         check("all lights changed")
         bench.app.perform(.addLight)
         bench.wait(0)
+        #expect(bench.panel.search != nil && bench.offers.isEmpty)
+        bench.app.rename(new.id, to: "Shelf")
+        #expect(bench.offers.map(\.name) == ["Shelf"])
         bench.app.perform(.add(new.id))
+        #expect(bench.offers.isEmpty && bench.panel.lights.map(\.name) == ["A", "B", "Shelf"])
         check("a light added")
         bench.radio.move(light, inRange: false)
         check("lost")

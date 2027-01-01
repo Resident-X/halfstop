@@ -95,7 +95,8 @@ import Testing
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: after all were dimmed to nothing, the others stay there until the user raises or matches
-    // them. With all at 0 through one light by itself, there is no proportion, and all rise alike.
+    // them. With all at 0 through one light by itself, there is no proportion, and all rise alike, also
+    // one that was away meanwhile.
     @Test func oneLightAfterAllWereDimmedToNothing() throws {
         let (bench, lights) = try lit(80, 40, 20)
         bench.app.change(all, to: 0)
@@ -107,6 +108,16 @@ import Testing
         bench.app.change(all, to: 45)
         #expect(bench.levels == ["45%", "45%", "45%"])
 
+        let (alone, those) = try lit(80, 40, 20)
+        alone.app.change(all, to: 0)
+        alone.radio.move(those[2], inRange: false)
+        alone.wait(0)
+        for value in [30, 0] { alone.app.change(those[1].brightnessControl, to: Double(value)) }
+        alone.radio.move(those[2], inRange: true)
+        alone.wait(2000)
+        alone.app.change(all, to: 45)
+        #expect(alone.levels == ["45%", "45%", "45%"])
+
         let (matched, others) = try lit(80, 40)
         matched.app.change(all, to: 0)
         matched.app.change(others[1].brightnessControl, to: 30)
@@ -115,9 +126,10 @@ import Testing
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: Match gives all lights the level of the brightest, and is offered only while there is
-    // something to match.
+    // something to match. A light out of reach has no part in it.
     @Test func matchMakesTheLightsEqual() throws {
-        let (bench, lights) = try lit(80, 40, nil)
+        let (bench, lights) = try lit(80, 40, nil, 90)
+        bench.radio.move(lights[3], inRange: false)
         bench.app.choose(.light(lights[1].id), .colour)
         bench.wait(100)
         bench.forget()
@@ -126,15 +138,17 @@ import Testing
         bench.wait(200)
         #expect(bench.sent.map(\.bytes) == [Wire.colour(80, 30, 50), Wire.white(80, 5600)])
         #expect(bench.panel.all?.match?.isEnabled == false)
-        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.map(\.setting?.brightness) == [80, 80, 80])
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights.map(\.setting?.brightness) == [80, 80, 80, 90])
         bench.app.change(all, to: 33)
-        #expect(bench.levels == ["33%", "33%", "33%"])
+        #expect(bench.levels == ["33%", "33%", "33%", "90%"])
 
         let (some, _) = try lit(50, nil)
         #expect(some.panel.all?.match?.isEnabled == true)
         let (none, _) = try lit(nil, nil)
         #expect(none.panel.all?.match?.isEnabled == false)
         #expect(none.panel.lights.allSatisfy { $0.match == nil })
+        none.app.perform(.match)
+        #expect(none.levels == [Texts.notSet, Texts.notSet])
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: two lights shown alike, at levels that differ in fractions, are equal after Match, also
@@ -150,14 +164,16 @@ import Testing
         #expect(bench.levels == ["100%", "100%", "10%"])
     }
 
-    // DEC-ALL-LIGHTS-PROPORTION: Match in the middle of a drag first ends it, with its last value.
+    // DEC-ALL-LIGHTS-PROPORTION: Match in the middle of a drag first ends it, so the control shows what the lights got.
     @Test func matchEndsADrag() throws {
         let (bench, lights) = try lit(80, 40)
         bench.app.beginDrag(all)
         bench.app.change(all, to: 50)
+        bench.app.change(lights[1].brightnessControl, to: 70)
         bench.app.perform(.match)
         bench.wait(200)
-        #expect(lights.map(\.brightness) == [50, 50])
+        #expect(lights.map(\.brightness) == [70, 70])
+        #expect(bench.slider(all)?.valueText == "70%")
         #expect(bench.panel.all?.match?.isEnabled == false)
     }
 
@@ -213,16 +229,21 @@ import Testing
         shown.app.change(all, to: 40)
         #expect(shown.levels == ["5%", "3%", "40%"])
 
-        // It was at 0 when the others were raised without it, so it stays there.
-        let (third, those) = try lit(80, 40, 20)
-        third.app.change(all, to: 0)
-        third.radio.move(those[2], inRange: false)
-        third.wait(0)
-        for value in [50, 0] { third.app.change(all, to: Double(value)) }
-        third.radio.move(those[2], inRange: true)
-        third.wait(2000)
-        third.app.change(all, to: 80)
-        #expect(third.levels == ["80%", "40%", "0%"])
+        // Away at 0 while the others are changed, it stays at 0 beside lights that are not. If all are at 0 by then, it
+        // rises with the brightest, also when it was away twice.
+        for (absences, level) in [([[50]], "0%"), ([[50, 0]], "80%"), ([[50, 0], [50, 0]], "80%")] {
+            let (third, those) = try lit(80, 40, 20)
+            third.app.change(all, to: 0)
+            for values in absences {
+                third.radio.move(those[2], inRange: false)
+                third.wait(0)
+                for value in values { third.app.change(all, to: Double(value)) }
+                third.radio.move(those[2], inRange: true)
+                third.wait(2000)
+            }
+            third.app.change(all, to: 80)
+            #expect(third.levels == ["80%", "40%", level], "\(absences)")
+        }
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: a light lost or returned while the brightness for all is moved keeps its value, also when
@@ -264,12 +285,17 @@ import Testing
     }
 
     // DEC-ALL-LIGHTS-PROPORTION: a light never set gets the level of the brightest from the first change of brightness for
-    // all. With none known, the first change sets all alike, also where the control stands already.
+    // all. With none known, the first change sets all alike. Both also where the control stands already.
     @Test func lightsNeverSet() throws {
-        let (bench, _) = try lit(80, nil, 40)
-        #expect(bench.slider(all)?.valueText == "80%")
-        bench.app.change(all, to: 50)
-        #expect(bench.levels == ["50%", "50%", "25%"])
+        for (value, levels) in [(80, ["80%", "80%", "40%"]), (50, ["50%", "50%", "25%"])] {
+            for isDragged in [false, true] {
+                let (bench, _) = try lit(80, nil, 40)
+                #expect(bench.slider(all)?.valueText == "80%")
+                if isDragged { bench.app.beginDrag(all) }
+                bench.app.change(all, to: Double(value))
+                #expect(bench.levels == levels, "\(value) \(isDragged)")
+            }
+        }
 
         for value in [30, 70] {
             let (none, lights) = try lit(nil, nil)
@@ -281,7 +307,7 @@ import Testing
     }
 
     // DEC-ALL-LIGHTS-PROPORTION, DEC-WHITE-OR-COLOUR: any other change for all gives a light never set the level of the
-    // brightest, and leaves the proportion of the others as it is.
+    // brightest in reach, and leaves the proportion of the others as it is.
     @Test(arguments: [ControlID.Kind.warmth, .tint, .hue, .strength, nil]) func anotherChangeFillsInTheBrightest(kind: ControlID.Kind?) throws {
         func change(_ bench: Bench) {
             if let kind, [.warmth, .tint].contains(kind) { bench.app.change(ControlID(.all, kind), to: 20) } else {
@@ -289,9 +315,11 @@ import Testing
                 if let kind { bench.app.change(ControlID(.all, kind), to: 20) }
             }
         }
-        let (bench, _) = try lit(80, 40, nil)
+        let (bench, those) = try lit(80, 40, nil, 90)
+        bench.radio.move(those[3], inRange: false)
+        bench.wait(0)
         change(bench)
-        #expect(bench.levels == ["80%", "40%", "80%"])
+        #expect(bench.levels == ["80%", "40%", "80%", "90%"])
         // Filled in at 0, it rises with the brightest, and a light that was away meanwhile still has its part.
         let (dark, lights) = try lit(80, 40, nil)
         dark.radio.move(lights[2], inRange: false)
@@ -311,7 +339,7 @@ import Testing
     // REQ-LIGHT-MANUAL-CONTROL.C4: a saved level is believed only if it is what the saved brightness shows. Otherwise the
     // brightness counts.
     @Test(arguments: [("12.499999999999998", 13, 12.499999999999998), ("12.4", 13, nil), ("0.2", 1, 0.2), ("40", 0, 40),
-                      ("101", 0, nil), ("-1", 0, nil)])
+                      ("100", 0, 100), ("101", 0, nil), ("0", 0, 0), ("-1", 0, nil)])
     func aSavedLevelIsChecked(level: String, brightness: Int, kept: Double?) throws {
         let saved = #"{"version": 1, "lights": [{"id": "1", "name": "A", "white": {"brightness": \#(brightness), "kelvin": 5600, "level": \#(level)}}]}"#
         #expect(try Settings(bytes: [UInt8](saved.utf8)).lights.first?.setting?.level == kept)
