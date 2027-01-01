@@ -82,7 +82,7 @@ import Testing
         bench.forget()
         #expect(try section(bench).explanation == Texts.whatScenesAre)
         bench.app.perform(.askToSaveScene)
-        #expect(try naming(bench).notes == [])
+        #expect(try naming(bench).notes == [] && section(bench).explanation == nil)
         #expect(try naming(bench).save.title == "Save")
         bench.app.nameScene("Evening")
         bench.app.perform(.saveScene)
@@ -205,7 +205,7 @@ import Testing
         #expect(!bench.hasSentCommands)
     }
 
-    enum Moment: CaseIterable { case switchedBack, aboutToBeLit, missedItsReturn }
+    enum Moment: CaseIterable { case switchedBack, aboutToBeLit, answeredAndAboutToBeLit, missedItsReturn }
 
     // DEC-SCENE-SET-BY-HAND: a light that is being switched back after a call, or is about to be lit by one, is kept as it was
     // before. One that gets no return, as automatic lighting is off, is kept as the panel shows it.
@@ -228,6 +228,13 @@ import Testing
             two.loses = { $0 == (wasOn ? Wire.on : Wire.off) }
             endCall(bench)
             #expect(two.isOn == !wasOn)
+        }
+        if moment == .answeredAndAboutToBeLit {
+            // It has said that it missed its return, and is sent the light of the next call a moment later.
+            bench.radio.delays.answering = 0.01
+            bench.cameras.use()
+            for _ in 0..<20 where bench.row(two)?.power.isOn == wasOn { bench.wait(5) }
+            #expect(bench.row(two)?.power.isOn == !wasOn && two.isOn == !wasOn)
         }
         if moment == .missedItsReturn {
             bench.radio.delays.answering = 0.3
@@ -384,6 +391,8 @@ import Testing
         bench.app.choose(.light(one.id), .colour)
         bench.app.change(one.hueControl, to: 120)
         bench.app.change(one.strengthControl, to: 33)
+        bench.app.change(two.hueControl, to: 10)
+        bench.app.change(two.strengthControl, to: 20)
         bench.app.choose(.light(two.id), .white)
         bench.app.change(two.warmthControl, to: 2900)
         bench.app.change(two.tintControl, to: -12)
@@ -509,23 +518,30 @@ import Testing
         #expect(bench.levels == (changes ? ["80%", "80%"] : ["80%", "40%"]))
     }
 
-    // DEC-ALL-LIGHTS-PROPORTION: the same where the scene itself is the change, for a light it leaves as it is and one that is
-    // not in it.
+    // DEC-ALL-LIGHTS-PROPORTION: a brightness that the scene changes counts for the lights that are not in it too, also when
+    // the changed light is then away.
     @Test func aSceneThatChangesABrightness() throws {
         let lights = ["1", "2", "3"].map { SimulatedLight($0, isOn: true) }
-        let bench = try Bench.controlling(lights, settings: [LightSetting(brightness: 50), LightSetting(brightness: 1)])
-        lose(bench, lights[2])
-        save(bench, "Evening")
-        find(bench, lights[2])
-        bench.app.change(lights[2].brightnessControl, to: 50)
-        bench.app.change(lights[0].brightnessControl, to: 100)
-        bench.app.change(lights[1].brightnessControl, to: 50)
+        let bench = try Bench.controlling(lights, settings: [LightSetting(brightness: 50), nil, nil])
+        save(bench, "One")
+        for (light, brightness) in zip(lights, [100.0, 50, 25]) { bench.app.change(light.brightnessControl, to: brightness) }
         bench.app.change(ControlID(.all, .brightness), to: 1)
-        #expect(bench.levels == ["1%", "1%", "1%"])
-        choose(bench, "Evening")
+        choose(bench, "One")
         #expect(bench.levels == ["50%", "1%", "1%"])
-        bench.app.change(ControlID(.all, .brightness), to: 100)
-        #expect(bench.levels == ["100%", "2%", "2%"])
+        lose(bench, lights[0])
+        bench.app.change(ControlID(.all, .brightness), to: 80)
+        #expect(bench.levels == ["50%", "80%", "80%"])
+    }
+
+    // REQ-SETTINGS-KEPT.C1: what a chosen scene sets is saved in one step, and before a light is told.
+    @Test func aChosenSceneIsSavedFirst() throws {
+        let (bench, one, two) = try evening()
+        changeAll(bench, one, two)
+        var sent: [Int] = []
+        bench.store.onWrite = { _ in sent.append(bench.sent.count) }
+        bench.app.perform(.chooseScene("Evening"))
+        #expect(sent == [0] && bench.hasSentCommands)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).lights[0].setting?.output == warmLight)
     }
 
     // MARK: Calls and lights that are away
