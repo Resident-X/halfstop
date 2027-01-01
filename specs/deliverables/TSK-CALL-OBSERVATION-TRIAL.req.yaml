@@ -4,16 +4,18 @@ category: task
 title: It is settled how a camera is observed during a real call
 status: active
 priority: must
+seal_state: sealed
+seal_outcome: complete
 level: task
-version: 2
-text: |-
-  Settle DEC-CAMERA-OBSERVATION by trying its options on a real call, with a built-in and an external camera. The owner has to take part. It waits for no other work and is best done early, because its answer shapes the work that holds the look.
+version: 3
+text: |
+  Settle DEC-CAMERA-OBSERVATION by trying its options on a real call, with a built-in and an external camera. The owner had to take part. It waited for no other work and was done early, because its answer shapes the work that holds the look.
 
-  Besides the effect on the call, the trial answers two questions: whether the end of the call is noticed while the application itself observes the camera, and whether automatic white balance cancels the colour changes of the lights in a dim room.
+  Besides the effect on the call, the trial answered two questions: whether the end of the call is noticed while the camera is being observed, and whether automatic white balance cancels the colour changes of the lights in a dim room.
 
-  If no option leaves the call undisturbed, the fallback is to calibrate before a call only, and the requirement to hold the look is reconsidered.
+  If no option had left the call undisturbed, the fallback was to calibrate before a call only, and to reconsider the requirement to hold the look.
 
-  The owner runs the trial with scripts/call-trial, which leads them through it and keeps their answers on their Mac in halfstop-call-trial.json in the shared git directory. To close this task once the guide is built, read that file. If it gives a finished result, record the findings against the criteria, name the chosen option in the decision, and in the same change delete the guide: trial/, scripts/call-trial and the step in scripts/check that tests it. If the file is missing or not finished, the task waits for the owner to run the guide. Nobody else can give the answers.
+  The owner ran the trial on their own Mac with a guide made for it, and finished it. Brief repeated observation passed on both cameras, so continuous sharing was not tried. DEC-CAMERA-OBSERVATION holds the findings, the conditions they were made under, the option chosen and the limits for later work. The guide was deleted in the same change that recorded them.
 links:
   - target: DEL-CALL-LIGHTS.C1
     type: derives-from

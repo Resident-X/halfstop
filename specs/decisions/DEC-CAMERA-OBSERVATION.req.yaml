@@ -1,16 +1,13 @@
 id: DEC-CAMERA-OBSERVATION
 type: decision
 category: risk
-title: 'OPEN, NOT DECIDED: how a camera is observed during another application''s call'
+title: A camera is observed during another application's call by brief repeated looks
 status: active
-version: 2
-decided_by: not yet decided
+version: 4
+decided_by: the rule fixed before the test, applied to the owner's findings
+decided_on: "2027-01-01"
 text: |
-  Status: proposed and open. No option has been chosen, and nothing may be built as if one had been. The schema has no status for an undecided decision, so this node is stored as active only because the only other value means retired.
-
-  The question is how the application observes a camera while another application is using it for a call. The decision is blocked on a test with a real call, which needs the owner to take part. Besides showing whether the call is disturbed, the test has to settle two risks:
-  - While the application itself observes the camera, it may not notice that the other application has stopped using it, so the end of the call could be missed and the lights left on.
-  - In a dim room, the camera's automatic white balance may cancel the colour changes that the lights make, so skin colour could not be held.
+  While another application uses a camera for a call, the application observes that camera by taking a short look from time to time, and releases it between looks. The owner's test on real calls settled this, and the limits at the end come from it.
 
   What counts as the test: a call in an application that the owner really uses, with a second device joined to the same call, so that the owner sees what other participants receive. Nobody else has to take part. What the owner sees is the finding. Measured numbers only help to explain it, because a program that observes the camera cannot see the pictures that the other application receives.
 
@@ -23,31 +20,90 @@ text: |
 
   Whether colour survives in a dim room does not choose between the options. If it does not, the holding of skin colour in a dim room is reconsidered, whichever option is chosen.
 
-  The engine requires one option to be marked as chosen, so the option marked is that no choice has been made. The others are all still candidates.
+  ## Findings
+
+  Hardware-tested: the owner ran a guide, written for this test and since deleted, on their own Mac with its built-in camera and one external camera. This is everything in the owner's finished result, kept outside the repository. There were eight tries, in this order:
+
+  1. Call, built-in camera: not counted. No other application was using the camera, so no look was taken.
+  2. Call, built-in camera: not counted, for the same reason.
+  3. Call, built-in camera: not disturbed. The call was in a browser.
+  4. End of the call, built-in camera: noticed, by the sign "running at all" only, 0.0 seconds after the owner said that they had left.
+  5. Call, external camera: not disturbed. The call was in a browser.
+  6. End of the call, external camera: noticed, by the sign "running at all" only, 0.0 seconds after the owner said that they had left.
+  7. Dim room, built-in camera: the new colour stayed visible.
+  8. Dim room, external camera: the new colour stayed visible.
+
+  In each of the six tries that counted, pictures reached the guide: it never waited 5 seconds for one while it needed them. In the end-of-call tries it needed them only until the owner was asked to leave. The rule therefore gives its first option.
+
+  - The time of 0.0 seconds is not a measured delay. The guide never counted below zero, so it means that the end was already noticed when the owner said that they had left and, if needed, closed the window.
+  - The other sign, "in use by another application", did not show the end on either camera. The result does not say why.
+  - The kind of call application is not recorded for the two end-of-call tries.
+  - Continuous sharing during a call and calibrating before the call only were not tried, because the first option passed.
+
+  Colours measured in the dim room, as sRGB red / green / blue from 0 to 1, averaged over the whole picture and not over the skin:
+
+  | Camera | Before the change | Greatest difference | Settled |
+  |---|---|---|---|
+  | Built-in | 0.651 / 0.584 / 0.541 | 0.633 / 0.437 / 0.427 | 0.656 / 0.514 / 0.506 |
+  | External | 0.612 / 0.518 / 0.506 | 0.624 / 0.555 / 0.522 | 0.604 / 0.537 / 0.514 |
+
+  Taken as the distance between two colours (the square root of the summed squares of the three differences), the greatest change was 0.187 on the built-in camera and 0.042 on the external one. After settling, 0.078 and 0.022 were left, which is about 42% and 53%. So part of the change was gone on both cameras. The trial does not show the cause. On the external camera the change was small throughout. The owner's answer, "stayed", is the finding, and these numbers only stand beside it.
+
+  ## Conditions
+
+  These come from the guide's code.
+
+  - Both signs were read about every tenth of a second:
+    - "Running at all" is the system-wide camera property kCMIODevicePropertyDeviceIsRunningSomewhere. It includes the reader's own use. The guide therefore read it only between looks, from 2 seconds after it had released the camera.
+    - "In use by another application" is isInUseByAnotherApplication of AVCaptureDevice. It was read during looks as well.
+    - Between readings the guide let its main run loop turn, because according to its code the signs change only while it does. Reading them in any other way was not tried.
+    - A reading that failed counted as "not in use". The result does not show whether any reading failed.
+  - Way of looking, in the call and end-of-call tries: about 1 second of pictures, every 10 seconds from start to start, with the camera released in between.
+  - Call: the owner confirmed that they really use this application for calls, that a second device had joined, and that the call looked normal on both screens. They then watched both screens for 1 minute and were asked whether the call was disturbed on either, for example froze, went dark, flickered or lost the picture. They were told that something they did themselves, such as ending the call, does not count. Afterwards the camera was still in use by the other application.
+  - End of the call: the guide looked for 20 seconds, the owner confirmed that they were still in the call, and only then were they asked to leave, to close the call's window too if it still showed their camera, and to say when they had done so. The result does not record whether a window had to be closed, so leaving the call without closing it may not always be enough. Looks went on until 10 seconds after they had said so, the time allowed for noticing. A sign counted only if it had not reported an end before the owner was asked to leave, and then reported one and did not take it back. Once the guide had stopped, the camera was released within the 5 seconds allowed. In this step the guide did not ask again about a second device or whether the owner really uses the application.
+  - Dim room: this step had no call, and the guide observed the camera all the time, which is not the way chosen. The guide asked the owner to dim the room, open Photo Booth on that camera, watch their face there, change one light to a clearly different colour and then leave it alone. Of this it checked only that another application was using the camera. It then asked whether the new colour stayed visible or faded as the camera adjusted.
+    - "Before" is the average over the second before the owner was asked to change the light.
+    - "Settled" is the average over the second that ended 15 seconds after the owner said that it was changed.
+    - "Greatest difference" is the one-second average, from being asked until then, that differed most from "before".
+  - The external camera was a real one connected to the Mac, not a phone or a virtual camera.
+  - The guide asked for no camera setting and no picture format, so the system chose the format.
+  - The guide was started from a terminal application, outside the App Sandbox. It asked for Terminal, but the result does not record which one was used. The application runs inside the sandbox.
+
+  Not recorded: the browser, the macOS version, how dim the room was, which light was used and its colours.
+
+  ## Limits for later work
+
+  - The findings hold only for the conditions tried: browser calls where the application is recorded, 1 minute of watching for each camera, one built-in and one external camera, and this length and pace of looking. Longer or more frequent looks need a new check on real calls.
+  - Use of the camera by others is read between looks, from "running at all". The other sign is not relied on to show the end of a call.
+  - "Running at all" says nothing about others during the application's own look, nor until that use has cleared from the sign. Waiting 2 seconds worked, but was never measured as the shortest wait that does.
+  - Just before each look, the camera has to be still in use by another application. If it is not, no look is taken, because a look would start an idle camera, against OBL-CAMERA-PRIVACY.C3.
+  - An end that falls inside a look, or before the sign has cleared after it, is seen only once the sign has cleared. At the pace tried that is up to about 3 seconds later, plus the time that the camera takes to start, which was not measured. That has to be allowed for against the configured hold.
+  - While the application observes a camera outside a call, as in calibration, "running at all" cannot show that another application has started to use it.
+  - Skin colour is judged from settled pictures, because part of a colour change can go as the picture settles. How well skin colour itself is held was not tested.
+  - DEC-SANDBOX found that a sandboxed program that took no pictures could read "running at all" for a built-in camera. Reading it inside the sandbox between the application's own looks, and for an external camera, is still to be shown.
+  - The application itself still has to prove that it leaves a call undisturbed: picture size, gaps, frame rate, camera settings, load and giving way to the call (REQ-CALL-UNDISTURBED.C1 to .C6). The guide measured none of these.
 rationale: |
   ## Context
-  Holding the look needs readings from the camera during the call, and the call must not be degraded. It is not yet known which way of observing meets both.
+  Holding the look needs readings from the camera during the call, and the call must not be degraded. Before the test it was not known which way of observing meets both. Two risks were open as well: that the application's own observing hides the end of the call, so that the lights stay on, and that automatic white balance cancels the colour changes of the lights in a dim room.
 
   ## Trade-offs
-  Brief repeated observation gives readings at intervals, and each start and stop could disturb the call. Continuous sharing gives constant readings but loads the computer throughout. Calibrating before the call only is the least likely to disturb the call but cannot follow daylight.
+  Brief repeated observation gives readings only at intervals, and each start and stop could have disturbed the call. The owner saw no disturbance. Continuous sharing gives constant readings but loads the computer throughout. Calibrating before the call only is the least likely to disturb the call but cannot follow daylight.
 
-  Brief observation is preferred when it disturbs nothing. It looks at the user least and loads the computer least, the look is meant to change slowly so readings at intervals are enough, and between two observations the application is not itself using the camera, so the end of the call can be seen then.
+  Brief observation was preferred beforehand, provided that it disturbs nothing. It looks at the user least and loads the computer least, the look is meant to change slowly so readings at intervals are enough, and between two observations the application is not itself using the camera, so the end of the call can be seen then.
 
   ## Reversibility
-  Open. Nothing depends on a choice yet.
+  Moderate. No observing is built yet. Once the holding of the look is built on readings at intervals, another way would mean changing that work and testing again on real calls.
 
   ## Consequences
-  If only the last option proves safe, the look cannot be held during a call and the requirement to hold it has to be reconsidered.
+  The look can be held during a call, so the requirement to hold it stands. REQ-LOOK-HOLD.C3, on skin colour, is kept as it is, because the owner saw the new colour stay visible in a dim room on both cameras. Work that observes a camera during a call has to respect the limits above.
 options_considered:
-  - option: 'None yet: open until the test with a real call'
-    reason_rejected: ""
   - option: Brief repeated observation during the call
-    reason_rejected: 'Not rejected: awaiting the test with a real call'
+    reason_rejected: ""
   - option: Continuous sharing of the camera during the call
-    reason_rejected: 'Not rejected: awaiting the test with a real call'
+    reason_rejected: 'Not tried: it comes second in the rule, and brief repeated observation passed on both cameras'
   - option: Calibrate before the call and do not observe during it
-    reason_rejected: 'Not rejected: awaiting the test with a real call'
-chosen: 'None yet: open until the test with a real call'
+    reason_rejected: 'Not needed: it is the last resort in the rule, and the look could not follow daylight during the call'
+chosen: Brief repeated observation during the call
 links:
   - target: DEF-CAMERA-IN-USE
     type: uses-term

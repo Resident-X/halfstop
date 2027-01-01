@@ -5,11 +5,11 @@ title: The approved look holds through a call and nobody notices the lights chan
 status: active
 priority: must
 level: task
-version: 1
+version: 2
 text: |
   Adjust the lights during a call to hold the reachable look, within the comfort limit, with the least light, and slowly enough that a watcher does not notice. Hold still when the face cannot be read, when nobody is in view and when it is not clear which face to follow. Leave the call undisturbed, and serve every skin tone equally.
 
-  It is not to be sliced before TSK-CALL-OBSERVATION-TRIAL has reported, because the way of observing the camera shapes all of it. Two slices are expected: first observing the camera without disturbing the call, then adjusting the lights.
+  DEC-CAMERA-OBSERVATION settles how the camera is observed during a call. Its limits shape all of this work, so read them before slicing it. Two slices are expected: first observing the camera without disturbing the call, then adjusting the lights.
 links:
   - target: DEL-HELD-LOOK.C1
     type: derives-from
@@ -73,3 +73,5 @@ links:
     type: targets
   - target: REQ-CALL-LIGHTS-RETURN.C3
     type: targets
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by

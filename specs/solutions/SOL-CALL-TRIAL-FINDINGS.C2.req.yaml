@@ -2,11 +2,11 @@ id: SOL-CALL-TRIAL-FINDINGS.C2
 type: criterion
 title: The decision names the option the findings give
 status: active
-version: 1
+version: 4
 measurement_type: binary
 verification: inspection
-text: |-
-  DEC-CAMERA-OBSERVATION names the option that its rule gives for the recorded findings, with the findings it rests on, and no longer says that it is open. If the option is calibrating before the call only, or colour did not last or could not be shown to last in a dim room on either camera, the requirement concerned is amended, or kept with the reason recorded.
+text: |
+  DEC-CAMERA-OBSERVATION names the option that its rule gives for the recorded findings, with the findings it rests on and the limits they set for later work, among them that they hold only for the conditions tried, and no longer says that it is open. Its rule and its description of the test stay as they were fixed before the test. Apart from the guide's own nodes and this solution, which are history, no other node still says that the question is open, that colour in a dim room is untested, that the work which holds the look waits for this trial, or that the owner has still to run the guide. TSK-HOLD-LOOK is linked to the decision, so that whoever slices it meets the limits. If the option is calibrating before the call only, or colour did not last or could not be shown to last in a dim room on either camera, the requirement concerned is amended, or kept with the reason recorded. Out of scope: any value or design for the application's own observing beyond the limits that the findings set.
 links:
   - target: SOL-CALL-TRIAL-FINDINGS
     type: criterion-of
