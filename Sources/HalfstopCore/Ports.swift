@@ -1,4 +1,4 @@
-// What the application passes in: the radio, the cameras, the time, the storage and the system's login items.
+// What the application passes in: the radio, the cameras and their pictures, the time, the storage and the system's login items.
 
 /// Names one light on this Mac. It is kept to find the light again, and never shown or logged.
 public struct LightID: Hashable, Sendable, Codable, CustomStringConvertible, CustomDebugStringConvertible {
@@ -83,6 +83,27 @@ public struct Camera: Equatable, Sendable, CustomStringConvertible, CustomDebugS
     var isWatched: Bool { get set }
     /// The cameras connected now. One whose state cannot be read counts as not in use.
     func read() -> [Camera]
+}
+
+public enum CameraAccess: Sendable {
+    /// macOS has not asked the user yet, or has forgotten the answer.
+    case notAsked
+    case declined, allowed
+}
+
+/// Takes pictures with one camera at a time. Each is read in memory and thrown away, and only what was read goes any
+/// further (OBL-CAMERA-PRIVACY).
+@MainActor public protocol Pictures: AnyObject {
+    /// Reading this never makes macOS ask for anything.
+    var access: CameraAccess { get }
+    /// macOS asks the user now, if it has not before. `answered` is called in any case.
+    func ask(_ answered: @escaping @MainActor () -> Void)
+    /// Starts the camera and reads a picture at the configured interval. Without the camera there are no readings.
+    func start(_ camera: CameraID, _ take: @escaping @MainActor (PictureReading) -> Void)
+    /// Lets go of the camera, and calls `stopped` when it has.
+    func stop(_ stopped: @escaping @MainActor () -> Void)
+    /// What macOS says about it, which can be late, and can stay true after the other application has stopped.
+    func isUsedByAnother(_ camera: CameraID) -> Bool
 }
 
 public enum LoginStatus: Sendable {

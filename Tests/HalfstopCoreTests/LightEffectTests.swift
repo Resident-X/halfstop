@@ -169,12 +169,30 @@ struct LightEffectTests {
         #expect(effects.flatMap { [$0.left != nil, $0.right != nil] } == areKnown)
     }
 
-    // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-STARTING-LIMITS: nothing is shown when the room light changed meanwhile.
-    @Test(arguments: [(0.322, true), (0.324, false)])
-    func aChangeOfTheRoomLightIsNoticed(change: Double, isShown: Bool) {
+    // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-STARTING-LIMITS: nothing is shown when the room light changed for good, as the last
+    // picture shows, or for a while, as with a cloud.
+    @Test(arguments: [(6, 0.127, true), (6, 0.129, false), (3, 0.3, true), (3, 0.5, false)])
+    func aChangeOfTheRoomLightIsNoticed(picture: Int, change: Double, isShown: Bool) {
         var pictures = Self.exact(MadeUpRoom.daylight, [Self.left, Self.right])
-        for part in [0, 2, 4, 6] { pictures.parts[6][part] *= 1 + change }
+        for part in [0, 2, 4, 6] { pictures.parts[picture][part] *= 1 + change }
         #expect((pictures.effects() != nil) == isShown)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: a curtain or a ceiling light, between any two pictures, with a camera that evens it out.
+    @Test(arguments: [0.25, 0.5, 2, 4], [0, 0.5, 1])
+    func aRoomThatGetsBrighterOrDarkerIsNoticed(change: Double, exposure: Double) {
+        for lights in [[Self.left], [Self.left, Self.right], [Self.left, Self.right, Self.behind]] {
+            var before = MadeUpRoom(lights: lights)
+            before.exposure = exposure
+            var after = before
+            after.ambient = before.ambient.map { $0 * change }
+            let pictures = before.pictures(), later = after.pictures()
+            for step in 1..<pictures.parts.count {
+                var mixed = pictures
+                mixed.parts.replaceSubrange(step..., with: later.parts[step...])
+                #expect(mixed.effects() == nil)
+            }
+        }
     }
 
     // REQ-LOOK-LIGHT-RESPONSE.C1: in words, what a light does for the face.

@@ -40,6 +40,7 @@ struct MeasuredPictures {
 
     /// Nothing if one steady room cannot explain the pictures.
     func effects() -> [LightEffect]? {
+        guard changeOfTheRoom <= Limits.unexplained else { return nil }
         let room = explain()
         guard room.unexplained <= Limits.unexplained else { return nil }
         let shares = room.shares
@@ -64,6 +65,15 @@ struct MeasuredPictures {
             let group = pairs.filter { $0.contains(light) }.reduce(into: Set([light])) { $0.formUnion($1) }
             return LightEffect(left: left, right: right, lights: room.lights(group, isKnown: left != nil && right != nil))
         }
+    }
+
+    /// How far the first and the last picture differ, which have the same lights on, apart from how much the camera brightened
+    /// each. The pictures together leave a changed room many ways to pass for a steady one. These two leave it none.
+    private var changeOfTheRoom: Double {
+        let changes = zip(parts[0], parts[parts.count - 1]).filter { max($0, $1) > 10 * Self.floor }.map { $1 / max($0, Self.floor) }
+        let usual = changes.reduce(0, +) / Double(changes.count)
+        let squares = changes.map { ($0 / usual - 1) * ($0 / usual - 1) }
+        return changes.isEmpty ? 0 : (squares.reduce(0, +) / Double(changes.count)).squareRoot()
     }
 
     /// One steady room: what the room itself and each light give each part, as bright as in the first picture.

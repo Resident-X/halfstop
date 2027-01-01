@@ -93,4 +93,22 @@ public enum Limits {
     /// A part is too bright to be read if more than this of it is as bright as the camera can show: a judged value, which
     /// leaves room for a shine on the skin.
     public static let clipped = 0.05
+
+    /// The brightness for measuring, which is the default comfort limit. The white is daylight.
+    public static let measuringBrightness = defaultBrightness
+    /// A picture is taken no sooner than `settling` and no later than `unsettled` after the lights have done as told.
+    public static let settling: Double = 1
+    public static let unsettled: Double = 4
+    /// The camera is read at this interval, and a picture is the mean of this many readings, which is one second of them.
+    public static let readingPictures: Double = 0.2
+    public static let readingsInPicture = 6
+    /// The camera has settled when the two halves of a picture differ by less than this: a judged value.
+    public static let unsteady = 0.02
+    /// How long to wait for a picture, for a light to do as told, and for a face before the first light changes.
+    public static let givingUpMeasuring: Double = 5
+    /// How long after the application let go of a camera its being in use is not yet taken for a call
+    /// (DEC-MEASURING-GIVES-WAY).
+    public static let ownUse: Double = 2
+    /// How long one picture takes as a rule, to say beforehand how long a measurement takes: a judged value.
+    public static let pictureTime: Double = 2.5
 }

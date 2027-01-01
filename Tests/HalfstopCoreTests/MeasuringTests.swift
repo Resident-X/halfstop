@@ -1,0 +1,672 @@
+@testable import Halfstop
+@testable import HalfstopCore
+import Foundation
+import Testing
+
+/// Measuring what each light does, from the button to the return of the lights, in a made-up room.
+@MainActor struct MeasuringTests {
+    private static let low = LightSetting(brightness: 20, kelvin: 4000), high = LightSetting(brightness: 60, kelvin: 5000)
+    private static let lowWhite = Wire.white(20, 4000), highWhite = Wire.white(60, 5000), callWhite = Wire.white(30, 5600)
+    /// Long enough for every picture of three lights.
+    private static let long = 60_000
+
+    /// The first light is on, at 20%, and the second off, last at 60%.
+    private func pair(access: CameraAccess = .allowed, isAutomatic: Bool = true) throws -> (Bench, SimulatedLight, SimulatedLight) {
+        let lights = [SimulatedLight("1", isOn: true), SimulatedLight("2")]
+        let bench = try Bench(lights, added: [ManagedLight(id: lights[0].id, name: "A", setting: Self.low),
+                                              ManagedLight(id: lights[1].id, name: "B", setting: Self.high)],
+                              cameraAccess: access)
+        bench.app.panelOpened()
+        bench.app.setAutomatic(isAutomatic)
+        bench.app.setSwitch(.light(lights[0].id), on: false)
+        bench.wait(500)
+        bench.app.setSwitch(.light(lights[0].id), on: true)  // now it really is at its setting
+        bench.wait(1000)
+        bench.forget()
+        return (bench, lights[0], lights[1])
+    }
+
+    private func start(_ bench: Bench) {
+        bench.app.perform(.openMeasuring)
+        bench.app.perform(.startMeasuring)
+    }
+
+    private func window(_ bench: Bench) throws -> MeasuringState { try #require(bench.app.measuringWindow) }
+
+    private func isMeasuring(_ bench: Bench) -> Bool { bench.app.measuringWindow?.cameraNote != nil }
+
+    /// Moves the time on until the lights have changed for so many pictures.
+    private func waitForPicture(_ number: Int, _ bench: Bench) throws {
+        for _ in 0..<600 where bench.app.measuringWindow?.progress?.text.contains("Picture \(number) ") != true { bench.wait(100) }
+        try #require(bench.app.measuringWindow?.progress?.text.contains("Picture \(number) ") == true)
+    }
+
+    private func expectAsBefore(_ one: SimulatedLight, _ two: SimulatedLight, _ comment: Comment? = nil) {
+        #expect(one.isOn && one.output == Self.low.output && !two.isOn, comment)
+    }
+
+    // MARK: The result
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1: without being asked where the lights are, the window says what each does to which side of
+    // the face, and how much of the light there is its own. A light that cannot be reached is named and left out.
+    @Test func theWindowShowsWhatEachLightDoes() throws {
+        let lights = (1...4).map { SimulatedLight("\($0)", isOn: $0 == 1, isInRange: $0 != 4) }
+        let bench = try Bench.controlling(lights)
+        start(bench)
+        #expect(try window(bench).results.isEmpty)
+        bench.wait(Self.long)
+        let results = try window(bench).results
+        #expect(results.map(\.name) == ["A", "B", "C", "D"])
+        #expect(results[0].text.hasPrefix("Mostly lights the left side"))
+        #expect(results[1].text.hasPrefix("Mostly lights the right side"))
+        #expect(results[2].text.hasPrefix("Lights what is behind you"))
+        #expect(results[3].text.contains("Left out") && results[3].sides.isEmpty)
+        var room = bench.pictures.room
+        room.lights.removeLast()
+        for (light, truth) in room.truth.enumerated() {
+            for (side, share) in zip(results[light].sides, truth) { #expect(abs(try #require(side.share) - share) <= 0.1) }
+        }
+        #expect(!isMeasuring(bench) && bench.cameras.inOwnUse == nil)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1: the result stays when the window is closed and opened again, until the next measurement.
+    @Test func theResultStaysUntilTheNextMeasurement() throws {
+        let (bench, _, _) = try pair()
+        start(bench)
+        bench.wait(Self.long)
+        let results = try window(bench).results
+        #expect(results.count == 2 && results.allSatisfy { !$0.sides.isEmpty })
+        #expect(try window(bench).start?.title == Texts.measureAgain)
+        bench.app.measuringWindowClosed()
+        #expect(bench.app.measuringWindow == nil)
+        bench.wait(Self.long)
+        bench.app.perform(.openMeasuring)
+        #expect(try window(bench).results == results)
+        bench.app.perform(.startMeasuring)
+        #expect(try window(bench).results.isEmpty)
+        bench.app.perform(.cancelMeasuring)
+        #expect(try window(bench).results.isEmpty && window(bench).problem == nil)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1: a light tells only whether it is on. Any one level that it does not hear leads to the same
+    // figures as if it had.
+    @Test func aLevelThatIsLostChangesNoFigure() throws {
+        func results(losing lost: Int?) throws -> [EffectRow] {
+            let (bench, one, two) = try pair()
+            var levels = 0
+            for light in [one, two] {
+                light.loses = { bytes in
+                    guard bytes[1] == 0x87 else { return false }
+                    levels += 1
+                    return levels == lost
+                }
+            }
+            start(bench)
+            bench.wait(Self.long)
+            expectAsBefore(one, two)
+            if let lost { #expect(levels >= lost) }
+            return try window(bench).results
+        }
+        let all = try results(losing: nil)
+        for lost in 1...10 { #expect(try results(losing: lost) == all) }
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1: with more than one camera the user chooses. Before that it is the first that is selected for
+    // calls, or the first of all.
+    @Test func theCameraIsTheUsersChoice() throws {
+        let (bench, _, _) = try pair()
+        bench.app.select(Camera.builtIn.id, false)
+        bench.app.perform(.openMeasuring)
+        #expect(try window(bench).cameras?.chosen == Camera.external.id)
+        bench.app.measure(with: Camera.builtIn.id)
+        #expect(try window(bench).cameras?.chosen == Camera.builtIn.id)
+        bench.app.perform(.startMeasuring)
+        #expect(bench.cameras.inOwnUse == Camera.builtIn.id)
+        bench.app.measure(with: Camera.external.id)
+        bench.app.measuringWindowClosed()
+        bench.app.select(Camera.external.id, false)
+        bench.cameras.list = [.builtIn]
+        bench.wait(3000)
+        bench.app.perform(.openMeasuring)
+        #expect(try window(bench).cameras == nil && window(bench).start?.isEnabled == true)
+    }
+
+    // MARK: Ends without a result
+
+    private enum End: String, CaseIterable {
+        case cancelled, closed, quit, sleep, cameraUsed, cameraGone, lightLost, lightSilent, noPicture, faceGone, faceMoved
+        case roomLight, tooBright, adding
+    }
+
+    private func end(_ end: End, _ bench: Bench, _ light: SimulatedLight) {
+        switch end {
+        case .cancelled: bench.app.perform(.cancelMeasuring)
+        case .closed: bench.app.measuringWindowClosed()
+        case .quit: bench.app.prepareToQuit {}
+        case .sleep: bench.app.prepareToSleep {}
+        case .cameraUsed: bench.cameras.use()
+        case .cameraGone: bench.cameras.list = [.external]
+        case .lightLost: bench.radio.move(light, inRange: false)
+        case .lightSilent: light.answersPower = false
+        case .noPicture: bench.pictures.givesPictures = false
+        case .faceGone: bench.pictures.room.eyes = nil
+        case .faceMoved: bench.pictures.room.eyes = Eyes((20, 13), (28, 13))
+        case .roomLight: bench.pictures.room.ambient = MadeUpRoom.daylight.map { $0 * 4 }
+        case .tooBright: bench.pictures.room.ambient[0] = 5  // the sun on one cheek
+        case .adding:
+            bench.app.perform(.addLight)
+            bench.wait(0)
+            bench.app.perform(.flash(LightID("3")))
+        }
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-MEASURING-GIVES-WAY: whatever ends a measurement, and whenever, no result is shown, the
+    // camera is let go and the lights are as they were. What the user did not do themselves is explained, with what to do,
+    // and they can try again.
+    @Test(arguments: End.allCases, [1, 2, 5]) private func whateverEndsItTheLightsReturn(end: End, picture: Int) throws {
+        // Before the first picture is taken, another place or other light is as good as what was there.
+        if picture == 1, [.faceMoved, .roomLight].contains(end) { return }
+        let lights = [SimulatedLight("1", isOn: true), SimulatedLight("2"), SimulatedLight("3")]
+        let bench = try Bench(lights, added: [ManagedLight(id: lights[0].id, name: "A", setting: Self.low),
+                                              ManagedLight(id: lights[1].id, name: "B", setting: Self.high)],
+                              cameraAccess: .allowed)
+        bench.app.setAutomatic(false)
+        bench.app.panelOpened()
+        bench.app.setSwitch(.light(lights[0].id), on: false)
+        bench.wait(500)
+        bench.app.setSwitch(.light(lights[0].id), on: true)
+        bench.wait(1000)
+        start(bench)
+        try waitForPicture(picture, bench)
+        bench.wait(300)
+        self.end(end, bench, lights[0])
+        bench.wait(1000)
+        if ![.lightSilent, .noPicture, .faceGone, .faceMoved, .roomLight, .tooBright].contains(end) { #expect(!isMeasuring(bench)) }
+        bench.wait(24_000)
+        #expect(!isMeasuring(bench) && bench.cameras.inOwnUse == nil)
+        lights[0].answersPower = true
+        bench.radio.move(lights[0], inRange: true)
+        bench.wait(12_000)
+        expectAsBefore(lights[0], lights[1])
+        bench.forget()
+        bench.wait(30_000)
+        #expect(!bench.hasSentCommands)
+        if [.closed, .quit].contains(end) { return #expect(bench.app.measuringWindow == nil) }
+        #expect(try window(bench).results.isEmpty)
+        let expected: MeasuringProblem? = switch end {
+        case .cancelled, .closed, .quit: nil
+        case .sleep: .slept
+        case .cameraUsed: .cameraUsed
+        case .cameraGone: .cameraGone
+        case .lightLost, .lightSilent: .light("A")
+        case .noPicture: .noPicture
+        case .faceGone, .faceMoved: .moved
+        case .roomLight: .roomLight
+        case .tooBright: .tooBright
+        case .adding: .anotherLight
+        }
+        let problem = try window(bench).problem
+        #expect(problem == expected.map(Texts.problem))
+        if end != .cancelled { #expect(try window(bench).start?.title == Texts.tryAgain) }
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-MEASURING-GIVES-WAY: after a crash in the middle of a measurement, the next start gives the lights back.
+    @Test(arguments: [1, 3, 5]) func theLightsReturnAfterACrash(picture: Int) throws {
+        let (bench, one, two) = try pair()
+        start(bench)
+        try waitForPicture(picture, bench)
+        bench.wait(500)
+        let next = try Bench([one, two], store: MemoryStore(bench.store.bytes))
+        next.wait(5000)
+        expectAsBefore(one, two)
+        #expect(next.pictures.starts == 0)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: a light keeps the value that it did not do as told: nothing is put down to the face.
+    @Test func aLightThatDoesNotGoOnIsNamed() throws {
+        let (bench, one, two) = try pair()
+        two.loses = { $0 == Wire.on }
+        start(bench)
+        bench.wait(Self.long)
+        #expect(try window(bench).problem == Texts.problem(.light("B")) && window(bench).results.isEmpty)
+        expectAsBefore(one, two)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: small movements do no harm, and neither does a face further away. The largest counts.
+    @Test func sittingAlmostStillIsEnough() throws {
+        let (bench, one, two) = try pair()
+        bench.pictures.room.others = [Eyes((5, 5), (9, 5))]
+        start(bench)
+        for step in 0..<300 {
+            let sway = [0.0, 0.5, 1, 0.5][step / 3 % 4]
+            bench.pictures.room.eyes = Eyes((28 + sway, 13), (36 + sway, 13.3))
+            bench.wait(100)
+        }
+        bench.wait(Self.long)
+        #expect(try window(bench).results.count == 2)
+        expectAsBefore(one, two)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: in a dark room a face may be seen only once the lights are on, and with fewer lights on it
+    // may be too dark for that. Neither means that nobody is there.
+    @Test func aDarkRoomIsNoObstacle() throws {
+        let (bench, one, two) = try pair()
+        bench.app.setSwitch(.light(one.id), on: false)
+        bench.wait(1000)
+        bench.pictures.room.ambient = MadeUpRoom.daylight.map { $0 * 0.005 }
+        bench.pictures.room.exposure = 0
+        bench.pictures.room.lights[1] = MadeUpRoom.fromBehind
+        start(bench)
+        bench.wait(Self.long)
+        let window = try window(bench)
+        #expect(window.problem == nil && window.results.count == 2)
+    }
+
+    // DEC-MEASURING-GIVES-WAY, REQ-LOOK-LIGHT-RESPONSE.C3, OBL-CAMERA-PRIVACY.C1: whatever happens, in whatever order, no
+    // camera runs unless the window says so, no call is made up, and in the end each light is as it was or as the user set it.
+    @Test(arguments: 1...20) func anyOrderOfEventsEndsWell(seed: UInt64) throws {
+        var chance = Noise(seed: seed &* 7919)
+        func pick(_ count: Int) -> Int { min(count - 1, Int(chance.even() * Double(count))) }
+        for _ in 0..<5 { _ = chance.even() }
+
+        var (bench, one, two) = try pair(access: seed % 3 == 0 ? .notAsked : .allowed)
+        let lights = [one, two]
+        var (isOn, settings) = ([true, false], [Self.low, Self.high])
+        var (log, lastUse, lastRun) = ([String](), -60_000, 0)
+        func isUsed() -> Bool { bench.cameras.list.contains(where: \.isInUse) }
+        func setUp() {
+            bench.pictures.asking = [0, 0.3, 4][pick(3)]
+            bench.pictures.leaving = [0, 0.4][pick(2)]
+        }
+        func check() {
+            let note: Comment = "seed \(seed): \(log.suffix(25).joined(separator: ", "))"
+            if isUsed() { lastUse = bench.clock.milliseconds }
+            if let window = bench.app.measuringWindow {
+                if bench.clock.milliseconds - lastUse > 15_000 { #expect(window.obstacle?.text != Texts.inCall, note) }
+                #expect((window.cameraNote != nil) == (bench.panel.measure?.title == Texts.measuringNow), note)
+            }
+            if isMeasuring(bench) { lastRun = bench.clock.milliseconds }
+            if bench.clock.milliseconds - lastRun > 400 { #expect(bench.cameras.inOwnUse == nil, note) }
+        }
+        func wait(_ milliseconds: Int) {
+            for _ in 0..<max(1, milliseconds / 100) {
+                bench.wait(min(100, milliseconds))
+                check()
+            }
+        }
+        setUp()
+        for _ in 0..<50 {
+            let light = pick(2), row = bench.row(lights[light])
+            // What a change by hand does during a call, and just after, is for the tests of calls.
+            let isCalm = bench.clock.milliseconds - lastUse > 15_000 && !isUsed() && lights[light].answersPower && row?.power.isEnabled == true
+            switch pick(24) {
+            case 0...4: log.append("start"); start(bench)
+            case 5: log.append("cancel"); bench.app.perform(.cancelMeasuring)
+            case 6: log.append("close"); bench.app.measuringWindowClosed()
+            case 7: log.append("call"); if !bench.cameras.list.isEmpty { bench.cameras.use(pick(3) < 2, 0) }
+            case 8: log.append("hang up"); for index in bench.cameras.list.indices { bench.cameras.use(false, index) }
+            case 9 where isCalm:
+                log.append("switch \(light)")
+                isOn[light].toggle()
+                bench.app.setSwitch(.light(lights[light].id), on: isOn[light])
+            case 10 where isCalm:
+                let brightness = 10 + pick(80)
+                log.append("brightness \(light)")
+                settings[light] = LightSetting(brightness: Double(brightness), kelvin: [4000, 5000][light])
+                bench.app.beginDrag(lights[light].brightnessControl)
+                wait([0, 300, 3000][pick(3)])
+                bench.app.change(lights[light].brightnessControl, to: Double(brightness))
+                bench.app.endDrag(lights[light].brightnessControl)
+            case 11: log.append("touch \(light)"); bench.app.beginDrag(lights[light].brightnessControl); bench.app.endDrag(lights[light].brightnessControl)
+            case 12: log.append("lost \(light)"); bench.radio.move(lights[light], inRange: false)
+            case 13, 14: log.append("back"); lights.forEach { bench.radio.move($0, inRange: true) }
+            case 15: log.append("silent \(light)"); lights[light].answersPower = false
+            case 16: log.append("answers"); lights.forEach { $0.answersPower = true }
+            case 17: log.append("pictures"); bench.pictures.givesPictures = pick(3) > 0
+            case 18: log.append("face"); bench.pictures.room.eyes = pick(3) > 0 ? MadeUpRoom.sitting : nil
+            case 19: log.append("camera"); bench.cameras.list = pick(3) > 0 ? [.builtIn, .external] : [.external]
+            case 20:
+                log.append("sleep")
+                bench.app.prepareToSleep {}
+                wait(pick(2) * 2000)
+                bench.app.woke()
+            case 21:
+                log.append("crash")
+                bench = try Bench(lights, store: MemoryStore(bench.store.bytes), cameraAccess: .allowed)
+                lastUse = bench.clock.milliseconds - 60_000
+                lastRun = 0
+                bench.app.panelOpened()
+                setUp()
+            case 22: log.append("panel"); bench.app.panelClosed(); bench.app.panelOpened()
+            default: break
+            }
+            check()
+            let pause = [0, 100, 700, 2500, 6000, 15_000][pick(6)]
+            log.append("\(pause)")
+            wait(pause)
+        }
+        bench.app.measuringWindowClosed()
+        for index in bench.cameras.list.indices { bench.cameras.use(false, index) }
+        for light in lights {
+            light.answersPower = true
+            bench.radio.move(light, inRange: true)
+        }
+        log.append("end")
+        wait(30_000)
+        #expect(bench.cameras.inOwnUse == nil)
+        for (index, light) in lights.enumerated() {
+            let note: Comment = "light \(index), seed \(seed): \(log.joined(separator: ", "))"
+            #expect(light.isOn == isOn[index] && bench.row(light)?.power.isOn == isOn[index], note)
+            if isOn[index] { #expect(light.output == settings[index].output, note) }
+        }
+        bench.forget()
+        wait(30_000)
+        #expect(!bench.hasSentCommands)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-MEASURING-GIVES-WAY: no light changes before a picture has shown a face. The advice
+    // then includes switching the lights on.
+    @Test func withoutAFaceNoLightChanges() throws {
+        let (bench, _, _) = try pair()
+        bench.pictures.room.eyes = nil
+        start(bench)
+        bench.wait(Self.long)
+        #expect(!bench.hasSentCommands)
+        let problem = try #require(try window(bench).problem)
+        #expect(problem == Texts.problem(.noFace) && problem.contains("switch your lights on"))
+    }
+
+    // MARK: The lights are only borrowed
+
+    // DEC-MEASURING-GIVES-WAY: while it measures, and until the lights have returned, the panel shows them as they were. "Keep
+    // for Calls" keeps that too.
+    @Test func thePanelShowsTheLightsAsTheyWere() throws {
+        let (bench, one, two) = try pair()
+        let before = (bench.panel.lights, bench.panel.all)
+        bench.app.onChange = { panel in
+            #expect(panel.lights == before.0 && panel.all == before.1)
+        }
+        start(bench)
+        for picture in 1...5 {
+            try waitForPicture(picture, bench)
+            #expect(bench.panel.measure?.title == Texts.measuringNow)
+        }
+        bench.wait(Self.long)
+        expectAsBefore(one, two)
+        #expect(bench.panel.measure?.title == Texts.measure)
+        bench.app.onChange = nil
+        start(bench)
+        try waitForPicture(2, bench)
+        bench.app.perform(.keepForCalls)
+        bench.app.perform(.cancelMeasuring)
+        bench.wait(5000)
+        bench.app.measuringWindowClosed()
+        bench.cameras.use()
+        bench.wait(5000)
+        #expect(one.isOn && one.output == Self.low.output && !two.isOn)
+    }
+
+    private enum Touch: CaseIterable { case brightness, off, on, all }
+
+    // DEC-MEASURING-GIVES-WAY: what the user changes while it measures, or just after, stays as they set it, on or off as the
+    // panel showed. It ends the measurement, and the other light returns.
+    @Test(arguments: Touch.allCases, [1, 2, 5, nil]) private func aLightSetByHandKeepsThat(touch: Touch, picture: Int?) throws {
+        let (bench, one, two) = try pair()
+        start(bench)
+        try waitForPicture(picture ?? 3, bench)
+        if picture == nil { bench.app.perform(.cancelMeasuring) }
+        bench.app.beginDrag(one.brightnessControl)  // touched, and not moved yet
+        bench.app.endDrag(one.brightnessControl)
+        switch touch {
+        case .brightness: bench.app.change(one.brightnessControl, to: 45)
+        case .off: bench.app.setSwitch(.light(one.id), on: false)
+        case .on: bench.app.setSwitch(.light(two.id), on: true)
+        case .all: bench.app.setSwitch(.all, on: false)
+        }
+        #expect(!isMeasuring(bench))
+        bench.wait(10_000)
+        switch touch {
+        case .brightness: #expect(one.isOn && one.brightness == 45 && !two.isOn)
+        case .off, .all: #expect(!one.isOn && !two.isOn)
+        case .on:
+            #expect(one.isOn && one.output == Self.low.output && two.isOn && two.output == Self.high.output)
+        }
+        #expect(bench.row(one)?.power.isOn == one.isOn && bench.row(two)?.power.isOn == two.isOn)
+        if picture != nil { #expect(try window(bench).problem == Texts.problem(.setByHand)) }
+    }
+
+    // DEC-MEASURING-GIVES-WAY: a light whose setting is not known gets the default one, and the window says so beforehand.
+    @Test func aLightWithoutASettingGetsTheDefault() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.app.perform(.openMeasuring)
+        #expect(try window(bench).notes == [Texts.willGetDefault("A")])
+        bench.app.perform(.startMeasuring)
+        bench.wait(Self.long)
+        #expect(light.isOn && bench.row(light)?.brightness.valueText == "30%" && bench.bytes(to: light).last { $0[1] == 0x87 } == Self.callWhite)
+        #expect(try window(bench).notes.isEmpty)
+    }
+
+    // DEC-MEASURING-GIVES-WAY, DEC-RETURNING-LIGHT: a light that is reached while the others are measured waits for the end.
+    // It then takes what the panel shows for it, as ever.
+    @Test func aLightThatComesBackMeanwhileWaits() throws {
+        let (bench, one, two) = try pair()
+        bench.radio.move(one, inRange: false)
+        bench.wait(1000)
+        start(bench)
+        try waitForPicture(2, bench)
+        bench.forget()
+        bench.radio.move(one, inRange: true)
+        bench.wait(1000)
+        #expect(isMeasuring(bench) && bench.commands(to: one).isEmpty)
+        bench.wait(Self.long)
+        #expect(bench.commands(to: one) == [Self.lowWhite])
+        expectAsBefore(one, two)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: a light that flashes to be found stops when a measurement starts, as it would change the room.
+    @Test func nothingFlashesMeanwhile() throws {
+        let light = SimulatedLight("1"), other = SimulatedLight("2")
+        let bench = try Bench([light, other], added: [ManagedLight(id: light.id, name: "A", setting: Self.low)], cameraAccess: .allowed)
+        bench.app.panelOpened()
+        bench.app.perform(.addLight)
+        bench.wait(1000)
+        bench.app.perform(.flash(other.id))
+        bench.wait(300)
+        start(bench)
+        bench.wait(300)
+        #expect(isMeasuring(bench) && !other.isOn)
+        bench.forget()
+        bench.wait(Self.long)
+        #expect(bench.commands(to: other).isEmpty)
+    }
+
+    // REQ-LOOK-COMFORT.C6, DEC-STARTING-LIMITS: no light is ever brighter than the default limit for it.
+    @Test func measuringIsNeverTooBright() throws {
+        let (bench, _, _) = try pair()
+        start(bench)
+        try waitForPicture(5, bench)
+        let levels = bench.sent.filter { $0.bytes[1] == 0x87 }.map { Int($0.bytes[3]) }
+        #expect(levels.max() == 30 && levels.contains(15))
+    }
+
+    // MARK: Calls
+
+    private enum Call: CaseIterable { case withTheSameCamera, withAnother, notSaid }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C3: a call that starts while it measures gets its lights at once, with no return in between.
+    // After the call they are as they were before the measurement.
+    @Test(arguments: Call.allCases, [1, 2, 5]) private func aCallTakesTheLightsAtOnce(call: Call, picture: Int) throws {
+        let (bench, one, two) = try pair()
+        bench.pictures.tellsOfOthers = call != .notSaid
+        start(bench)
+        try waitForPicture(picture, bench)
+        bench.forget()
+        bench.cameras.use(true, call == .withAnother ? 1 : 0)
+        if call == .notSaid { bench.app.perform(.cancelMeasuring) }
+        #expect(!isMeasuring(bench))
+        bench.wait(call == .notSaid ? 3000 : 1000)
+        for light in [one, two] {
+            #expect(light.isOn && light.output == .white(brightness: 30, kelvin: 5600, tint: 0))
+            if call != .notSaid { #expect(!bench.commands(to: light).contains { [Wire.off, Self.lowWhite, Self.highWhite].contains($0) }) }
+        }
+        if call != .notSaid { #expect(try window(bench).problem == Texts.problem(.cameraUsed)) }
+        #expect(try window(bench).obstacle?.text == Texts.inCall && window(bench).start?.isEnabled == false)
+        bench.cameras.use(false, call == .withAnother ? 1 : 0)
+        bench.wait(15_000)
+        expectAsBefore(one, two)
+    }
+
+    // DEC-MEASURING-GIVES-WAY: its own use of the camera is no call, for two seconds after it has let go. From then on
+    // a camera in use is one.
+    @Test(arguments: [(1999, false), (2000, true)]) func itsOwnUseOfTheCameraIsNoCall(after: Int, isCall: Bool) throws {
+        let (bench, one, two) = try pair()
+        bench.pictures.leaving = 0.5
+        start(bench)
+        bench.wait(Self.long)
+        #expect(!bench.app.panel.rows.isEmpty && bench.panel.calls?.onForCall == nil)
+        bench.pictures.tellsOfOthers = false
+        bench.app.perform(.startMeasuring)
+        bench.wait(1000)
+        bench.app.perform(.cancelMeasuring)
+        bench.wait(500)
+        bench.cameras.use()
+        bench.wait(after)
+        #expect((try window(bench).obstacle?.text == Texts.inCall) == isCall)
+        if !isCall {
+            bench.cameras.use(false)
+            bench.wait(30_000)
+            expectAsBefore(one, two)
+            #expect(bench.panel.calls?.onForCall == nil)
+        }
+    }
+
+    // DEC-MEASURING-GIVES-WAY: macOS can still say that another application uses the camera when that has long stopped. Only a
+    // change to that counts.
+    @Test func whatMacOSSaysFromBeforeIsNoCall() throws {
+        let (bench, one, two) = try pair()
+        bench.pictures.staysTold = true
+        start(bench)
+        bench.wait(Self.long)
+        #expect(try window(bench).results.count == 2)
+        expectAsBefore(one, two)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C3: nothing starts during a call, while a camera that matters is in use, or without a camera or a
+    // light. The window says why, and no camera and no light is touched.
+    @Test func whatStandsInTheWay() throws {
+        func expectObstacle(_ text: String, isAutomatic: Bool = true, button: PanelAction? = nil, access: CameraAccess = .allowed,
+                            _ prepare: (Bench, [SimulatedLight]) -> Void) throws {
+            let (bench, one, two) = try pair(access: access, isAutomatic: isAutomatic)
+            prepare(bench, [one, two])
+            bench.wait(1000)
+            bench.app.perform(.openMeasuring)
+            #expect(try window(bench).obstacle?.text == text && window(bench).start?.isEnabled == false)
+            #expect(try window(bench).obstacle?.button?.action == button)
+            bench.app.perform(.startMeasuring)
+            #expect(bench.pictures.starts == 0 && bench.pictures.questions == 0 && !isMeasuring(bench))
+        }
+        try expectObstacle(Texts.inCall) { bench, _ in bench.cameras.use() }
+        try expectObstacle(Texts.callJustOver) { bench, _ in
+            bench.cameras.use()
+            bench.wait(1000)
+            bench.cameras.use(false)
+        }
+        try expectObstacle(Texts.cameraInUse("External"), isAutomatic: false) { bench, _ in bench.cameras.use(true, 1) }
+        try expectObstacle(Texts.noCameraToMeasure) { bench, _ in bench.cameras.list = [] }
+        try expectObstacle(Texts.noLightToMeasure) { bench, lights in lights.forEach { bench.radio.move($0, inRange: false) } }
+        try expectObstacle(Texts.cameraDeclined, button: .openCameraPrivacy, access: .declined) { _, _ in }
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C3: with automatic lighting off, another application using the camera ends it just the same.
+    @Test func anotherApplicationEndsItAlsoWithoutCallLighting() throws {
+        let (bench, one, two) = try pair(isAutomatic: false)
+        start(bench)
+        try waitForPicture(3, bench)
+        bench.cameras.announces = false
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(!isMeasuring(bench) && bench.cameras.inOwnUse == nil)
+        bench.wait(3000)
+        expectAsBefore(one, two)
+    }
+
+    // MARK: The permission
+
+    // OBL-LEAST-ACCESS.C1, REQ-PERMISSION-DECLINED.C1: macOS asks for the camera only once the user starts, below a text that
+    // says what for. Until then, and without it, lights and calls work as ever.
+    @Test func thePermissionIsAskedForOnlyOnStart() throws {
+        let (bench, one, two) = try pair(access: .notAsked)
+        bench.pictures.answer = .declined
+        bench.app.perform(.openMeasuring)
+        let text = try window(bench).explanation
+        #expect(text.contains(Texts.whatCameraIsFor) && text.contains(Texts.willAskForCamera))
+        bench.wait(10_000)
+        #expect(bench.pictures.questions == 0)
+        for _ in 1...2 { bench.app.perform(.startMeasuring) }
+        bench.wait(0)
+        #expect(bench.pictures.questions == 1 && bench.pictures.starts == 0)
+        #expect(try window(bench).obstacle?.button?.action == .openCameraPrivacy)
+        bench.app.change(one.brightnessControl, to: 45)
+        bench.wait(1000)
+        #expect(one.brightness == 45)
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(one.isOn && two.isOn && one.brightness == 30)
+    }
+
+    // OBL-LEAST-ACCESS.C1: an answer that comes when the user has closed the window starts nothing, also not in the window
+    // opened anew.
+    @Test(arguments: [true, false]) func aLateAnswerStartsNothing(opensAgain: Bool) throws {
+        let (bench, _, _) = try pair(access: .notAsked)
+        bench.pictures.asking = 5
+        start(bench)
+        #expect(try window(bench).start?.isEnabled == false)
+        bench.app.measuringWindowClosed()
+        if opensAgain { bench.app.perform(.openMeasuring) }
+        bench.wait(10_000)
+        #expect(bench.pictures.starts == 0 && !bench.hasSentCommands)
+        if opensAgain {
+            bench.app.perform(.startMeasuring)
+            #expect(bench.pictures.starts == 1 && bench.pictures.questions == 1)
+        }
+    }
+
+    // REQ-PERMISSION-DECLINED.C2: a simulated run can start with the camera declined, and then shows what that costs.
+    @Test func aSimulatedRunWithoutTheCamera() throws {
+        let run = Simulation.cameraDeclined, clock = SimulatedClock(), lights = Simulation.lights(), cameras = Simulation.cameras()
+        let pictures = run.pictures(clock, lights, cameras)
+        let app = LightController(radio: run.radio(clock, lights), cameras: cameras, pictures: pictures, login: run.login(),
+                                  scheduler: clock, store: run.store())
+        app.panelOpened()
+        clock.advance(milliseconds: 5000)
+        app.perform(.openMeasuring)
+        #expect(app.measuringWindow?.obstacle?.text == Texts.cameraDeclined)
+        #expect(app.panel.lights.map(\.power.isEnabled) == [true])
+    }
+
+    // OBL-CAMERA-PRIVACY.C1: the camera runs only from Start to the end, and the window and the panel say so all that time.
+    @Test func theCameraRunsOnlyWhileMeasuring() throws {
+        let (bench, _, _) = try pair()
+        bench.app.perform(.openMeasuring)
+        bench.wait(10_000)
+        #expect(bench.pictures.starts == 0)
+        bench.app.perform(.startMeasuring)
+        while bench.cameras.inOwnUse != nil {
+            #expect(try window(bench).cameraNote == Texts.cameraRuns && bench.panel.measure?.title == Texts.measuringNow)
+            bench.wait(100)
+        }
+        #expect(!isMeasuring(bench) && bench.panel.measure?.title == Texts.measure && bench.pictures.starts == 1)
+    }
+
+    // OBL-ACCESSIBLE-CONTROLS.C2: whoever cannot see the window hears that it measures, that half is done, and the result.
+    @Test func progressAndResultAreSpoken() throws {
+        let (bench, _, _) = try pair()
+        var spoken: [String] = []
+        bench.app.onMeasuringChange = { if let text = $0?.spoken, text != spoken.last { spoken.append(text) } }
+        start(bench)
+        bench.wait(Self.long)
+        #expect(spoken.count == 4 && spoken[0] == Texts.lookingForFace && spoken[2] == Texts.spokenHalfDone)
+        #expect(spoken[3].contains("A: Mostly lights the left side of your face. Left side, "))
+    }
+}

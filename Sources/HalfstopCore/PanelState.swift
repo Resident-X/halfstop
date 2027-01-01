@@ -14,6 +14,8 @@ public enum PanelAction: Hashable, Sendable {
     /// The two answers to the offer to open the application after login.
     case openAfterLogin, declineLoginOffer
     case openLoginItems
+    /// The window that shows what each light does, and its buttons.
+    case openMeasuring, startMeasuring, cancelMeasuring, openCameraPrivacy
     case quit
 }
 
@@ -189,6 +191,8 @@ public struct PanelState: Equatable, Sendable {
     public var welcome: String?
     public var all: LightRow?
     public var lights: [LightRow] = []
+    /// Opens the window for measuring, and says so while the camera runs for it. Nothing while there is no light.
+    public var measure: ButtonState?
     public var search: SearchSection?
     /// Nothing while there is no light that a call could light.
     public var calls: CallsSection?

@@ -48,6 +48,7 @@ struct PanelView: View {
                 Divider()
             }
             ForEach(panel.lights) { LightView(row: $0, controller: controller) }
+            if let measure = panel.measure { PanelButton(measure, controller) }
             if let search = panel.search {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
@@ -273,7 +274,7 @@ private struct LoginView: View {
     }
 }
 
-private struct PanelButton: View {
+struct PanelButton: View {
     let button: ButtonState
     let controller: LightController
 
@@ -290,7 +291,7 @@ private struct PanelButton: View {
     }
 }
 
-private struct QuietText: View {
+struct QuietText: View {
     let text: String
     init(_ text: String) { self.text = text }
 
@@ -299,7 +300,7 @@ private struct QuietText: View {
     }
 }
 
-private struct BodyText: View {
+struct BodyText: View {
     let text: String
     init(_ text: String) { self.text = text }
 

@@ -11,6 +11,8 @@ public struct MadeUpRoom: Sendable {
     public static let fromTheLeft: Glow = [0.12, 0.04, 0.10, 0.03, 0.01, 0.01, 0.012, 0.01]
     public static let fromTheRight: Glow = [0.03, 0.10, 0.03, 0.11, 0.012, 0.008, 0.01, 0.01]
     public static let fromBehind: Glow = [0.002, 0.001, 0.001, 0.001, 0.10, 0.02, 0.15, 0.03]
+    /// One after another, for as many lights as there are.
+    static let places = [fromTheLeft, fromTheRight, fromBehind]
     static let sitting = Eyes((28, 13), (36, 13))
 
     private static let width = 64, height = 36
