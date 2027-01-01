@@ -4,6 +4,8 @@ category: task
 title: It is settled how a camera is observed during a real call
 status: active
 priority: must
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 3
 text: |
