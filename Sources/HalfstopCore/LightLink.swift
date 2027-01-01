@@ -40,9 +40,6 @@
         /// Not sent yet.
         var power: Bool?
         var output: Output?
-        /// The light has been asked since the order was first sent in full. As trying again sends the same, whatever it
-        /// answers from then on may confirm the order.
-        var isAsked = false
 
         var isSent: Bool { power == nil && output == nil }
     }
@@ -82,8 +79,10 @@
     private(set) var powerToRestore: Bool?
     private(set) var isReachable = false
     private(set) var isNotFound = false
-    /// False from the moment the user switches the light, so that an older answer on its way changes nothing.
-    private var answerCounts = false
+    /// The questions under way, from before the present order began and from since then. An answer says only on or off,
+    /// but answers come in the order of the questions, so the count tells which one an answer belongs to.
+    private var olderQuestions = 0
+    private var newerQuestions = 0
     private var askAgain: (any Cancellable)?
 
     private var nextPower: Bool?
@@ -140,8 +139,7 @@
         guard isReachable, flash == nil, order?.isSwitch != true,
               let on = unconfirmedSwitch ?? powerToRestore else { return }
         isOn = on
-        order = Order(state: LightState(isOn: on), isSwitch: true)
-        sendOrder()
+        begin(Order(state: LightState(isOn: on), isSwitch: true))
     }
 
     /// Something else decides from now on whether the light is on.
@@ -193,8 +191,7 @@
 
     /// Brings a reachable light into a state, and tries again until the light confirms it.
     func take(_ state: LightState, sending: @escaping (Output?) -> Void = { _ in }, done: @escaping () -> Void = {}) {
-        order = Order(state: state, sending: sending, done: done)
-        sendOrder()
+        begin(Order(state: state, sending: sending, done: done))
     }
 
     /// Stops asking and trying for a call. What was sent stays sent.
@@ -204,6 +201,14 @@
         firstQuestion = nil
     }
 
+    private func begin(_ new: Order) {
+        order = new
+        olderQuestions += newerQuestions
+        newerQuestions = 0
+        sendOrder()
+    }
+
+    /// Trying again sends the same, so that the answer to any try counts, however slow it is.
     private func sendOrder() {
         guard let order else { return }
         let state = order.state
@@ -213,7 +218,7 @@
         } else {
             self.order?.output = state.isOn ? state.setting?.output : nil
         }
-        stopAsking()
+        askAgain?.cancel()
         nextQuestion = true
         sendNext()
     }
@@ -270,8 +275,11 @@
     func received(_ bytes: [UInt8]) {
         guard phase == .joined, let on = LightProtocol.powerAnswer(bytes) else { return }
         stopListening()
-        let confirmsLate = order?.isAsked == true && order?.state.isOn == on
-        guard answerCounts || confirmsLate else { return }
+        // It is taken for the answer to the oldest question. If one was lost, a newer answer counts as older, and the light
+        // is only told once more.
+        guard olderQuestions == 0 else { return olderQuestions -= 1 }
+        guard newerQuestions > 0 else { return }
+        newerQuestions -= 1
         // An order that the light contradicts is sent again in its time.
         if order == nil || order?.state.isOn == on { askRegularly() }
         let wasReachable = isReachable
@@ -300,7 +308,8 @@
     private func lostContact() {
         if isReachable, powerToRestore == nil { powerToRestore = flash?.wasOn ?? isOn }
         isReachable = false
-        stopAsking()
+        askAgain?.cancel()
+        forgetQuestions()
         stopListening()
         nextPower = nil
         nextOutput = nil
@@ -346,9 +355,10 @@
     /// The light has answered. Someone who looks at the panel sees within the configured time that it no longer does.
     private func askRegularly() {
         askAgain?.cancel()
-        guard isManaged, isWatched() else { return }
         askAgain = scheduler.after(Limits.askingRegularly) { [weak self] in
-            if let self, isWatched() { askPower() }
+            guard let self else { return }
+            forgetQuestions()
+            if isManaged, isWatched() { askPower() }
         }
     }
 
@@ -367,16 +377,17 @@
         silence = nil
     }
 
-    private func stopAsking() {
-        askAgain?.cancel()
-        answerCounts = false
+    /// No answer is under way any more: the connection is new, or nothing was asked for longer than an answer takes.
+    private func forgetQuestions() {
+        olderQuestions = 0
+        newerQuestions = 0
     }
 
     // MARK: Sending
 
     private func requestPower(_ on: Bool) {
         isOn = on
-        stopAsking()
+        askAgain?.cancel()
         nextPower = on
         if flash?.stage == .puttingBack { nextQuestion = true }
     }
@@ -396,13 +407,15 @@
             bytes = LightProtocol.power(on)
         } else if nextQuestion, order?.isSent != false {  // a light must not confirm what it was not sent
             nextQuestion = false
-            answerCounts = true
-            order?.isAsked = true
+            newerQuestions += 1
             bytes = LightProtocol.askPower
             askAgain?.cancel()
-            askAgain = scheduler.after(order == nil ? Limits.askingAgain : Limits.tryingAgain) { [weak self] in
+            let isTrying = order != nil
+            askAgain = scheduler.after(isTrying ? Limits.tryingAgain : Limits.askingAgain) { [weak self] in
                 guard let self else { return }
-                if order == nil { askPower() } else { sendOrder() }
+                guard order == nil else { return sendOrder() }
+                if !isTrying { forgetQuestions() }  // after an order that was dropped, answers may still be under way
+                askPower()
             }
             listen()
         } else if let on = order?.power {

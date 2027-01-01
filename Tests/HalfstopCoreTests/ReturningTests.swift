@@ -147,6 +147,20 @@ import Testing
         #expect(light.isConnected && isInReach(bench, light))
     }
 
+    // REQ-LIGHT-STATUS.C1: a slow light that is switched on and off all the time is not taken for silent.
+    @Test func aBusySwitchIsNoSilence() throws {
+        let (bench, light, _) = try pair(false, true)
+        bench.radio.delays.answering = 0.9
+        bench.radio.delays.connecting = 1
+        for step in 0..<20 {
+            bench.app.setSwitch(.light(light.id), on: step % 2 == 0)
+            for _ in 0..<10 {
+                bench.wait(50)
+                #expect(light.isConnected, "at step \(step)")
+            }
+        }
+    }
+
     enum Sent: CaseIterable { case switching, lighting }
 
     // REQ-LIGHT-RECONNECT.C1: with the panel closed a light that has fallen silent is noticed as soon as it is switched or
@@ -364,6 +378,95 @@ import Testing
             #expect(bench.row(light)?.power.isOn == true)
         }
         #expect(bench.commands(to: light) == [Wire.on, lowWhite])
+    }
+
+    /// A light with a question under way, whose answer takes the given time, and the panel open.
+    private func asked(_ isOn: Bool, answering: Double, isInCall: Bool = false) throws -> (Bench, SimulatedLight) {
+        let (bench, light, _) = try pair(isOn, true)
+        if isInCall { bench.cameras.use() }
+        bench.app.panelClosed()
+        bench.wait(4000)
+        bench.radio.delays.answering = answering
+        bench.forget()
+        bench.app.panelOpened()
+        bench.wait(100)
+        #expect(bench.bytes(to: light) == [Wire.question])
+        return (bench, light)
+    }
+
+    // REQ-LIGHT-RECONNECT.C2, DEC-LIGHT-STATE-SHOWN: a light switched there and back before it has answered an older question
+    // ends as it was switched last, also if it misses that once. The panel shows nothing else meanwhile, and the
+    // brightness moved meanwhile reaches the light.
+    @Test(arguments: [(0.3, 200), (0.6, 200), (0.6, 400), (0.9, 400), (0.9, 700)],
+          [(true, false), (true, true), (false, false), (false, true)])
+    func twoSwitchesWithinOneAnswer(time: (answering: Double, gap: Int), last: (isOn: Bool, isMissed: Bool)) throws {
+        let (bench, light) = try asked(last.isOn, answering: time.answering)
+        bench.app.setSwitch(.light(light.id), on: !last.isOn)
+        bench.wait(time.gap)
+        var misses = last.isMissed
+        light.loses = { bytes in
+            guard misses, bytes == (last.isOn ? Wire.on : Wire.off) else { return false }
+            misses = false
+            return true
+        }
+        bench.app.setSwitch(.light(light.id), on: last.isOn)
+        for step in 1...150 {
+            bench.wait(20)
+            #expect(bench.row(light)?.power.isOn == last.isOn)
+            if last.isOn { bench.app.change(light.brightnessControl, to: Double(30 + step % 2)) }
+            if step == 75 { #expect(light.isOn == last.isOn) }
+        }
+        bench.wait(1000)
+        #expect(light.isOn == last.isOn && !misses)
+        if last.isOn { #expect(light.brightness == 30) }
+        bench.forget()
+        bench.wait(10_000)
+        #expect(!bench.hasSentCommands)
+    }
+
+    // DEC-LIGHT-STATE-SHOWN: answers that were lost do not add up. Once their time has passed, also with the panel closed, a
+    // switch is confirmed by the first answer and not repeated.
+    @Test(arguments: [true, false]) func answersLostDuringASwitchDoNotAddUp(isOpen: Bool) throws {
+        let (bench, light, _) = try pair(false, true)
+        light.answersPower = false
+        bench.app.setSwitch(.light(light.id), on: true)
+        if !isOpen { bench.app.panelClosed() }
+        bench.wait(1500)
+        light.answersPower = true
+        bench.wait(4500)
+        bench.forget()
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.wait(3000)
+        #expect(!light.isOn && bench.commands(to: light) == [Wire.off])
+    }
+
+    // DEC-LIGHT-STATE-SHOWN: the same for the regular questions, as soon as one is answered again.
+    @Test func lostRegularAnswersDoNotAddUp() throws {
+        let (bench, light, _) = try pair(false, true)
+        var left = 2
+        light.loses = { _ in
+            left -= 1
+            return left >= 0
+        }
+        while left >= 0 { bench.wait(10) }
+        bench.wait(100)
+        bench.forget()
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(3000)
+        #expect(bench.commands(to: light) == [Wire.on, lowWhite])
+    }
+
+    // DEC-LIGHT-STATE-SHOWN: a light that says it is on without being asked, before it was sent everything, still gets its
+    // brightness.
+    @Test func anUnaskedReportConfirmsNothing() throws {
+        let (bench, light, _) = try pair(false, true)
+        bench.app.panelClosed()
+        bench.app.panelOpened()
+        bench.wait(20)
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.radio.onEvent?(.received(light.id, [0x78, 0x02, 0x01, 0x01, 0x7C]))
+        bench.wait(1000)
+        #expect(light.isOn && light.brightness == 20)
     }
 
     enum Meanwhile: CaseIterable { case dimming, sleep, callNotReachingIt, dimmingBeforeACallLightsIt }
@@ -800,6 +903,51 @@ import Testing
         bench.forget()
         bench.wait(1000)
         #expect(light.isOn && Set(bench.commands(to: light)) == [Wire.on, callWhite])
+    }
+
+    // REQ-LIGHT-RECONNECT.C2, DEC-RETURNING-LIGHT: a light switched off and on again in a call, and lost at any moment after
+    // that, was on when it was lost. It comes back off and is switched on.
+    @Test func aLightIsLostAfterTwoSwitchesInACall() throws {
+        for moment in stride(from: 0, through: 800, by: 40) {
+            let (bench, light) = try asked(true, answering: 0.5, isInCall: true)
+            bench.app.setSwitch(.light(light.id), on: false)
+            bench.wait(300)
+            bench.app.setSwitch(.light(light.id), on: true)
+            bench.wait(moment)
+            lose(bench, light)
+            bringBack(bench, light, isOn: false)
+            bench.wait(1500)
+            #expect(light.isOn && bench.row(light)?.power.isOn == true, "lost after \(moment) ms")
+        }
+    }
+
+    enum Ended: CaseIterable { case byDimming, byAutomaticOff }
+
+    // DEC-LIGHT-STATE-SHOWN: a very slow light still owes its answers to a call when the user dims it or switches automatic
+    // lighting off. Switched off and on again after that, it is shown on throughout.
+    @Test(arguments: Ended.allCases) func twoSwitchesAfterWhatACallAsked(ended: Ended) throws {
+        for end in stride(from: 500, through: 1100, by: 50) {
+            for (pause, gap) in [50, 150, 300, 450, 600].flatMap({ pause in [100, 200, 300].map { (pause, $0) } }) {
+                let (bench, light, _) = try pair(true, true)
+                bench.radio.delays.answering = 1.5
+                bench.cameras.use()
+                bench.wait(end)
+                switch ended {
+                case .byDimming: bench.app.change(light.brightnessControl, to: 45)
+                case .byAutomaticOff: bench.app.setAutomatic(false)
+                }
+                bench.wait(pause)
+                bench.app.setSwitch(.light(light.id), on: false)
+                bench.wait(gap)
+                bench.app.setSwitch(.light(light.id), on: true)
+                var wasShownOff = false
+                for _ in 1...150 {
+                    bench.wait(20)
+                    if bench.row(light)?.power.isOn != true { wasShownOff = true }
+                }
+                #expect(!wasShownOff && light.isOn, "\(end) ms, \(pause) ms, \(gap) ms")
+            }
+        }
     }
 
     // DEC-RETURNING-LIGHT: once automatic lighting is switched off, a light that was lit for the call is like any other.
