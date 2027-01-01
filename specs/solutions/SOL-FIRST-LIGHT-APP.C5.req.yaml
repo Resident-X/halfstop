@@ -2,13 +2,13 @@ id: SOL-FIRST-LIGHT-APP.C5
 type: criterion
 title: The panel works from the keyboard and disturbs no other application
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: demonstration
 text: |
-  In a run with simulated lights, a person who uses only the keyboard, with the Mac's own keyboard navigation turned on, opens the panel, finds, names, flashes and adds a light, switches, dims and warms it, and quits. Opening, using and closing the panel leaves the windows, the contents and the call of the application in front as they were.
+  In a run with simulated lights, a person who uses only the keyboard, with the Mac's own keyboard navigation turned on, opens the panel, finds, names, flashes and adds two lights, switches, dims and warms one of them, switches and dims both together, and quits. In further simulated runs the person uses, in the same way, every other button the panel can show: those for a permission not yet asked for, reset or declined, and for Bluetooth being off. Opening, using and closing the panel leaves the windows, the contents and the call of the application in front as they were.
   Shown by a hands-on check, recorded with what was done and seen. It can be done in the same sitting as the demonstration on real lights.
-  Out of scope: real lights, and use by ear with the screen reader.
+  Out of scope: real lights, which the task's own criterion holds and which close only by evidence of a run on them, and use by ear with the screen reader.
 links:
   - target: SOL-FIRST-LIGHT-APP
     type: criterion-of

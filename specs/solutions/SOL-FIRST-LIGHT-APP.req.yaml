@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: A menu bar application that adds and controls TL97C lights
 status: active
-version: 3
+version: 4
 text: |
   The first version of the application: a native menu bar application that adds, switches, dims and warms TL97C lights, with a simulated light and a build that needs only Apple's command line tools.
 
@@ -14,13 +14,14 @@ text: |
   - The library has no input, output or clock. It holds all behaviour: which advertised names are supported lights, the bytes sent to and read from a light, the state of each light, what the panel shows and says, and the rules below. Bluetooth, time and storage are passed in.
   - One seam stands for the radio, in the application's own terms: is it allowed, look, connect, send, and what came back. Bluetooth implements it for real lights. A simulation implements it for the tests and for running the application without a light, by a launch option. A simulated run says so on screen and keeps its settings apart. A seam in Apple's own Bluetooth types was rejected, since the simulation would have to imitate Apple's classes.
   - The application holds the menu bar panel, the Bluetooth implementation and the settings file, and no rule that a test would need. The panel also quits the application, as there is no other place to do it.
-  - A plain script at `scripts/build-app` makes the application in `dist/`, and `scripts/check` also builds it, signed without an identity.
+  - A plain script at `scripts/build-app` makes the application in `dist/`. `scripts/check` also builds it, signed without an identity, in a temporary folder, so that it never replaces the user's own.
+  - What only a real light can show is not claimed by this solution's criteria. The task's own criterion holds it: the owner finds, adds and controls a real light from within another application, and again after a restart. It closes only by evidence of that run, never because this solution is finished. The README says what has not been tried until then.
 
   Finding and adding:
   - Nothing touches Bluetooth until the user starts to add a light, or a light has been added and the permission is already granted. Before macOS first asks, the panel says what Bluetooth is for. If the permission was reset, the panel offers to ask again and does not ask by itself. If it is declined, or Bluetooth is off, the panel says so and how to put it right, and macOS shows no message of its own about Bluetooth being off.
   - A light is supported if the name it advertises, in any letter case, is NEEWER-TL97C or starts with NEEWER-TL97C followed by a hyphen. The search looks at every name in range, because it is not known whether the lights advertise their service.
   - Each supported light is listed with a suggested name that can be changed, "Light" and the lowest unused number, a button that flashes it, and a button that adds it. An empty name becomes the suggested one.
-  - Flashing reads the power first, then switches the light three times at half a second each way, and ends with the light on or off as it was. Adding the light, closing the panel or quitting in the middle puts it back first. If the power cannot be read, the light is not flashed and the panel says so. A light that is flashing cannot be flashed again until it has finished. If it is lost in the middle, the application tries for the configured time to reach it and put it back, and says so if it cannot.
+  - Flashing reads the power first, then switches the light three times at half a second each way, and ends with the light on or off as it was. Adding the light, closing the panel or quitting in the middle puts it back first. If the power cannot be read, the light is not flashed and the panel says so. A light that is flashing cannot be flashed again until it has finished. If it is lost in the middle, the application tries for the configured time to reach it and put it back, and says so if it cannot. A light that was flashed and not added is let go when the flashing ends, so that other applications can use it.
   - The configured time for finding starts when Bluetooth is ready, not while a permission question is open. If nothing is found in it, the panel says what to check, including that a light held by the phone application is not seen, and keeps looking.
   - The panel closes when the user clicks elsewhere. The search then stops, and goes on with the names already typed when the panel opens again. The same holds if macOS closes the panel to ask about Bluetooth: opening it again shows the search going on.
 
