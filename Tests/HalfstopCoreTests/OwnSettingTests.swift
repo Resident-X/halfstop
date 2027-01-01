@@ -165,7 +165,7 @@ import Testing
         bench.forget()
         bench.app.perform(change == .toDefault ? .useDefaultForCalls : .keepForCalls)
         bench.wait(5000)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
         #expect(try setting(bench).notes.last == "This counts from your next call.")
         if crashes {
             (one, two) = (SimulatedLight("1"), SimulatedLight("2", isOn: true))

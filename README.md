@@ -3,7 +3,7 @@
 Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. You
 can also set them by hand.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white light, an orange light, controls for both together, and switches for calls and for opening after login.">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white and an orange light, controls for both, and switches for calls and login.">
 
 *Two simulated lights.*
 
@@ -11,10 +11,10 @@ can also set them by hand.
 
 Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
-Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
+Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** a call with real lights, opening after a real login, tint and colour on real lights, the original
-TL97C, and macOS 14 and 15.
+**Not tried yet:** real lights on a call or coming back after a loss, opening after a real login, the corrected tint,
+the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -42,12 +42,12 @@ open dist/Halfstop.app
 When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K. Ten seconds after the
 camera stops, or when your Mac sleeps or you quit, they go back to how they were.
 
-To use your own setting, set your lights, then click **Keep for Calls**. They come on at
+For your own setting, set your lights, then click **Keep for Calls**. They come on at
 [30% at most](docs/HELP.md#my-lights-are-dimmer-on-a-call-than-i-set-them). To go back, click **Use the Default**.
 
 To stop this, switch off **Turn on lights for calls**.
 
-Halfstop has to be running. Move it to the Applications folder and switch on **Open after login**.
+Halfstop has to be running. Let it [open after login](docs/HELP.md#halfstop-doesnt-open-after-login).
 
 ## Set your lights
 
@@ -55,12 +55,13 @@ Halfstop has to be running. Move it to the Applications folder and switch on **O
 - **All Lights** sets them together, and dims them in proportion.
 - Press Control-Shift-Command-L to open or close the panel.
 
-If something doesn't work, see [Help](docs/HELP.md).
+A greyed-out light is out of reach and [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something
+doesn't work, see [Help](docs/HELP.md).
 
 ## Limits
 
-- The Neewer app on your phone can't use a light while Halfstop is running.
-- You can't remove or rename a light yet, or change the shortcut. There are no effects.
+- Your phone's Neewer app can't use a light while Halfstop is running.
+- You can't remove or rename a light or change the shortcut yet. There are no effects.
 
 ## Privacy
 

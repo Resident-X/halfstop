@@ -82,6 +82,14 @@ struct CallRules {
 
     func note(_ light: LightID) -> CallNote? { kept.notes.first { $0.light == light } }
 
+    /// What the user chose for the light counts during the call, and not the setting for the call.
+    func isSetByHand(_ light: LightID) -> Bool {
+        switch note(light)?.stand {
+        case .setDuringCall, .setAfterStop, .leftToUser: true
+        case .waiting, .lit, .owed, nil: false
+        }
+    }
+
     // MARK: What the user chooses
 
     mutating func setAutomatic(_ isOn: Bool) { kept.isAutomatic = isOn }

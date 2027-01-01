@@ -1,0 +1,21 @@
+id: EVD-TSK-FULL-LIGHT-CONTROL-C1-DEMONSTRATION-2
+type: evidence
+title: The corrected tint waits for one look at the real lights
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T12:43:00Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 36fefcfc6f30e33445981e25480c09a72d5d83a0
+external_block:
+  clearing_step: The owner runs the application built by scripts/build-app with both real lights on and White chosen. They move Tint to Green and to Magenta, first for one light and then under All Lights, and see that the light turns greener at Green and pinker at Magenta, and that the other light does not change when only one is set.
+text: |
+  The direction of the tint was corrected after the owner's run, and a test with a simulated light holds the values that the real light was seen to take: Tests/HalfstopCoreTests/WhiteAndColourTests.swift::theGreenEndOfTheTintIsGreenOnTheLight. Nobody has seen the corrected tint on a real light yet.
+
+  Seen before the correction, and not touched by it: the colour of one light, and of both in one action.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C1
+    type: satisfies

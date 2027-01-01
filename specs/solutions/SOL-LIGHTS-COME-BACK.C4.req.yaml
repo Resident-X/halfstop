@@ -1,0 +1,22 @@
+id: SOL-LIGHTS-COME-BACK.C4
+type: criterion
+title: A call and a light that comes back do not get in each other's way
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |-
+  Hold the rules for a returning light together with those of a call, for every light that is lost or found while the lights are on for a call or after it. With simulated lights, a simulated camera and injected time, tests show:
+  - a light that the call has lit, and one still to be lit, taking the call setting on its return: switched on, also if it says it is off, or switched off, also if it says it is on, where the user keeps that light off for calls
+  - a light that the user has set by hand during the call taking what the user chose on its return, and switched on or off accordingly, or as it was when it was lost if the user chose only brightness, white or colour, so that one that was on and comes back off is switched on
+  - a light added during the call treated as one set by hand
+  - a switch for all lights during the call counting as set by hand for every light, also one that is away, which is switched accordingly on its return and not lit for the call again
+  - a call that starts while a switch is not confirmed, also on a light that is away, lighting the light when it is reached and returning it afterwards to on or off as the user had switched it
+  - the rules for outside a call applying to a returning light once automatic lighting has been switched off
+  - a light that comes back after the call and is still owed its return getting that and nothing else, unless the user has switched it since the call ended, also by switching all lights, in which case the user's switch counts
+  - a switch made during the call and not confirmed when the call ends giving way to the return, where one is owed
+  - no light switched twice or changed back and forth by one return, also when a call starts or ends while it is coming back
+  Out of scope: when a call starts and ends and what the call setting is, which the work on switching for a call holds, and adjusting the lights during a call.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of

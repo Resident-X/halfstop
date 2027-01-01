@@ -1,0 +1,21 @@
+id: EVD-TSK-FULL-LIGHT-CONTROL-C4-DEMONSTRATION
+type: evidence
+title: 'Hardware-tested: the owner set their real lights while another application was in front'
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T12:30:00Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 57d35516b4e4ea03ab403dbf4e18336b0faac72b
+text: |
+  Hardware-tested, on two real TL97C-2 lights, with the application built by scripts/build-app. The time is approximate. One of the written steps was to change a light while another application was in front, and the owner reported that it worked.
+
+  Adding the lights was not a step of this run. The owner had added both in an earlier run, recorded in EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION, which also had another application in front.
+
+  The direction of the tint, which was wrong in this run, belongs to the first criterion of the task.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C4
+    type: satisfies

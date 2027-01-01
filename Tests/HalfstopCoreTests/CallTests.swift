@@ -41,7 +41,7 @@ import Testing
         }
         bench.forget()
         bench.wait(60_000)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: the light was switched at the light itself. Its answer counts for half a second, then
@@ -111,7 +111,7 @@ import Testing
         bench.forget()
         bench.cameras.use(false)
         bench.wait(15_000)
-        #expect(bench.bytes(to: light).isEmpty)
+        #expect(bench.commands(to: light).isEmpty)
         #expect(light.isOn == (touch != .switching))
         #expect(!other.isOn)
     }
@@ -264,8 +264,8 @@ import Testing
 
     // MARK: During a call
 
-    // REQ-CALL-LIGHTS-RETURN.C1, .C6: what the user sets stays until the end, whatever happens meanwhile, and a light they
-    // did not touch is lit again. Both return.
+    // REQ-CALL-LIGHTS-RETURN.C1, .C6, REQ-LIGHT-RECONNECT.C2: what the user sets stays until the end, whatever happens
+    // meanwhile, and a light they did not touch is lit again. Both come on again after a power cut, and both return.
     @Test func theUsersLightStaysTheirsDuringTheCall() throws {
         let (bench, touched, untouched) = try pair()
         bench.cameras.use()
@@ -279,12 +279,13 @@ import Testing
             bench.radio.move(light, inRange: true)
             bench.wait(2000)
         }
-        #expect(!touched.isOn && untouched.isOn)
+        #expect(touched.isOn && touched.output == .white(brightness: 60, kelvin: 5600, tint: 0))
+        #expect(untouched.isOn && untouched.brightness == 30)
         bench.forget()
         bench.app.setAutomatic(false)
         bench.app.setAutomatic(true)
         bench.wait(2000)
-        #expect(bench.bytes(to: touched).isEmpty)
+        #expect(bench.commands(to: touched).isEmpty)
         bench.cameras.use(false)
         bench.wait(12_000)
         #expect(touched.isOn && touched.output == .white(brightness: 80, kelvin: 3200, tint: 0))
@@ -377,7 +378,7 @@ import Testing
         #expect(off.isOn)
         bench.app.setAutomatic(false)
         bench.wait(5000)
-        for light in [on, off] { #expect(bench.bytes(to: light) == [Wire.question, Wire.on, Wire.question]) }
+        for light in [on, off] { #expect(bench.commands(to: light) == [Wire.on]) }
         #expect(bench.row(off)?.power.isOn == true)
         #expect(bench.slider(on.brightnessControl)?.valueText == "80%")
         bench.cameras.use(false)
@@ -452,12 +453,12 @@ import Testing
         }
         bench.cameras.announces = false
         bench.wait(9_999)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
         bench.wait(1)
-        #expect(bench.sent.isEmpty == (backAfter != nil))
+        #expect(bench.hasSentCommands == (backAfter == nil))
         bench.wait(2000)
         if backAfter != nil {
-            #expect(bench.sent.isEmpty)
+            #expect(!bench.hasSentCommands)
         } else {
             #expect(on.isOn && on.output == .white(brightness: 80, kelvin: 3200, tint: 0))
             #expect(!off.isOn)
@@ -475,8 +476,9 @@ import Testing
         bench.cameras.use()
         bench.wait(1000)
         bench.cameras.use(false)
+        bench.wait(9_990)
         bench.forget()
-        bench.wait(12_000)
+        bench.wait(1000)
         let values = setting.map { [Wire.white($0.brightness, $0.kelvin)] } ?? []
         #expect(bench.bytes(to: light) == (wasOn ? [Wire.on] + values : [Wire.off]) + [Wire.question])
         #expect(light.isOn == wasOn)
@@ -601,7 +603,7 @@ import Testing
         bench.wait(200)
         bench.forget()
         bench.wait(15_000)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
         #expect(on.isOn && off.isOn)
         #expect(bench.levels == (together == .choosing ? ["60%", "30%"] : together == .matching ? ["60%", "60%"] : ["20%", "10%"]))
     }
@@ -644,28 +646,29 @@ import Testing
         #expect(light.output == .white(brightness: 10, kelvin: 4400, tint: 0))
     }
 
-    // REQ-LIGHT-MANUAL-CONTROL.C4: a light still owed its return from an earlier call comes back in a call that does not
+    // REQ-LIGHT-MANUAL-CONTROL.C4: a light has missed its return from an earlier call when a new one starts, which does not
     // light it. A choice that changes nothing shown gives it what the panel shows, and not the white of the earlier call.
     @Test func aChoiceForALightOwedItsReturnInANewCall() throws {
         let (bench, light, _) = try pair()
         bench.cameras.use()
         bench.wait(1000)
-        bench.radio.move(light, inRange: false)
         bench.cameras.use(false)
-        bench.wait(12_000)
+        bench.wait(9_900)
+        light.loses = { _ in true }
+        bench.wait(300)
         bench.cameras.use()
-        bench.wait(1000)
+        bench.wait(100)
         bench.app.setAutomatic(false)
-        bench.radio.move(light, inRange: true)
-        bench.wait(60_000)
-        #expect(light.brightness == 30)
+        light.loses = nil
+        bench.wait(5000)
+        #expect(light.brightness == 30 && bench.slider(light.brightnessControl)?.valueText == "80%")
         bench.app.choose(.light(light.id), .white)
         bench.wait(1000)
         #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
         bench.forget()
         bench.cameras.use(false)
         bench.wait(12_000)
-        #expect(bench.bytes(to: light).isEmpty)
+        #expect(bench.commands(to: light).isEmpty)
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C4: sleep while a light is away and owed its return does not bring back a proportion that
@@ -726,7 +729,7 @@ import Testing
         if cameraComesBack {
             #expect(light.isOn && light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
         } else {
-            #expect(bench.bytes(to: light).isEmpty)
+            #expect(bench.commands(to: light).isEmpty)
             #expect(bench.slider(light.warmthControl)?.valueText == "5000 K")
         }
     }
@@ -827,12 +830,13 @@ import Testing
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: a light that is found again while the user holds its control, or one for all lights that
-    // then sets it too, is neither lit again nor returned under their hand. The brightness for all does not set a light
-    // found meanwhile (DEC-ALL-LIGHTS-PROPORTION), so that one is.
+    // then sets it too, is neither lit again nor returned under their hand, and takes what is shown for it
+    // (DEC-RETURNING-LIGHT). The brightness for all does not set a light found meanwhile (DEC-ALL-LIGHTS-PROPORTION), so
+    // that one is lit or returned.
     @Test(arguments: [(isOwn: true, kind: ControlID.Kind.brightness, isOwed: false), (false, .warmth, false),
                       (false, .warmth, true), (false, .brightness, false), (false, .brightness, true)])
     func aLightFoundUnderTheUsersHandIsTheirs(held: (isOwn: Bool, kind: ControlID.Kind, isOwed: Bool)) throws {
-        let (bench, _, light) = try pair()
+        let (bench, _, light) = try pair(delays: .init(answering: 0.1))  // a command it need not get would go at once
         let control = ControlID(held.isOwn ? .light(light.id) : .all, held.kind)
         bench.cameras.use()
         bench.wait(1000)
@@ -850,9 +854,9 @@ import Testing
         bench.app.endDrag(control)
         bench.wait(2000)
         #expect(bench.row(light)?.power.isEnabled == true)
-        let commands = bench.bytes(to: light).filter { $0 != Wire.question }
         let isTheirs = held.isOwn || held.kind == .warmth
-        #expect(commands == (isTheirs ? [] : held.isOwed ? [Wire.off] : [Wire.on, Self.callWhite]))
+        #expect(bench.commands(to: light) == (isTheirs ? [held.isOwed ? Wire.white(10, 4400) : Self.callWhite]
+            : held.isOwed ? [Wire.off] : [Wire.on, Self.callWhite]))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: a call that starts while a light is still returning lights it, and keeps the older note.
@@ -900,7 +904,7 @@ import Testing
         #expect(on.brightness == 30 && off.isOn)
         bench.forget()
         bench.wait(5000)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
         var isDone = false
         if quits {
             bench.app.prepareToQuit { isDone = true }
@@ -914,7 +918,7 @@ import Testing
         #expect(bench.bytes(to: off).last == Wire.off)  // its answer came while it was being tried again
         bench.forget()
         bench.wait(5000)
-        #expect(bench.sent.isEmpty)
+        #expect(!bench.hasSentCommands)
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: an answer to a question from before the return, arriving while its commands still wait,

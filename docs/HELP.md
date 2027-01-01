@@ -7,6 +7,32 @@
 3. Check that your light is a Neewer TL97C or TL97C-2. Halfstop doesn't show other lights.
 4. Leave the panel open. Halfstop looks for new lights only while you can see the panel.
 
+## A light I added is greyed out
+
+Halfstop can't reach the light, so you can't set it. The panel still shows its last values. Under its name you see
+"Looking for this light…", and after 10 seconds "Not found".
+
+If it says "Waiting for Bluetooth", Bluetooth is [off](#halfstop-says-bluetooth-is-off) or
+[not allowed](#halfstop-says-bluetooth-isnt-allowed). Otherwise:
+
+1. Check that the light is switched on and near your Mac.
+2. Close the Neewer app on your phone.
+3. Wait a few seconds. The light comes back by itself.
+
+If the light is on when it comes back, it takes the values shown for it. If it says "Not set", it stays as it is. If the
+light is off when it comes back, it stays off. It takes the values shown when you next switch it on.
+
+Halfstop switches a light that comes back in these cases:
+
+- A call needs it. Halfstop switches it on, or off if you [kept it off for calls](#one-light-stays-off-on-a-call).
+- You switched it in Halfstop just as it was lost. Halfstop switches it as you did.
+- You set or added it yourself during a call that is still going. Halfstop switches it on or off, as you left it.
+
+If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call.
+
+The switch for **All Lights** also counts for a light that is greyed out, on as well as off. The light is switched when
+it comes back, unless you quit Halfstop before that. Other changes to **All Lights** leave it out.
+
 ## I can't click "Add a Light" or "Add Another Light"
 
 Halfstop can't look for lights while Bluetooth is off or not allowed. Do what the message in the panel says:
@@ -26,9 +52,9 @@ You can add a light again as soon as Bluetooth is ready.
 
 ## Halfstop says Bluetooth is off
 
-Click **Open System Settings** and turn Bluetooth on. Lights you have added come back by
-themselves. If you were adding a light, open the panel again and Halfstop goes on looking. If you weren't and have no
-light yet, click **Add a Light**.
+Click **Open System Settings** and turn Bluetooth on. Lights you have added
+[come back by themselves](#a-light-i-added-is-greyed-out). If you were adding a light, open the panel again and Halfstop
+goes on looking. If you weren't and have no light yet, click **Add a Light**.
 
 ## My lights didn't come on for a call, or came on late
 
@@ -42,9 +68,10 @@ Your lights normally come on within 2 seconds of the camera.
 5. Look for a message under the light's name. A light that Halfstop can't reach comes on once it is found.
 6. Check that the panel doesn't say that the light [stays off](#one-light-stays-off-on-a-call).
 
-Halfstop also leaves a light alone for the rest of the call in two cases:
+Halfstop also leaves a light alone for the rest of the call in these cases:
 
 - You added the light during the call. It joins in from the next one.
+- You switched **All Lights** during the call. This counts for a light that is greyed out too.
 - You were setting the light just as the call started.
 
 ## I want another light on calls
@@ -102,7 +129,8 @@ This opens Halfstop only when you log in. If you quit it, open it again yourself
 - Your lights go back 10 seconds after the camera stops, so that a short break doesn't switch them.
 - Another app may still be using a camera. Close it, or
   [leave that camera out](#one-of-my-cameras-shouldnt-turn-on-the-lights).
-- A light that was out of reach goes back when Halfstop finds it again.
+- A light that was out of reach goes back when Halfstop finds it again. If you switched **All Lights** after the call,
+  it is switched that way instead.
 - A light that you set after the camera stopped stays as you set it.
 - If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
 
@@ -139,14 +167,16 @@ The build could not make a signing identity, and says so when it ends. Halfstop 
 If the build stops and says that the identity could not be used, try again. If it stops each time, move the folder it
 names to the Trash and build again. macOS then asks for Bluetooth once more.
 
-## What hasn't been tried with calls
+## What hasn't been tried with real lights
 
-So far, calls have been tried only with simulated lights. The part of Halfstop that watches cameras has seen a built-in
-and an external camera start and stop. These haven't been tried yet:
+So far, calls and lights that come back have been tried only with simulated lights. The part of Halfstop that watches
+cameras has seen a built-in and an external camera start and stop. These haven't been tried yet:
 
 - a call with a real light
+- a real light that comes back after it had no power, was out of range or your Mac slept
 - sleep, quitting or shutting down during a real call
 - a real login with **Open after login** switched on
+- **Tint**, since its direction was corrected: **Green** should make the light greener
 - an iPhone used as a camera, and cameras that are made by an app
 
 ## A slider says "Not set"

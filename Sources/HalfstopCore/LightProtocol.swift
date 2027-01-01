@@ -17,11 +17,15 @@ public enum LightProtocol {
     static func output(_ output: Output) -> [UInt8] {
         switch output {
         case .white(let brightness, let kelvin, let tint):
-            frame(0x87, [UInt8(brightness), UInt8(kelvin / 100), UInt8(tint - Limits.tint.lowerBound), 0])
+            frame(0x87, [UInt8(brightness), UInt8(kelvin / 100), greenness(tint), 0])
         case .colour(let brightness, let hue, let strength):
             frame(0x86, [UInt8(hue % 256), UInt8(hue / 256), UInt8(strength), UInt8(brightness)])
         }
     }
+
+    /// The light counts from magenta at 0 to green at 100, the other way round from the panel. The owner saw this on a real
+    /// TL97C-2; NeewerLite's notes say the opposite, for another model (DEC-FIRST-SUPPORTED-LIGHTS).
+    private static func greenness(_ tint: Int) -> UInt8 { UInt8(Limits.tint.upperBound - tint) }
 
     /// Whether the light says it is on, or nothing if this is not an answer about power.
     static func powerAnswer(_ bytes: [UInt8]) -> Bool? {

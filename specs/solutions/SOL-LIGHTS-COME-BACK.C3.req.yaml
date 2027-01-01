@@ -1,0 +1,20 @@
+id: SOL-LIGHTS-COME-BACK.C3
+type: criterion
+title: Switching all lights reaches those that are away
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Make a switch for all lights count for every added light, whether it can be reached at that moment or not. With simulated lights and injected time, tests show:
+  - a light that is away when all lights are switched on or off switched accordingly when it is reached again, and taking the values shown for it, if there are any, when it is switched on
+  - the same for a light that has not been reached yet since the application opened
+  - only the last such switch carried out, however often all lights were switched meanwhile
+  - the switch carried out once, so that a light switched at its own switch afterwards and lost again is not switched back
+  - the switch forgotten when the application quits, so that the light is not switched after the next start
+  - every other change for all lights leaving out the lights that are away, which keep their values
+  - the switch for all lights offered as long as at least one light can be reached
+  Out of scope: switching a single light that is away, which the panel does not offer, and switching all lights while none can be reached.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of

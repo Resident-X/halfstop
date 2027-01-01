@@ -1,0 +1,18 @@
+id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C4
+type: criterion
+title: Real lights come back, say what they confirm and can be removed
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Shown on the built application with the owner's real lights and no call running, and recorded as hardware-tested with what was run and seen and without device names or identifiers:
+  - with the panel open, a light that loses its power is greyed, and after its power is back it can be used again, each within the configured time and with no action in the application
+  - a light that had no power while all lights were switched off goes off when it is back
+  - after the computer has slept and woken, every light can be used without reconnecting it
+  - the owner can tell which light cannot be reached, and that only on and off are confirmed by the lights
+  - a light that the owner removes stays as it is, and can be added again
+  Out of scope: a light that is lost during a call, which is shown with simulated lights, and another person adding a removed light in their own copy.
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED
+    type: criterion-of

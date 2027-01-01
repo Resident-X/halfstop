@@ -1,0 +1,23 @@
+id: SOL-LIGHTS-COME-BACK.C1
+type: criterion
+title: A light that no longer answers is shown as out of reach
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |-
+  Ask every added light regularly whether it is on, and count it as reachable only while it answers. With simulated lights and injected time, tests show:
+  - every light asked regularly while the panel is open, and once more when the computer wakes, also with the panel closed
+  - no light that has answered asked regularly while the panel is closed and nothing is being sent
+  - a light that falls silent while it stays connected shown as out of reach within the configured time, and its connection made anew
+  - the same with the panel closed as soon as a light is sent a switch or the setting for a call, so that it is lit once it answers again
+  - the same for a light that lost its power or its connection, and for one that was lost while the computer slept
+  - each of these lights usable again within the configured time of its answering again, without the user doing anything
+  - a light out of reach greyed with its last values and not offering to be set by itself, first saying that it is being looked for and, after a further configured time, that it is not found
+  - the question never changing a light, and a single lost answer that is made good in time changing nothing in the panel
+  - nothing in the panel appearing, disappearing or shifting while the user is moving a control, whatever a light answers or fails to answer: the words about a light may wait until the control is let go, the greying does not
+  - the menu bar icon and notifications saying nothing about a lost light
+  Out of scope: a battery level, as no supported light is known to report one, a connection that stops half way while it is being set up, which the computer's own Bluetooth ends, and noticing a silent light while the panel is closed and nothing is sent to it.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of

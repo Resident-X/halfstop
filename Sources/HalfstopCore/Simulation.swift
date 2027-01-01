@@ -48,6 +48,8 @@
     /// The white or the colour it was sent last.
     private(set) var output: Output?
     public var answersPower = true
+    /// It stays connected, but neither hears nor answers until it is connected anew.
+    public var isStuck = false
     /// Commands that will be lost on the way: of the next ones, those for which this says so.
     public var loses: (([UInt8]) -> Bool)?
     /// Every command, as it arrived.
@@ -80,7 +82,7 @@
         case (0x81, [2]): isOn = false
         case (0x85, []): return answersPower ? LightProtocol.frame(0x02, [isOn ? 1 : 2]) : nil
         case (0x87, let white) where white.count == 4 && white[0] <= 100 && (25...85).contains(white[1]) && white[2] <= 100:
-            show(.white(brightness: Int(white[0]), kelvin: Int(white[1]) * 100, tint: Int(white[2]) - 50))
+            show(.white(brightness: Int(white[0]), kelvin: Int(white[1]) * 100, tint: 50 - Int(white[2])))
         case (0x86, let colour) where colour.count == 4 && colour[1] <= 1 && colour[2] <= 100 && colour[3] <= 100:
             let hue = Int(colour[0]) + Int(colour[1]) * 256
             guard hue <= 360 else { notUnderstood += 1; break }
@@ -186,9 +188,10 @@
 
     public func send(_ bytes: [UInt8], to id: LightID) {
         onSend?(id, bytes)
-        guard let light = light(id), light.isConnected, light.isInRange, let answer = light.take(bytes) else { return }
+        guard let light = light(id), light.isConnected, light.isInRange, !light.isStuck,
+              let answer = light.take(bytes) else { return }
         later(delays.answering) { radio in
-            if light.isConnected, light.isInRange { radio.onEvent?(.received(id, answer)) }
+            if light.isConnected, light.isInRange, !light.isStuck { radio.onEvent?(.received(id, answer)) }
         }
     }
 
@@ -223,6 +226,7 @@
                 radio.onEvent?(.disconnected(light.id))
                 return
             }
+            if !light.isConnected { light.isStuck = false }
             light.isConnected = true
             radio.onEvent?(.connected(light.id))
         }

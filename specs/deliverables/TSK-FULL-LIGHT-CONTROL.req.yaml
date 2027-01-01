@@ -5,17 +5,13 @@ title: The owner sets everything their lights offer and can rely on them being t
 status: active
 priority: must
 level: task
-version: 2
+version: 3
 text: |
   Complete the manual control: tint, colour, each light on its own or all together, the state of each light, control regained after sleep or a power cut, and removal of a light.
 
-  The first solution covers the settings. The state, the return and the removal of a light are sliced next, once these are settled as decisions:
-  - What a returning light is sent, without going against DEC-LIGHTS-LEFT-AS-FOUND. Proposed: its whole setting if it reports that it is on, its power only if the user switched it while it was away, and nothing at the first connection after the application starts.
-  - What switching all lights means for one that is away. Proposed: it is remembered and done on its return.
-  - When a light that is connected but no longer answers counts as unreachable. Proposed: it is asked regularly while the panel is open.
-  - How a setting that was sent but not confirmed is told apart without crowding the panel, as the supported lights confirm only their power.
-  - What removing a light that is away does. Proposed: it is forgotten and sent nothing.
-  - Whether the supported lights report a battery level, which needs a look at a real light.
+  The first solution covered the settings. The second covers the state, the return and the removal of a light. What a returning light takes, and how the state is shown, are settled as decisions. A light that is removed is forgotten and sent nothing, whether it is away, lit for a call or owed its return. Renaming a light is not part of this task: a light can be removed and added again under another name.
+
+  The published protocol notes name no battery report for the supported lights, so no battery level is shown until a light is found that reports one.
 links:
   - target: DEL-LIGHT-CONTROL.C1
     type: derives-from
@@ -45,3 +41,7 @@ links:
     type: justified-by
   - target: REQ-LIGHT-MANUAL-CONTROL.C4
     type: targets
+  - target: DEC-RETURNING-LIGHT
+    type: justified-by
+  - target: DEC-LIGHT-STATE-SHOWN
+    type: justified-by
