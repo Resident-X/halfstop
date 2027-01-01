@@ -28,7 +28,8 @@ Halfstop switches a light that comes back in these cases:
 - You switched it in Halfstop just as it was lost. Halfstop switches it as you did.
 - You set or added it yourself during a call that is still going. Halfstop switches it on or off, as you left it.
 
-If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call.
+If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call. The
+same goes for a light that was lost [while Halfstop measured](#halfstop-couldnt-measure-my-lights).
 
 The switch for **All Lights** also counts for a light that is greyed out, on as well as off. The light is switched when
 it comes back, unless you quit Halfstop before that. Other changes to **All Lights** leave it out.
@@ -132,7 +133,7 @@ This opens Halfstop only when you log in. If you quit it, open it again yourself
 - A light that was out of reach goes back when Halfstop finds it again. If you switched **All Lights** after the call,
   it is switched that way instead.
 - A light that you set after the camera stopped stays as you set it.
-- If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
+- If Halfstop stopped unexpectedly during the call or while it measured, open it again. The lights then go back.
 
 A light that you set during a call also goes back to how it was before the call, in white or colour.
 
@@ -147,6 +148,55 @@ macOS may list a camera as a new one, for example after you plug it into another
 
 Click the light bulb and switch off **Turn on lights for calls**. If you do this during a call, the lights stay as they
 are and go back when it ends.
+
+## I want to know what each light does to my face
+
+1. Close any app that uses your camera.
+2. Click the light bulb, then **See What Each Light Does**.
+3. Sit as you do on a call, look at the camera and click **Start**.
+4. If macOS asks whether Halfstop may use the camera, choose **Allow**.
+5. Keep still until the result appears. Two lights take about 20 seconds, and three about 25.
+
+The result says which side of your face each light reaches, and how much of the light there it gives. Left means your
+own left. The rest comes from the room. Measure again after you move a light or your chair.
+
+Your lights go on and off at up to 30% while Halfstop measures. Afterwards, each goes back to how it was. Halfstop never
+saves, shows or sends a picture. It uses only how bright parts of the picture are, and where your eyes are.
+
+## Halfstop couldn't measure my lights
+
+The window says what went wrong, and your lights go back to how they were. Do the following, then click **Try Again**.
+
+- If Halfstop couldn't see your face, have your whole face in the picture. In a dark room, or with a bright window
+  behind you, switch your lights on first.
+- If you moved, keep your head still and look at the camera until the result appears.
+- If the light in the room changed, wait until the sun is steady. Leave other lamps and bright screens as they are.
+- If part of your face was too bright, move your lights further away, or keep the sun off your face.
+- If the camera gave no picture, check that it's connected and not covered, or choose another one
+  under **Camera**.
+- If a light was lost, check that it has power and is near your Mac.
+- If another app started to use a camera, wait until it has finished. On a call, your lights stay on for the call.
+
+If you can't click **Start**, the window says why. Halfstop doesn't measure during a call, while another app uses the
+camera, or when it can't reach any of your lights.
+
+## The result says "Not known"
+
+Halfstop gives no figure where the pictures leave it open. It still says which side the light reaches. This happens if:
+
+- two of your lights stand close together. With three or more lights, Halfstop can't tell those two apart.
+- you have one light and other light in the room. Close the curtains, switch lamps off and click **Measure Again**.
+
+If it says that a light was left out, Halfstop couldn't reach it. See
+[A light I added is greyed out](#a-light-i-added-is-greyed-out).
+
+## I didn't allow the camera
+
+Everything else works without it. Only measuring needs it, as Halfstop has to see your face for that.
+
+1. Click the light bulb, then **See What Each Light Does**.
+2. Click **Open System Settings**.
+3. Turn on Halfstop in the list under **Camera**. If macOS asks to quit Halfstop, agree, and open it again.
 
 ## The keyboard shortcut doesn't open the panel
 
@@ -177,6 +227,8 @@ cameras has seen a built-in and an external camera start and stop. These haven't
 - sleep, quitting or shutting down during a real call
 - a real login with **Open after login** switched on
 - an iPhone used as a camera, and cameras that are made by an app
+- measuring with a real camera, a real face and real lights. It has been tried with a made-up room, and finding the eyes
+  with a face drawn by computer
 
 ## A slider says "Not set"
 

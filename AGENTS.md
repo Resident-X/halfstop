@@ -4,9 +4,10 @@ Halfstop is a macOS menu bar utility for RGB video lights, first for Neewer TL97
 the user look their best on video calls: the lights come on when a camera does, and keep adjusting to the face and
 the room while the call runs. It also gives quick manual control: on/off, white, colour, effects.
 
-**State:** lights are added and controlled by hand, come on when a camera is in use and go back after the call; nothing
-adjusts to the face or the room yet. The stack is native Swift (DEC-NATIVE-SWIFT). What to do next comes from the graph
-(`staircase next RM-FIRST-RELEASE`, `/start-work`), not from this file.
+**State:** lights are added and controlled by hand, come on when a camera is in use and go back after the call, and the
+application can measure what each light does to the face; nothing adjusts by itself yet. The stack is native Swift
+(DEC-NATIVE-SWIFT). What to do next comes from the graph (`staircase next RM-FIRST-RELEASE`, `/start-work`), not from
+this file.
 
 ## The graph is the authority
 

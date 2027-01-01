@@ -1,9 +1,9 @@
 # Halfstop
 
-Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. You
-can also set them by hand.
+Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. It
+also shows what each light does to your face.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white and an orange light, controls for both, and switches for calls and login.">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white and an orange light.">
 
 *Two simulated lights.*
 
@@ -13,14 +13,14 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** real lights on a call or coming back after a loss, opening after a real login, the corrected tint,
-the original TL97C, and macOS 14 and 15.
+**Not tried yet:** measuring or calls with real lights, a real light coming back after a loss, a real login, the
+corrected tint, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
 ## Build and open it
 
-There is no download yet. You need Apple's command line tools (`xcode-select --install`).
+There's no download yet. You need Apple's command line tools (`xcode-select --install`).
 
 ```sh
 git clone https://github.com/Resident-X/halfstop.git
@@ -43,35 +43,39 @@ When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600
 camera stops, or when your Mac sleeps or you quit, they go back to how they were.
 
 For your own setting, set your lights, then click **Keep for Calls**. They come on at
-[30% at most](docs/HELP.md#my-lights-are-dimmer-on-a-call-than-i-set-them). To go back, click **Use the Default**.
+[30% at most](docs/HELP.md#my-lights-are-dimmer-on-a-call-than-i-set-them).
 
 To stop this, switch off **Turn on lights for calls**.
 
 Halfstop has to be running. Let it [open after login](docs/HELP.md#halfstop-doesnt-open-after-login).
 
+## See what each light does
+
+Click **See What Each Light Does**, then **Start**, and keep still for about 20 seconds. You then see how much light
+each one gives either side of your face.
+
 ## Set your lights
 
-- Choose **White** for warmth and tint, or **Colour** for colour and strength.
-- **All Lights** sets them together, and dims them in proportion.
+- Choose **White** or **Colour** for each light.
+- **All Lights** sets them together.
 - Press Control-Shift-Command-L to open or close the panel.
 
-A greyed-out light is out of reach and [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something
-doesn't work, see [Help](docs/HELP.md).
+A greyed-out light [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something doesn't work, see
+[Help](docs/HELP.md).
 
 ## Limits
 
-- Your phone's Neewer app can't use a light while Halfstop is running.
-- You can't remove or rename a light or change the shortcut yet. There are no effects.
+- The Neewer app can't use a light while Halfstop runs.
+- You can't remove or rename a light yet. There are no effects.
 
 ## Privacy
 
-Halfstop sees which cameras you have and whether one is in use. It takes no pictures, never asks for the camera
-permission, and doesn't use the internet.
+On calls, Halfstop sees only that a camera is in use. It looks at pictures only while you measure your lights. It never
+saves, shows or sends one, and doesn't use the internet.
 
 ## Development
 
-`scripts/build-app` says how to run Halfstop with simulated lights. [AGENTS.md](AGENTS.md) explains how changes are
-made.
+`scripts/build-app` explains simulated lights, [AGENTS.md](AGENTS.md) how changes are made.
 
 Halfstop builds on what [NeewerLite](https://github.com/keefo/NeewerLite) and
 [Neewer-Bridge](https://github.com/Fohdeesha/Neewer-Bridge) learned about these lights.
