@@ -6,7 +6,8 @@
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
 ///   when the light itself says that it is as it was, as a command sent may never have arrived.
 /// - `sendOrder` is the only way a call changes a light or gives it back. An order lasts until the light itself confirms
-///   it, is dropped or the light is lost.
+///   it, is dropped or the light is lost. Its commands wait in the order itself, behind those of the user, so that
+///   dropping it takes them along and nothing else.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it.
 @MainActor final class LightLink {
     enum Trouble { case couldNotRead, couldNotPutBack(wasOn: Bool) }
@@ -26,7 +27,14 @@
     /// A setting for the whole light, and what to do once the light says that it is on or off accordingly.
     private struct Order {
         let setting: LightSetting
+        /// Called before each command goes out, with the white if it is one.
+        let sending: (White?) -> Void
         let done: () -> Void
+        /// Not sent yet.
+        var power: Bool?
+        var white: White?
+
+        var isSent: Bool { power == nil && white == nil }
     }
 
     private struct FirstQuestion {
@@ -117,7 +125,6 @@
 
     /// Asks a reachable light whether it is on, and goes on with the answer or, at the configured time, without one.
     func askFirst(_ answered: @escaping () -> Void) {
-        dropOrder()
         firstQuestion = FirstQuestion(answered: answered, timer: scheduler.after(Limits.askingFirst) { [weak self] in
             self?.endFirstQuestion()
             self?.changed()
@@ -126,13 +133,12 @@
     }
 
     /// Gives a reachable light a setting, and tries again until the light confirms it.
-    func take(_ setting: LightSetting, done: @escaping () -> Void = {}) {
-        dropOrder()
-        order = Order(setting: setting, done: done)
+    func take(_ setting: LightSetting, sending: @escaping (White?) -> Void = { _ in }, done: @escaping () -> Void = {}) {
+        order = Order(setting: setting, sending: sending, done: done)
         sendOrder()
     }
 
-    /// Stops asking and trying for a call.
+    /// Stops asking and trying for a call. What was sent stays sent.
     func dropOrder() {
         order = nil
         firstQuestion?.timer.cancel()
@@ -140,9 +146,10 @@
     }
 
     private func sendOrder() {
-        guard let order else { return }
-        requestPower(order.setting.isOn)
-        nextWhite = order.setting.white
+        guard let setting = order?.setting else { return }
+        order?.power = setting.isOn
+        order?.white = setting.isOn ? setting.white : nil
+        stopAsking()
         nextQuestion = true
         sendNext()
     }
@@ -277,11 +284,15 @@
     private func sendNext() {
         guard phase == .joined, pause == nil else { return }
         if !isOn { nextWhite = nil }
+        // This may drop the order, if the user is holding the light by now.
+        if nextPower == nil, nextWhite == nil, let order, !order.isSent {
+            order.sending(order.power == nil ? order.white : nil)
+        }
         let bytes: [UInt8]
         if let on = nextPower {
             nextPower = nil
             bytes = LightProtocol.power(on)
-        } else if nextQuestion, order == nil || nextWhite == nil {  // a lost light must not confirm what it was not sent
+        } else if nextQuestion, order?.isSent != false {  // a light must not confirm what it was not sent
             nextQuestion = false
             answerCounts = true
             bytes = LightProtocol.askPower
@@ -292,6 +303,14 @@
             }
         } else if let white = nextWhite {
             nextWhite = nil
+            lastWhite = white
+            bytes = LightProtocol.white(white)
+        } else if let on = order?.power {
+            order?.power = nil
+            isOn = on
+            bytes = LightProtocol.power(on)
+        } else if let white = order?.white {
+            order?.white = nil
             lastWhite = white
             bytes = LightProtocol.white(white)
         } else {

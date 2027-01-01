@@ -115,6 +115,17 @@ import Testing
         #expect(!other.isOn)
     }
 
+    // REQ-CALL-LIGHTS-RETURN.C1: the control for all lights, held when a call starts, holds each of them.
+    @Test func holdingAllLightsKeepsThemAll() throws {
+        let (bench, on, off) = try pair()
+        bench.app.beginDrag(ControlID(.all, .brightness))
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.endDrag(ControlID(.all, .brightness))
+        bench.wait(1000)
+        for light in [on, off] { #expect(bench.bytes(to: light).allSatisfy { $0 == Wire.question }) }
+    }
+
     // REQ-CALL-LIGHTS-ON.C5: a light added during a call is for the next one, also the first light. The others are lit,
     // also when the camera had come into use unnoticed just before.
     @Test(arguments: [true, false]) func aLightAddedDuringACallWaitsForTheNext(isFirst: Bool) throws {
@@ -165,6 +176,27 @@ import Testing
         }
         bench.wait(200)
         #expect(light.isOn && light.brightness == 30)
+    }
+
+    // REQ-CALL-LIGHTS-ON.C4, .C5: while automatic lighting is off no call is followed, so a light set by hand or added then
+    // takes part in the one that starts on switching it on.
+    @Test func whatHappenedWhileSwitchedOffDoesNotCount() throws {
+        let old = SimulatedLight("1"), new = SimulatedLight("2")
+        let bench = try Bench([old, new], added: [ManagedLight(id: old.id, name: "A")])
+        bench.app.panelOpened()
+        bench.app.perform(.addLight)
+        bench.wait(100)
+        bench.app.setAutomatic(false)
+        bench.cameras.use()
+        bench.wait(100)
+        bench.app.perform(.add(new.id))
+        bench.wait(100)
+        bench.app.change(old.brightnessControl, to: 55)
+        bench.wait(100)
+        bench.app.setAutomatic(true)
+        bench.wait(1000)
+        #expect(old.isOn && old.brightness == 30)
+        #expect(new.isOn && new.brightness == 30)
     }
 
     // REQ-CALL-LIGHTS-ON.C2, .C3, .C4: nothing changes while automatic lighting is off or for a camera that was left out.
@@ -297,6 +329,94 @@ import Testing
         light.loses = nil
         bench.wait(5000)
         #expect(!light.isOn)
+    }
+
+    enum Cut: CaseIterable { case switchingOff, leaving, holding }
+
+    // REQ-CALL-LIGHTS-RETURN.C6, .C5, .C1: the light has answered, and the first command still waits for its turn. It is
+    // not sent any more, the panel shows the light as it is, and nothing is owed: what the user then sets stays. Switched
+    // on again, the light is lit.
+    @Test(arguments: Cut.allCases, [(answering: 0.05, at: 55), (answering: 0, at: 10)])
+    func cutShortBeforeTheFirstCommand(cut: Cut, time: (answering: Double, at: Int)) throws {
+        let (bench, on, off) = try pair()
+        bench.radio.delays.answering = time.answering
+        bench.cameras.use()
+        bench.wait(time.at)
+        var isDone = false
+        switch cut {
+        case .switchingOff: bench.app.setAutomatic(false)
+        case .leaving: bench.app.prepareToSleep { isDone = true }
+        case .holding: bench.app.beginDrag(ControlID(.all, .brightness))
+        }
+        bench.wait(1000)
+        bench.app.endDrag(ControlID(.all, .brightness))
+        #expect(bench.sent.allSatisfy { $0.bytes == Wire.question })
+        #expect(isDone == (cut == .leaving))
+        #expect(bench.row(on)?.power.isOn == true && bench.row(off)?.power.isOn == false)
+        #expect(bench.slider(on.brightnessControl)?.valueText == "80%")
+        #expect(bench.panel.calls?.onForCall == nil)
+        if cut == .switchingOff {
+            bench.app.change(on.brightnessControl, to: 55)
+            bench.app.setAutomatic(true)
+            bench.wait(1000)
+            #expect(off.isOn && off.brightness == 30)
+        }
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(on.isOn && on.brightness == (cut == .switchingOff ? 55 : nil))
+        #expect(!off.isOn)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C6: switched off between the power and the white command. What was sent stays and is given
+    // back, and the white does not follow.
+    @Test func automaticLightingSwitchedOffBeforeTheWhite() throws {
+        let (bench, on, off) = try pair()
+        bench.cameras.use()
+        bench.wait(90)
+        #expect(off.isOn)
+        bench.app.setAutomatic(false)
+        bench.wait(5000)
+        for light in [on, off] { #expect(bench.bytes(to: light) == [Wire.question, Wire.on, Wire.question]) }
+        #expect(bench.row(off)?.power.isOn == true)
+        #expect(bench.slider(on.brightnessControl)?.valueText == "80%")
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(on.isOn && on.brightness == 80)
+        #expect(!off.isOn)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C6, .C1: what the user set just before the call still waits when the light is to be lit. It is
+    // sent, whether the call then goes on or automatic lighting is switched off, and the light returns to it.
+    @Test(arguments: [true, false]) func whatTheUserSetJustBeforeACallIsSent(goesOn: Bool) throws {
+        let (bench, light, _) = try pair()
+        bench.app.change(light.brightnessControl, to: 50)
+        bench.app.change(light.brightnessControl, to: 55)
+        bench.cameras.use()
+        bench.wait(70)
+        if !goesOn { bench.app.setAutomatic(false) }
+        bench.wait(1000)
+        #expect(bench.bytes(to: light).contains(Wire.white(55, 3200)))
+        #expect(light.brightness == (goesOn ? 30 : 55))
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(light.brightness == 55 && light.kelvin == 3200)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: a light that the user sets while the command to switch it off still waits stays on.
+    @Test func aLightSetJustBeforeItIsSwitchedOff() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.cameras.use(false)
+        bench.app.panelClosed()
+        bench.wait(9_980)
+        bench.app.panelOpened()
+        bench.wait(40)
+        bench.app.change(light.brightnessControl, to: 45)
+        bench.wait(2000)
+        #expect(light.isOn && light.brightness == 45)
+        #expect(!bench.bytes(to: light).contains(Wire.off))
     }
 
     enum Stop: CaseIterable { case closing, deselecting, unplugging }
@@ -491,6 +611,25 @@ import Testing
         bench.radio.move(light, inRange: true)
         bench.wait(3000)
         #expect(light.brightness == 80 && light.kelvin == 3200)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C2: a call so short that the cameras are not read during it still ends after its own hold.
+    @Test func aShortCallAfterAnotherEndsToo() throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.cameras.use(false)
+        bench.wait(15_010)
+        #expect(!light.isOn)
+        bench.cameras.use()
+        bench.wait(100)
+        #expect(light.isOn)
+        bench.cameras.use(false)
+        bench.wait(9_999)
+        #expect(light.isOn)
+        bench.wait(1000)
+        #expect(!light.isOn)
     }
 
     // MARK: Sleep and quitting
@@ -756,6 +895,12 @@ import Testing
         bench.cameras.list = [inUse(.builtIn)]
         bench.wait(1000)
         #expect(try calls().onForCall == "Lights are on for a call.")
+        bench.radio.move(light, inRange: false)
+        bench.wait(10)
+        #expect(try calls().onForCall == nil)
+        bench.radio.move(light, inRange: true)
+        bench.wait(2000)
+        #expect(try calls().onForCall != nil)
         bench.app.setSwitch(.light(light.id), on: false)
         #expect(try calls().onForCall == nil)
     }

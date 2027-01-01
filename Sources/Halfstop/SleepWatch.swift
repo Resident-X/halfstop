@@ -14,6 +14,7 @@ import IOKit.pwr_mgt
 
     private let controller: LightController
     private var connection: io_connect_t = 0
+    private var isHoldingSleep = false
 
     /// Lasts as long as the application, as the system keeps an unretained reference to it.
     init(_ controller: LightController) {
@@ -29,17 +30,26 @@ import IOKit.pwr_mgt
             }
         }, &notifier)
         if let port { IONotificationPortSetDispatchQueue(port, .main) }
-        // A second sign of waking, as calls would not be followed any more if the only one were missed.
+        // A second sign of waking, as calls would not be followed any more if the only one were missed. One that comes
+        // while the next sleep is being held is late, and would light the lights just before it.
         NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { controller.woke() }
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !self.isHoldingSleep else { return }
+                self.controller.woke()
+            }
         }
     }
 
     private func received(_ message: UInt32, _ change: Int) {
         switch message {
         case Message.canSleep: IOAllowPowerChange(connection, change)
-        case Message.willSleep: controller.prepareToSleep { [connection] in IOAllowPowerChange(connection, change) }
+        case Message.willSleep:
+            isHoldingSleep = true
+            controller.prepareToSleep { [self] in
+                isHoldingSleep = false
+                IOAllowPowerChange(connection, change)
+            }
         case Message.willNotSleep, Message.hasPoweredOn: controller.woke()
         default: break
         }

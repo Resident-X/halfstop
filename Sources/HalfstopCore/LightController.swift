@@ -231,11 +231,7 @@
         let wasRunning = calls.isRunning
         updateCalls { $0.setAutomatic(isOn) }
         readCameras()
-        for light in lights where wasRunning {
-            // What has not arrived by now is not sent again, as from now on no light changes for the call.
-            if !isOn, calls.note(light.id)?.stand == .lit { links[light.id]?.dropOrder() }
-            serveCall(light.id)
-        }
+        if wasRunning { for light in lights { serveCall(light.id) } }
         publish()
     }
 
@@ -353,8 +349,9 @@
     }
 
     /// The only place that lights a light for a call or gives it back. It does what is due for the light now, if it can be
-    /// reached; `LightLink.ready` leads here again when it is.
+    /// reached; `LightLink.ready` leads here again when it is. What was due before and is not done yet ends here.
     private func serveCall(_ id: LightID, hasAnswered: Bool = false) {
+        links[id]?.dropOrder()
         guard let note = calls.note(id), let link = links[id], link.isReachable, !link.isFlashing else { return }
         let isDue = switch note.stand {
         case .waiting, .lit: calls.isLighting
@@ -364,14 +361,24 @@
         guard isDue else { return }
         if isHeld(id) { return setByHand(id) }
         if note.stand == .owed, let before = note.before {
-            link.take(before) { [weak self] in self?.updateCalls { $0.returned(id) } }
+            link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
         } else if note.stand == .waiting, !hasAnswered {
             link.askFirst { [weak self] in self?.serveCall(id, hasAnswered: true) }
-        } else if let index = lights.firstIndex(where: { $0.id == id }) {
-            let before = LightSetting(isOn: link.isOn, white: lights[index].white)
-            lights[index].white = Self.callSetting.white
-            updateCalls { $0.lit(id, before: before) }
-            link.take(Self.callSetting)
+        } else {
+            link.take(Self.callSetting, sending: { [weak self] in self?.lighting(id, $0) })
+        }
+    }
+
+    /// A light counts as lit, and is shown with the white of the call, from when it is sent so and not before.
+    private func lighting(_ id: LightID, _ white: White?) {
+        guard let index = lights.firstIndex(where: { $0.id == id }), let link = links[id] else { return }
+        if calls.note(id)?.stand == .waiting {
+            if isHeld(id) { return setByHand(id) }
+            updateCalls { $0.lit(id, before: LightSetting(isOn: link.isOn, white: lights[index].white)) }
+        }
+        if let white, lights[index].white != white {
+            lights[index].white = white
+            save()
         }
     }
 
