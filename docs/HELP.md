@@ -12,11 +12,18 @@
 Halfstop can't reach the light, so you can't set it. The panel still shows its last values. Under its name you see
 "Looking for this light…", and after 10 seconds "Not found".
 
+If it says "Waiting for Bluetooth", Bluetooth is [off](#halfstop-says-bluetooth-is-off) or
+[not allowed](#halfstop-says-bluetooth-isnt-allowed). Otherwise:
+
 1. Check that the light is switched on and near your Mac.
 2. Close the Neewer app on your phone.
 3. Wait a few seconds. The light comes back by itself.
 
 If the light is on when it comes back, it takes the values shown for it. If it says "Not set", it stays as it is.
+Halfstop switches it off in these cases:
+
+- You switched it off in Halfstop just as it was lost.
+- You switched it off during a call that is still going.
 
 If the light is off when it comes back, it stays off. It takes the values shown when you next switch it on. Halfstop
 switches it on in these cases:
@@ -24,6 +31,8 @@ switches it on in these cases:
 - A call needs it.
 - You switched it on in Halfstop just as it was lost.
 - You set it yourself during a call that is still going, and it was on when it was lost.
+
+If Halfstop had set the light for a call that ended meanwhile, the light goes back to how it was before the call.
 
 The switch for **All Lights** also counts for a light that is greyed out, on as well as off. The light is switched when
 it comes back, unless you quit Halfstop before that. Other changes to **All Lights** leave it out.
