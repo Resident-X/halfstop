@@ -21,11 +21,11 @@ text: |
   - On opening with such notes kept: if a selected camera is in use, that call goes on, also with automatic lighting switched off, and a light set by hand stays as the user set it. Otherwise each light goes back when it is reached. A call that has ended forgets what was set by hand, so a later call lights that light again.
   - A light that the user sets by hand in the moment before the call would have lit it is left to the user, and owes nothing at the end.
   - The values that a light had before the call may lie above the default comfort limit. Going back to them is the user's own setting and is not limited.
-  - Switching, brightness and warmth for a call go through the same path to a light as the panel's controls. A light that is being flashed is lit once the flash has ended.
+  - Switching and setting a light for a call go through the same path to a light as the panel's controls. A light that is being flashed is lit once the flash has ended.
   - Sleep is announced by the system before it happens and waits for the answer. Idle sleep that is only asked about is never refused.
   - Camera changes are notified by the system, and the state is also read at the configured interval while automatic lighting is on or a call is running, once a light has been added. Reading the same state again changes nothing.
-  - What is noted for a light is its whole setting as one value, and the call setting is given at one point, so that colour and the user's own call setting can join there.
-  - A return sends the brightness and warmth before it asks the light, so that a lost one is not taken for done. Tries are spaced.
+  - What is noted for a light is its whole setting as one value, and the call setting is given at one point, so that the user's own call setting can join there.
+  - A return sends the setting before it asks the light, so that a lost one is not taken for done. Tries are spaced.
   - Cameras are kept by the identity the system gives them, which like a light's is never logged.
   - A simulated run has a simulated camera and a button in the panel that starts and ends a pretended call. It never reads the real cameras and never holds back the real computer's sleep.
 
