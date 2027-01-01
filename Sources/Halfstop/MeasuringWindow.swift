@@ -18,6 +18,7 @@ import SwiftUI
             window.title = model.measuring?.title ?? ""
             window.isReleasedWhenClosed = false
             window.delegate = self
+            window.setContentSize(content.view.fittingSize)  // or it would centre a window that has no size yet
             window.center()
             self.window = window
         }
@@ -25,7 +26,14 @@ import SwiftUI
         window?.makeKeyAndOrderFront(nil)
     }
 
+    /// The window grows downwards when the results come. They, and the buttons below them, stay on the screen.
+    func windowDidResize(_ notification: Notification) {
+        guard let window, let screen = window.screen?.visibleFrame, window.frame.minY < screen.minY else { return }
+        window.setFrameOrigin(NSPoint(x: window.frame.minX, y: screen.minY))
+    }
+
     func windowWillClose(_ notification: Notification) {
+        window?.contentViewController = nil  // or the closed window would go on speaking
         window = nil
         model?.controller.measuringWindowClosed()
     }
@@ -49,11 +57,20 @@ struct MeasuringView: View {
     let model: PanelModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let state = model.measuring { content(state) }
+        VStack(spacing: 0) {
+            if let state = model.measuring {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) { content(state) }
+                        .padding(20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: PanelView.tallest(leaving: 110))
+                .fixedSize(horizontal: false, vertical: true)
+                buttons(state).padding([.horizontal, .bottom], 20)
+            }
         }
-        .padding(20)
-        .frame(width: 400, alignment: .leading)
+        .frame(width: 400)
         .onChange(of: model.measuring?.spoken) { _, spoken in
             guard let spoken else { return }
             var announcement = AttributedString(spoken)
@@ -82,6 +99,9 @@ struct MeasuringView: View {
                 ForEach(cameras.options) { Text($0.name).tag($0.id) }
             }
         }
+    }
+
+    private func buttons(_ state: MeasuringState) -> some View {
         HStack {
             Spacer()
             if let cancel = state.cancel { PanelButton(cancel, model.controller).keyboardShortcut(.cancelAction) }
