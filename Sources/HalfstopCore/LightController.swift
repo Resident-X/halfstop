@@ -445,10 +445,11 @@
         return Set(known).count > 1
     }
 
-    /// The only place that stores what the user sets. Keeps new settings and hands them to their lights: with `send` in
-    /// any case, and without it where the light is to give something else than before, or has something noted from a
-    /// call and so may not give what is shown. `isNewProportion` says that a brightness that changes counts for the
-    /// proportion, so that for the other lights only what they show counts from now on.
+    /// The only place that stores what the user sets with the controls for light; `chooseScene` stores what a scene sets.
+    /// Keeps new settings and hands them to their lights: with `send` in any case, and without it where the light is to
+    /// give something else than before, or has something noted from a call and so may not give what is shown.
+    /// `isNewProportion` says that a brightness that changes counts for the proportion, so that for the other lights only
+    /// what they show counts from now on.
     private func keep(_ settings: [LightSetting], for targets: [ManagedLight], isNewProportion: Bool,
                       send: ((LightLink, Output) -> Void)? = nil) {
         let hasChanged = zip(targets, settings).contains { $0.setting?.brightness != $1.brightness }
@@ -677,13 +678,11 @@
     private func chooseScene(_ name: String) {
         guard let scene = scenes.named(name), isInReach(scene) else { return }
         endDrags()
-        let before = lights.map(\.setting?.brightness)
         for index in lights.indices {
-            guard let own = scene.part(lights[index].id)?.setting else { continue }
-            lights[index].setting = .inScene(own, after: lights[index].setting)
-        }
-        if lights.map(\.setting?.brightness) != before {
-            for index in lights.indices { lights[index].setting?.forgetLevel() }  // the values now shown count
+            if let own = scene.part(lights[index].id)?.setting {
+                lights[index].setting = .inScene(own, after: lights[index].setting)
+            }
+            lights[index].setting?.forgetLevel()  // for all lights, only what they show counts from now on
         }
         save()
         for part in scene.parts { setByHand(part.light, switching: part.setting != nil) }

@@ -155,7 +155,7 @@ enum Texts {
         You can't save a scene now. It needs a light that Halfstop can reach, that is on, and that is set above 0%.
         """
     static func choose(_ scene: String) -> String { "Choose the scene \(scene)" }
-    static let inReach = "Its lights can be reached"
+    static let inReach = "At least one of its lights can be reached"
     static let outOfReach = "None of its lights can be reached"
     static let askToDelete = "Delete…"
     static func deleteQuestion(_ scene: String) -> String {

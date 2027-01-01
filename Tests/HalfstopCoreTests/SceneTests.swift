@@ -486,9 +486,10 @@ import Testing
         find(bench, three)
         func isOffered() throws -> Bool { try section(bench).scenes[0].choose.isEnabled }
         #expect(try isOffered())
-        #expect(try section(bench).scenes[0].choose.spokenValue == "Its lights can be reached")
+        #expect(try section(bench).scenes[0].choose.spokenValue == "At least one of its lights can be reached")
         lose(bench, one)
         #expect(try isOffered())
+        #expect(try section(bench).scenes[0].choose.spokenValue == "At least one of its lights can be reached")
         lose(bench, two)
         #expect(try !isOffered())
         #expect(try section(bench).scenes[0].choose.spokenValue == "None of its lights can be reached")
@@ -499,38 +500,33 @@ import Testing
         #expect(try isOffered())
     }
 
-    // DEC-ALL-LIGHTS-PROPORTION: once a scene has changed a brightness, brightness for all lights goes by the values that
-    // are then shown, and by nothing that was kept from before. Without such a change, the kept proportion stays.
-    @Test(arguments: [true, false]) func brightnessForAllAfterwards(changes: Bool) throws {
+    // DEC-SCENE-SET-BY-HAND: once a scene is chosen, brightness for all lights goes by the values then shown, and by nothing
+    // that was kept from before, although this scene changes no brightness.
+    @Test func brightnessForAllAfterwards() throws {
         let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true)
         let bench = try Bench.controlling([one, two], settings: [LightSetting(brightness: 100), LightSetting(brightness: 50)])
         let all = ControlID(.all, .brightness)
         bench.app.change(all, to: 1)  // the second is at half a percent, and shown at 1
         #expect(bench.levels == ["1%", "1%"])
         save(bench, "Dim")
-        if changes {
-            bench.app.change(one.brightnessControl, to: 2)
-            choose(bench, "Dim")
-        } else {
-            choose(bench, "Dim")
-        }
+        choose(bench, "Dim")
         bench.app.change(all, to: 80)
-        #expect(bench.levels == (changes ? ["80%", "80%"] : ["80%", "40%"]))
+        #expect(bench.levels == ["80%", "80%"])
     }
 
-    // DEC-ALL-LIGHTS-PROPORTION: a brightness that the scene changes counts for the lights that are not in it too, also when
-    // the changed light is then away.
-    @Test func aSceneThatChangesABrightness() throws {
+    // DEC-SCENE-SET-BY-HAND: that holds for the lights that are not in the scene too, whether or not it changes a brightness,
+    // also when the light that is in it is then away.
+    @Test(arguments: [50, 1]) func brightnessForLightsOutsideTheScene(inScene: Int) throws {
         let lights = ["1", "2", "3"].map { SimulatedLight($0, isOn: true) }
-        let bench = try Bench.controlling(lights, settings: [LightSetting(brightness: 50), nil, nil])
+        let bench = try Bench.controlling(lights, settings: [LightSetting(brightness: Double(inScene)), nil, nil])
         save(bench, "One")
         for (light, brightness) in zip(lights, [100.0, 50, 25]) { bench.app.change(light.brightnessControl, to: brightness) }
         bench.app.change(ControlID(.all, .brightness), to: 1)
         choose(bench, "One")
-        #expect(bench.levels == ["50%", "1%", "1%"])
+        #expect(bench.levels == ["\(inScene)%", "1%", "1%"])
         lose(bench, lights[0])
         bench.app.change(ControlID(.all, .brightness), to: 80)
-        #expect(bench.levels == ["50%", "80%", "80%"])
+        #expect(bench.levels == ["\(inScene)%", "80%", "80%"])
     }
 
     // REQ-SETTINGS-KEPT.C1: what a chosen scene sets is saved in one step, and before a light is told.
@@ -563,6 +559,30 @@ import Testing
             == [LightState(isOn: true, setting: warm), LightState(isOn: false)])
         call(bench)
         #expect(seen(one) == .white(brightness: 30, kelvin: 3200, tint: 5) && !two.isOn)
+    }
+
+    // DEC-SCENE-SET-BY-HAND, DEC-LIGHTS-BORROWED-FOR-CALL: the call keeps the lights that are not in the chosen scene. They
+    // are told nothing at the choice, one that the call has yet to reach is still lit, and all return when it ends.
+    @Test(arguments: [false, true]) func aSceneLeavesOtherLightsToTheCall(hasCameraStopped: Bool) throws {
+        let lights = ["1", "2", "3"].map { SimulatedLight($0, isOn: $0 == "1") }
+        let bench = try Bench.controlling(lights, settings: [warm, blue, plain])
+        for light in lights[1...] { lose(bench, light) }
+        save(bench, "First")
+        find(bench, lights[1])
+        call(bench)
+        #expect(lights[1].isOn)
+        if hasCameraStopped {
+            bench.cameras.use(false)
+            bench.wait(3000)
+        }
+        bench.forget()
+        choose(bench, "First")
+        #expect(seen(lights[0]) == warmLight)
+        #expect(bench.commands(to: lights[1]).isEmpty && lights[1].isOn)
+        find(bench, lights[2])
+        #expect(lights[2].isOn)
+        endCall(bench)
+        #expect(lights.map(\.isOn) == [true, false, false])
     }
 
     // DEC-LIGHTS-BORROWED-FOR-CALL: chosen once the last camera has stopped, a scene stays. If a camera is used again in time,
@@ -823,11 +843,16 @@ import Testing
             return [section.title, section.save.title, section.explanation, section.naming?.name, section.naming?.save.title]
                 + (section.naming?.notes ?? []) + section.scenes.flatMap { [$0.choose.title, $0.delete.title, $0.deletion?.text] }
         }
-        let before = try shape()
+        var before = try shape()
         bench.app.beginDrag(one.brightnessControl)
         bench.app.change(one.brightnessControl, to: 30)
         lose(bench, two)
         #expect(try shape() == before)
+        if isNaming {
+            bench.app.nameScene("Night")  // what the user types shows at once, and the notes with it
+            #expect(try naming(bench).notes.count == 1)
+            before = try shape()
+        }
         bench.app.change(one.brightnessControl, to: 0)
         #expect(try shape() == before)
         if isNaming { #expect(try !naming(bench).save.isEnabled) }
