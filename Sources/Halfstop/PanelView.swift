@@ -5,6 +5,8 @@ import SwiftUI
 struct PanelView: View {
     let model: PanelModel
     @State private var contentHeight: CGFloat = 0
+    /// The button that has the keyboard, where a question about a light has put it.
+    @FocusState private var focus: PanelAction?
 
     private var panel: PanelState { model.panel }
     private var controller: LightController { model.controller }
@@ -20,7 +22,7 @@ struct PanelView: View {
             .frame(height: min(contentHeight, tallest))
             Divider()
             HStack {
-                PanelButton(panel.addButton, controller)
+                PanelButton(panel.addButton, controller).focused($focus, equals: panel.addButton.action)
                 Spacer()
                 PanelButton(panel.quitButton, controller).keyboardShortcut("q")
             }
@@ -28,6 +30,7 @@ struct PanelView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 300)
+        .onChange(of: Asking(panel)) { focus = $1.focus(after: $0, add: panel.addButton.action) ?? focus }
     }
 
     /// Many lights scroll instead of running off the screen.
@@ -44,10 +47,11 @@ struct PanelView: View {
             }
             if let welcome = panel.welcome { BodyText(welcome) }
             if let all = panel.all {
-                LightView(row: all, controller: controller)
+                LightView(row: all, controller: controller, focus: $focus)
                 Divider()
             }
-            ForEach(panel.lights) { LightView(row: $0, controller: controller) }
+            ForEach(panel.lights) { LightView(row: $0, controller: controller, focus: $focus) }
+            if let confirming = panel.confirming { QuietText(confirming) }
             if let search = panel.search {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
@@ -66,9 +70,30 @@ struct PanelView: View {
     }
 }
 
+/// Which light the user is asked about, among which, to put the keyboard where they go on.
+private struct Asking: Equatable {
+    let light: ControlTarget?
+    let lights: [LightRow.ID]
+
+    init(_ panel: PanelState) {
+        light = panel.lights.first { $0.removal != nil }?.id
+        lights = panel.lights.map(\.id)
+    }
+
+    /// The safe answer, then the button that led to the question, or the next one if its light is gone.
+    func focus(after old: Asking, add: PanelAction) -> PanelAction? {
+        guard light != old.light else { return nil }
+        if case .light(let id) = light { return .keepLight(id) }
+        guard let asked = old.light, let index = old.lights.firstIndex(of: asked) else { return nil }
+        if case .light(let id) = lights.dropFirst(index).first { return .askToRemove(id) }
+        return add
+    }
+}
+
 private struct LightView: View {
     let row: LightRow
     let controller: LightController
+    let focus: FocusState<PanelAction?>.Binding
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -83,7 +108,26 @@ private struct LightView: View {
             .disabled(!row.power.isEnabled)
             .accessibilityLabel(row.power.spokenName)
             .accessibilityValue(row.power.spokenValue)
-            if let status = row.status { QuietText(status) }
+            if let remove = row.remove {
+                // Always there, so that nothing below it moves when the words come and go.
+                HStack(alignment: .firstTextBaseline) {
+                    if let status = row.status { QuietText(status).accessibilityLabel(row.spokenStatus ?? status) }
+                    Spacer(minLength: 8)
+                    PanelButton(remove, controller)
+                        .buttonStyle(.borderless)
+                        .font(.caption)
+                        .focused(focus, equals: remove.action)
+                }
+            }
+            if let removal = row.removal {
+                BodyText(removal.text)
+                HStack {
+                    PanelButton(removal.cancel, controller)
+                        .keyboardShortcut(.defaultAction)
+                        .focused(focus, equals: removal.cancel.action)
+                    PanelButton(removal.remove, controller)
+                }
+            }
             SliderView(slider: row.brightness, match: row.match, controller: controller)
             ChoiceView(choice: row.choice, controller: controller)
             ForEach(row.details, id: \.control) { SliderView(slider: $0, controller: controller) }

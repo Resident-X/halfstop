@@ -13,8 +13,8 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** real lights on a call or coming back after a loss, opening after a real login, the corrected tint,
-the original TL97C, and macOS 14 and 15.
+**Not tried yet:** real lights on a call, coming back after a loss or removed, opening after a real login, the corrected
+tint, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -61,7 +61,8 @@ doesn't work, see [Help](docs/HELP.md).
 ## Limits
 
 - Your phone's Neewer app can't use a light while Halfstop is running.
-- You can't remove or rename a light or change the shortcut yet. There are no effects.
+- You can [remove a light](docs/HELP.md#i-want-to-remove-a-light), but not rename it or change the
+  shortcut. There are no effects.
 
 ## Privacy
 

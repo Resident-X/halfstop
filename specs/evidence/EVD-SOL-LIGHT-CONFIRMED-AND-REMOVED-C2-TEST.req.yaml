@@ -1,0 +1,18 @@
+id: EVD-SOL-LIGHT-CONFIRMED-AND-REMOVED-C2-TEST
+type: evidence
+title: test evidence for SOL-LIGHT-CONFIRMED-AND-REMOVED.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T19:54:31.495208Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/RemovingTests.swift::aRemovedLightIsLeftAlone,aFlashEndsWithTheLight,sleepAndQuittingDoNotWaitForIt,aLightIsRemovedOnlyByTheAnswer,theQuestionStaysOpen,everyControlNamesItsLight,theMovementGoesOnForTheOthers,aControlThatIsGoneTakesNothing,aRemovedLightComesBackAsNew,aLightAddedAgainIsLookedForAnew,nothingIsSaidOfItAnyMore,theLastLightGoes,nothingIsLeftOfTheCall,aRemovedLightIsNotSwitchedOnAgain
+    - Tests/HalfstopCoreTests/AnyOrderTests.swift::whateverHappens
+  artifact_version: d4c89ceae21d6a4bae6972ca6af22c9a467308af
+attested_by: crun-c8036c346ae24908
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED.C2
+    type: satisfies
