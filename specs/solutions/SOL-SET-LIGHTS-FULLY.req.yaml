@@ -3,9 +3,11 @@ type: deliverable
 category: solution
 title: Tint and colour for one light or all, and dimming that keeps their proportion
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   The user sets white with its tint, or a colour, for one light or for all lights together, and dims all lights without losing the proportion between them.
+
+  Placement: the one value the application holds, sends, keeps and simulates for each light is widened from white to white or colour. No second way to send is added beside it. How the lights share the brightness is a pure calculation of its own, which later work that sets several lights can use. While any control is being moved, the layout of the whole panel is held, and only values change.
 links:
   - target: TSK-FULL-LIGHT-CONTROL.C1
     type: derives-from
