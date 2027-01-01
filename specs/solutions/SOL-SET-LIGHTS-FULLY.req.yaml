@@ -33,6 +33,10 @@ links:
     type: uses-term
   - target: DEF-MANAGED-LIGHT
     type: uses-term
+brief_confirmation:
+  confirmer: independent brief reviewer (opus)
+  fingerprint: 253c7c7c367a10c1d02c23dd135f592b482d420d30be7b883e5b66b200dbfefc
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-SET-LIGHTS-FULLY.C2
     class: new-condition
