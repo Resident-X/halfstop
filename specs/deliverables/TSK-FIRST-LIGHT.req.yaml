@@ -4,6 +4,8 @@ category: task
 title: The owner switches and dims a real light from a running application
 status: active
 priority: must
+seal_state: sealed
+seal_outcome: complete
 level: task
 version: 2
 text: |-

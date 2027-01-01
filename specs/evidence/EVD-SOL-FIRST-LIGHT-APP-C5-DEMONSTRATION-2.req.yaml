@@ -1,0 +1,17 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C5-DEMONSTRATION-2
+type: evidence
+title: The panel was opened from the keyboard, which completes the keyboard check
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T08:42:28Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: ea784c1c46f65b17bfeb186637eb9ad432677028
+text: |-
+  Two sittings by the owner with simulated lights on macOS 26 together meet this. In the first, with the panel opened by mouse, they flashed, named and added two lights, switched, dimmed and warmed one, switched and dimmed both, quit, and used the buttons for a permission not asked for, reset and declined and for Bluetooth off, all by keyboard (EVD-SOL-FIRST-LIGHT-APP-C5-DEMONSTRATION). Only opening the panel failed. In the second, on the build with the shortcut, they opened and closed the panel from the keyboard with TextEdit in full screen in front, switched a light, and went on typing in TextEdit (EVD-SOL-PANEL-SHORTCUT-C1-DEMONSTRATION). The first sitting was not repeated on the later build.
+links:
+  - target: SOL-FIRST-LIGHT-APP.C5
+    type: satisfies

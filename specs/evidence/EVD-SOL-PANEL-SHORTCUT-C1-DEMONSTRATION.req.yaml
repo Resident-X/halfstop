@@ -1,0 +1,17 @@
+id: EVD-SOL-PANEL-SHORTCUT-C1-DEMONSTRATION
+type: evidence
+title: The owner opened, used and closed the panel with the keyboard shortcut
+status: active
+version: 1
+result: pass
+method: demonstration
+observed_at: "2027-01-01T08:42:14Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: ea784c1c46f65b17bfeb186637eb9ad432677028
+text: |-
+  The owner was given seven steps for the built application with simulated lights, started with --simulated=reset on macOS 26, and reported that all of them worked. With TextEdit in full screen in front, the steps were: open the panel with Control-Shift-Command-L, switch a light with Tab and Space without clicking, close the panel with the shortcut and go on typing in TextEdit; open it again, type part of a name for a found light, close with Escape, open again and find the name as typed; open the panel by a click and close it with the shortcut; and, with keyboard navigation turned off, open with the shortcut and close with Escape. They were told to expect no question for a permission, and reported nothing that differed.
+links:
+  - target: SOL-PANEL-SHORTCUT.C1
+    type: satisfies

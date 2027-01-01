@@ -6,6 +6,7 @@ version: 1
 result: fail
 method: demonstration
 observed_at: "2027-01-01T06:44:02Z"
+valid_until: "2027-01-01T08:42:28Z"
 artifact:
   kind: external
   reference: scripts/build-app
