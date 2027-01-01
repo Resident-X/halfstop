@@ -13,19 +13,19 @@ It **wraps** `/staircase-build` — Phases A–E there still apply unchanged. Th
 
 `<base>` below is `origin/main`, or the local `main` while the repository has no `origin` remote. Without a remote, `/staircase-build` Phase D cannot raise the pull request: finish everything else on the branch, say so, and leave the rest to the operator.
 
-## Fill in when the stack is chosen
+## Commands for this repository
 
-Nothing here names a language, test runner or linter, because none is chosen yet. Take each command from the Taskfile or AGENTS.md. Where neither has it, say plainly which one is missing and do what the last column says. Never invent a command. When the stack is chosen, replace each row with the real command and delete this paragraph.
+The stack is native Swift, tested with Swift Testing. Rows marked *open* are filled in by the first solution that needs them. Never invent a command.
 
-| To fill in | Used in | Until then |
+| What | Used in | Command, or what to do until there is one |
 |---|---|---|
-| **Complete verification**: the one command that runs the linter, the build and the fast test suite | Step 3 (the round gate) | Do not start WF-BUILD unless the solution being built adds this command; tell the operator |
-| **Targeted test run**: how to run named tests only, with a time limit | Test discipline; prompts 2, 3 and 5 | The agent works the command out from the code, and reports the exact command it ran |
+| **Complete verification**: the one command that runs the linter, the build and the fast test suite | Step 3 (the round gate) | `scripts/check` (also `task check`). Instant when this exact commit already passed |
+| **Targeted test run**: how to run named tests only, with a time limit | Test discipline; prompts 2, 3 and 5 | `scripts/check test --filter <name>`, run with a time limit |
 | **Slow tests**: how they are marked, left out of a build, and run by name | Test discipline 1; the shared preamble | No test is marked slow, so the whole suite counts as fast |
 | **Race or repetition run** for concurrent code | Prompt 2 | Skip it and say so |
-| **Test declaration form** (`TEST_DECL` in `references/preflight.py`) | Test discipline 2 | The pre-flight accepts any cited name that occurs in the cited file |
+| **Test declaration form** (`TEST_DECL` in `references/preflight.py`) | Test discipline 2 | *open*: a Swift Testing test is `@Test func name()`, with an optional display name. Until `TEST_DECL` holds that form, the pre-flight accepts any cited name that occurs in the cited file |
 | **Pure core**: which modules hold control and colour logic, and which import them | Test discipline 1; the shared preamble | Read it from the code |
-| **Pull request checks** and a **daily verification of `main`** (`task check:daily`) | Step 6 | Neither exists: the round gate is the only verification before a merge |
+| **Pull request checks** and a **daily verification of `main`** (`task check:daily`) | Step 6 | `.github/workflows/check.yml` runs `scripts/check` on every pull request. There is no daily run |
 
 ## The principle it enforces
 

@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""What is being built, what can start, and the worktrees it happens in.
+
+  flight                       one short picture: start, in flight, behind main, merge, clean up, parked
+  flight open ID SLUG          worktree and branch for a node, ready to build in
+  flight resume ID             carry on with work whose builder has ended, after a restart for example
+  flight note ID TEXT          log where a piece of work has got to
+  flight log [COUNT]           the latest entries of the log
+  flight close ID              remove a worktree whose work is merged, or that holds no work
+  flight park ID WHY           set unfinished work aside: keeps the branch, removes the worktree
+  flight sweep                 close everything merged, report what was left and why
+  flight device take|free ID   the one holder of the real lights and cameras
+
+What is true is read from git, GitHub and the graph each time. The log only adds what those cannot say: which
+session started a builder, so a restart is noticed, and where that builder had got to. It is kept in .git, so it
+outlives worktrees and restarts and can never be published.
+Work that is not on main is never deleted. Merging is not done here: it is a separate, visible command.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BUILDERS = int(os.environ.get("HALFSTOP_BUILDERS", "2"))
+QUIET_MINUTES = 45
+MAINTENANCE = "DEL-MAINTENANCE"
+
+
+def run(*cmd, cwd=None, check=True):
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    if check and p.returncode:
+        sys.exit(f"flight: {' '.join(map(str, cmd[:4]))}: {(p.stderr or p.stdout).strip()[:400]}")
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+ROOT = Path(run("git", "rev-parse", "--path-format=absolute", "--git-common-dir")).parent
+TREES = ROOT / ".worktrees"
+DEVICE = ROOT / ".worktrees" / ".device"
+LOG = ROOT / ".git" / "halfstop-flight.jsonl"
+
+
+def started(pid):
+    return run("ps", "-o", "lstart=", "-p", str(pid), check=False) if pid else None
+
+
+def this_session():
+    pid = os.environ.get("CLAUDE_PID")
+    return f"{pid} {started(pid)}" if started(pid) else None
+
+
+def alive(session):
+    """Whether the session that started a builder is still running; builders end with their session."""
+    pid, _, since = (session or "").partition(" ")
+    return bool(pid) and started(pid) == since
+
+
+def log(event, node, text=""):
+    entry = {"at": time.strftime("%Y-%m-%d %H:%M"), "event": event, "node": node, "text": text,
+             "session": this_session()}
+    cut_short = LOG.exists() and LOG.stat().st_size and not LOG.read_bytes().endswith(b"\n")
+    with open(LOG, "a") as f:
+        f.write(("\n" if cut_short else "") + json.dumps(entry) + "\n")
+
+
+def entries(node=None):
+    found = []
+    for line in LOG.read_text().splitlines() if LOG.exists() else []:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # a line cut short by a crash
+        if node in (None, entry["node"]):
+            found.append(entry)
+    return found
+
+
+def builder(node):
+    """(session that last started a builder, last note, times resumed) since the work was last opened."""
+    session, note, resumed = None, "", 0
+    for e in entries(node):
+        if e["event"] == "open":
+            session, resumed = e["session"], 0
+        elif e["event"] == "resume":
+            session, resumed = e["session"], resumed + 1
+        elif e["event"] in ("note", "parked"):
+            note = e["text"]
+    return session, note, resumed
+
+
+def git(*args, cwd=ROOT, check=True):
+    return run("git", *args, cwd=cwd, check=check)
+
+
+def engine(*args):
+    out = run("./engine/staircase", *args, "--format", "json", cwd=ROOT, check=False)
+    return json.loads(out)["data"] if out else {}
+
+
+def has_remote():
+    return git("remote", "get-url", "origin", check=False) is not None
+
+
+def base():
+    return "origin/main" if git("rev-parse", "-q", "--verify", "origin/main", check=False) else "main"
+
+
+def branches(prefix):
+    found = {}
+    for name in (git("for-each-ref", "--format=%(refname:short)", f"refs/heads/{prefix}/") or "").splitlines():
+        found[name.split("/")[1]] = name
+    return found
+
+
+def state(node, branch):
+    """(kind, detail): what may be done with a worktree."""
+    tree = TREES / node
+    if git("status", "--porcelain", cwd=tree):
+        return "working", "uncommitted changes"
+    tip = git("rev-parse", branch)
+    if git("merge-base", "--is-ancestor", tip, base(), check=False) is None:
+        return "working", git("rev-list", "--count", f"{base()}..{branch}") + " commits not on main"
+    if tip in (git("rev-list", "--first-parent", base()) or "").split():
+        return "empty", "no commits yet"
+    return "merged", "on main"
+
+
+def busy(tree):
+    """Processes started in, or on, this worktree."""
+    out = run("pgrep", "-f", str(tree) + "(/|$)", check=False) or ""
+    return [p for p in out.split() if int(p) not in (os.getpid(), os.getppid())]
+
+
+def quiet_minutes(tree):
+    newest = 0
+    for folder, subs, files in os.walk(tree):
+        subs[:] = [s for s in subs if s not in (".build", "engine", "models", ".git")]
+        for f in files:
+            try:
+                newest = max(newest, os.lstat(os.path.join(folder, f)).st_mtime)
+            except OSError:
+                pass
+    return int((time.time() - newest) / 60)
+
+
+def delete_merged(branch):
+    """Delete a local branch only if main already holds all of it (git's own -d asks about the checked-out branch)."""
+    if git("merge-base", "--is-ancestor", branch, base(), check=False) is None:
+        return False
+    return git("branch", "-D", branch, check=False) is not None
+
+
+def remove(node, branch, keep_branch):
+    tree = TREES / node
+    if busy(tree):
+        return "something is still running in it"
+    if run("git", "worktree", "remove", str(tree), cwd=ROOT, check=False) is None:
+        return "git would not remove it"
+    if not keep_branch:
+        delete_merged(branch)
+    if DEVICE.exists() and DEVICE.read_text() == node:
+        DEVICE.unlink()
+    return None
+
+
+def open_tree(node, slug):
+    tree, active, parked = TREES / node, branches("req"), branches("parked")
+    if tree.exists() or node in active:
+        sys.exit(f"flight: {node} is already in flight; resume it if its builder has ended")
+    if has_remote():
+        git("fetch", "-q", "--prune", "origin")
+    branch = f"req/{node}/{re.sub('[^a-z0-9]+', '-', slug.lower()).strip('-')}"
+    TREES.mkdir(exist_ok=True)
+    if node in parked:
+        git("branch", "-m", parked[node], branch)
+        git("config", "--unset", f"branch.{branch}.description", check=False)
+        git("worktree", "add", "-q", str(tree), branch)
+    else:
+        git("worktree", "add", "-q", "--no-track", "-b", branch, str(tree), base())
+    equip(tree)
+    log("open", node)
+    print(f"{tree}\n{branch}")
+
+
+def equip(tree):
+    """Safe to repeat, so an interrupted start can be finished."""
+    # The engine, skills and local notes are not in git: take the main checkout's, which costs no download.
+    for item in ("engine", ".claude/skills", "CLAUDE.local.md"):
+        source, target = ROOT / item, tree / item
+        if source.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            for child in source.iterdir():
+                if not (target / child.name).exists():
+                    run("cp", "-Rc", str(child), str(target / child.name))
+        elif source.exists():
+            shutil.copy2(source, target)
+    models = ROOT / ".staircase/models"
+    if models.exists() and not (tree / ".staircase/models").is_symlink():
+        (tree / ".staircase/models").symlink_to(os.readlink(models))
+    run("./engine/staircase", "build", "./specs", cwd=tree)
+
+
+def resume(node):
+    branch, tree = branches("req").get(node), TREES / node
+    if not branch:
+        sys.exit(f"flight: {node} is not in flight; open it")
+    session, note, _ = builder(node)
+    if alive(session) and session != this_session():
+        sys.exit(f"flight: {node} is being built by another session that is still running")
+    git("worktree", "prune")
+    if not tree.exists():
+        git("worktree", "add", "-q", str(tree), branch)
+    equip(tree)
+    log("resume", node)
+    print(f"{tree}\n{branch}\n{state(node, branch)[1]}; last note: {note or 'none'}")
+
+
+def close(node, why=None):
+    branch = branches("req").get(node)
+    if not branch or not (TREES / node).exists():
+        sys.exit(f"flight: no worktree for {node}")
+    kind, detail = state(node, branch)
+    if why is None and kind == "working":
+        sys.exit(f"flight: kept {node}: {detail}. Merge it, or park it with a reason.")
+    if why is not None and detail == "uncommitted changes":
+        sys.exit(f"flight: kept {node}: commit the work first, then park it.")
+    problem = remove(node, branch, keep_branch=why is not None)
+    if problem:
+        sys.exit(f"flight: kept {node}: {problem}")
+    if why is not None:
+        git("branch", "-m", branch, f"parked/{node}/{branch.split('/')[2]}")
+        git("config", f"branch.parked/{node}/{branch.split('/')[2]}.description", why)
+    log("parked" if why is not None else "closed", node, why or "")
+    print(f"{'parked' if why is not None else 'closed'} {node}")
+
+
+def sweep():
+    if has_remote():
+        git("fetch", "-q", "--prune", "origin")
+    git("worktree", "prune")
+    for node, branch in branches("req").items():
+        if not (TREES / node).exists():
+            if not delete_merged(branch):
+                print(f"left {node}: branch without a worktree, not merged; resume it")
+            continue
+        kind, detail = state(node, branch)
+        if kind == "merged":
+            problem = remove(node, branch, keep_branch=False)
+            if not problem:
+                log("merged", node)
+            print(f"kept {node}: {problem}" if problem else f"closed {node}")
+    if DEVICE.exists() and not alive(builder(DEVICE.read_text())[0]):
+        print(f"freed the lights and cameras from {DEVICE.read_text()}, whose builder has ended; check how it left them")
+        DEVICE.unlink()
+    known = set(branches("req"))
+    for tree in TREES.iterdir() if TREES.exists() else []:
+        if tree.is_dir() and tree.name not in known:
+            print(f"left {tree.name}: a folder no branch belongs to; look before removing it")
+
+
+def pull_requests():
+    if "github.com" not in (git("remote", "get-url", "origin", check=False) or ""):
+        return {}
+    out = run("gh", "pr", "list", "--limit", "50", "--json",
+              "number,headRefName,isDraft,mergeStateStatus,statusCheckRollup", cwd=ROOT, check=False)
+    if out is None:
+        print("GITHUB  could not be read; pull requests below are unknown")
+        return {}
+    found = {}
+    for pr in json.loads(out):
+        results = {(c.get("conclusion") or c.get("state") or "PENDING") for c in pr["statusCheckRollup"]}
+        if results & {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED"}:
+            checks = "checks failed"
+        elif not results:
+            checks = "no checks"
+        elif results <= {"SUCCESS", "NEUTRAL", "SKIPPED"}:
+            checks = "checks passed"
+        else:
+            checks = "checks running"
+        ready = checks == "checks passed" and not pr["isDraft"] and pr["mergeStateStatus"] == "CLEAN"
+        found[pr["headRefName"]] = (pr["number"], checks, pr["mergeStateStatus"].lower(), pr["isDraft"], ready)
+    return found
+
+
+def picture():
+    active, parked, prs = branches("req"), branches("parked"), pull_requests()
+    flying, others = 0, set()
+    for node, branch in active.items():
+        tree = TREES / node
+        session, note, resumed = builder(node)
+        told = (f"; resumed {resumed}x" if resumed else "") + (f"; {note}" if note else "")
+        if alive(session) and session != this_session():
+            others.add(session.split()[0])
+        if not tree.exists():
+            merged = git("merge-base", "--is-ancestor", branch, base(), check=False) is not None
+            print(f"CLEAN   {node}  merged: flight sweep" if merged else f"RESUME  {node}  its worktree is gone{told}")
+            flying += not merged
+            continue
+        kind, detail = state(node, branch)
+        if kind == "merged":
+            print(f"CLEAN   {node}  merged: flight sweep")
+            continue
+        flying += 1
+        if branch in prs:
+            number, checks, merge, draft, ready = prs[branch]
+            word = "MERGE  " if ready else "BEHIND " if merge == "behind" and checks == "checks passed" else "FLYING "
+            if not alive(session) and (draft or checks == "checks failed" or merge == "dirty"):
+                word = "RESUME "
+            print(f"{word} {node}  PR {number}{' draft' if draft else ''}, {checks}, {merge}{told}")
+        elif not alive(session):
+            print(f"RESUME  {node}  {detail}, its builder ended with an earlier session{told}")
+        else:
+            idle = quiet_minutes(tree)
+            print(f"{'QUIET  ' if idle >= QUIET_MINUTES else 'FLYING '} {node}  {detail}, last change {idle} min ago{told}")
+    for node, branch in parked.items():
+        print(f"PARKED  {node}  {git('config', f'branch.{branch}.description', check=False) or 'no reason given'}")
+    if DEVICE.exists():
+        print(f"DEVICE  held by {DEVICE.read_text()}")
+    for pid in sorted(others):
+        print(f"OTHER   another session ({pid}) is running builders here: do not run a second autopilot")
+
+    lanes, left = {}, 0
+    roots = [c["id"] for c in engine("tree", "--open", "--depth", "1").get("tree", {}).get("children", [])]
+    for root in sorted(roots, key=lambda r: r != MAINTENANCE):
+        answer = engine("next", root, "--lanes")
+        left += sum(v for k, v in answer.get("health", {}).items() if k != "ready") if root != MAINTENANCE else 0
+        for lane in answer.get("lanes", []):
+            for item in lane["items"]:
+                if item["target"] != MAINTENANCE:
+                    lanes.setdefault(lane["domain"], []).append((item["target"], item["kind"], item["title"]))
+    room = BUILDERS - flying
+    for domain, items in lanes.items():
+        waiting = [i for i in items if i[0] not in active and i[0] not in parked]
+        if waiting and not any(i[0] in active for i in items):
+            node, kind, title = waiting[0]
+            print(f"{'START  ' if room > 0 else 'READY  '} {node}  {kind}: {title[:70]}")
+            room -= 1
+    if not lanes and not active and not left:
+        print("DONE    nothing left to build")
+
+
+def device(action, node):
+    if action == "free":
+        if DEVICE.exists() and DEVICE.read_text() == node:
+            DEVICE.unlink()
+        return
+    if DEVICE.exists() and not (TREES / DEVICE.read_text()).exists():
+        DEVICE.unlink()
+    try:
+        with open(DEVICE, "x") as f:
+            f.write(node)
+    except FileExistsError:
+        holder = DEVICE.read_text()
+        if holder != node:
+            sys.exit(f"flight: the lights and cameras are held by {holder}")
+
+
+args = sys.argv[1:]
+if not args:
+    picture()
+elif args[0] == "open" and len(args) == 3:
+    open_tree(args[1], args[2])
+elif args[0] == "resume" and len(args) == 2:
+    resume(args[1])
+elif args[0] == "note" and len(args) == 3:
+    log("note", args[1], " ".join(args[2].split())[:200])
+elif args[0] == "log" and len(args) <= 2:
+    for e in entries()[-int(args[1]) if len(args) == 2 else -20:]:
+        print(f"{e['at']}  {e['event']:<7} {e['node']}  {e['text']}")
+elif args[0] == "close" and len(args) == 2:
+    close(args[1])
+elif args[0] == "park" and len(args) == 3 and args[2].strip():
+    close(args[1], args[2])
+elif args[0] == "sweep" and len(args) == 1:
+    sweep()
+elif args[0] == "device" and len(args) == 3 and args[1] in ("take", "free"):
+    device(args[1], args[2])
+else:
+    sys.exit(__doc__)

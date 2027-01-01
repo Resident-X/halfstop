@@ -108,6 +108,8 @@ The README and docs are for people who want good light on a call, not for develo
 task sc:init          # fresh clone: staircase binary, skills, embedder, index, git hooks
 task sc:index         # after a pull
 task sc:update        # newer staircase binary and skills
+task check            # everything that must pass before a merge; instant if this exact code already passed
+scripts/flight        # what is being built, what can start, and its worktrees in .worktrees/
 ```
 
 The staircase engine and skills come from a private repo; without access to it, the code still builds and tests, and
@@ -115,6 +117,7 @@ The staircase engine and skills come from a private repo; without access to it, 
 
 Work reaches `main` only through pull requests (the pre-push hook refuses a direct push). Branch as
 `req/<NODE-ID>/<slug>`; commit messages cite the criteria they advance: `feat(control): … [REQ-X.C1, .C2]`.
+`/loop /autopilot` builds unattended.
 PRs land as merge commits only: evidence cites branch commit SHAs, which must stay in `main`'s history.
 
 Machine-specific context is in `CLAUDE.local.md`, which is git-ignored.

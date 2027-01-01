@@ -10,10 +10,15 @@ vars:
   STAIRCASE_REPO: git@github.com:Resident-X/staircase.git
   STAIRCASE_REF: main
   # Upstream skills not installed here: upstream's target the staircase repo's own epics; this repo tracks its own copies.
-  SKIP_SKILLS: start-work stage0-build
+  SKIP_SKILLS: start-work stage0-build autopilot
   SPECS_DIR: specs
 
 tasks:
+  check:
+    desc: Everything that must pass before a merge; instant when this exact code already passed
+    cmds:
+      - scripts/check
+
   sc:install:
     desc: Install or update the staircase binary at ./engine/staircase (repo-local, never on PATH)
     env:
