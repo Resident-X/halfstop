@@ -1,38 +1,46 @@
 id: DEC-SANDBOX
 type: decision
 category: risk
-title: 'OPEN, NOT DECIDED: whether the application runs in the App Sandbox'
+title: The application runs in the App Sandbox
 status: active
-version: 1
-decided_by: not yet decided
+version: 2
+decided_by: delegate of the owner
 text: |
-  Status: proposed and open. The schema has no status for an undecided decision, so this node is stored as active only because the only other value means retired.
+  The application runs in the App Sandbox with access to the camera, Bluetooth and outgoing network connections only.
 
-  The proposal is to run in the App Sandbox with access to the camera, Bluetooth and outgoing network connections only. The decision is blocked on finding out, in the first slices of work, whether a sandboxed application can tell that another application is using a camera. The engine requires one option to be marked as chosen, so the option marked is that no choice has been made.
+  The sandbox does not hide the use of a camera by others. A sandboxed application that holds the camera entitlement sees every camera's in-use flag change, and is told of each change, before the user has granted the camera permission.
 rationale: |
   ## Context
-  The sandbox makes the operating system enforce the limit on what the application can reach. The application also has to notice when another application uses a camera, and it is not known whether the sandbox allows that.
+  The sandbox makes the operating system enforce the limit on what the application can reach. The application also has to notice when another application uses a camera, and it was not known whether the sandbox allows that.
+
+  Finding, on macOS 26.6 with a built-in camera: the same small program was run three times, each start separate from any terminal, with the camera permission never asked for. It read the system's flag for "this camera is running somewhere" and listened for changes, while Photo Booth started and stopped the camera.
+
+  - Without the sandbox: start and stop were both seen, by reading and by notification.
+  - In the sandbox with the camera entitlement: the same, at the same moments.
+  - In the sandbox without the camera entitlement: no camera was listed at all.
+
+  External cameras and older versions of macOS were not tried. TSK-CALL-SWITCHING covers them with the detection itself.
 
   ## Trade-offs
-  With the sandbox, a fault in the application can do less harm. If the sandbox hides the use of a camera by others, the main purpose of the application is lost.
+  A fault in the application can do less harm. In return the camera entitlement has to be present from the first version that detects a call, although the permission itself is asked for only when pictures are needed.
 
   ## Reversibility
-  Open. Nothing depends on a choice yet.
+  Costly after a release: settings live inside the sandbox's own folder and would have to be moved.
 
   ## Consequences
-  If the sandbox is not possible, the limit on access rests on the application's own behaviour and on the checks of it.
+  Detecting a call needs no camera permission, which REQ-PERMISSION-DECLINED.C3 relies on. Each entitlement is added by the first work that uses it, so the first version has Bluetooth only.
 options_considered:
-  - option: 'None yet: the App Sandbox is proposed, awaiting the finding'
-    reason_rejected: ""
   - option: Run in the App Sandbox with camera, Bluetooth and outgoing network access only
-    reason_rejected: 'Not rejected: this is the proposal, awaiting the finding'
+    reason_rejected: ""
   - option: Run without the App Sandbox
-    reason_rejected: 'Not rejected: the fallback if the sandbox hides the use of a camera by others'
-chosen: 'None yet: the App Sandbox is proposed, awaiting the finding'
+    reason_rejected: It was the fallback in case the sandbox hid the use of a camera by others, and it does not
+chosen: Run in the App Sandbox with camera, Bluetooth and outgoing network access only
 links:
   - target: DEF-CAMERA-IN-USE
     type: uses-term
   - target: REQ-CALL-LIGHTS-ON.C1
     type: addresses
   - target: OBL-LEAST-ACCESS.C2
+    type: addresses
+  - target: REQ-PERMISSION-DECLINED.C3
     type: addresses

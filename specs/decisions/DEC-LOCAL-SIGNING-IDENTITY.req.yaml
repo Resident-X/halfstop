@@ -1,0 +1,34 @@
+id: DEC-LOCAL-SIGNING-IDENTITY
+type: decision
+category: operational
+title: The application is signed with a lasting identity made on the Mac that builds it
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  Each Mac that builds the application signs it with a signing identity of its own. The build makes the identity once, without asking anything, and keeps it in a keychain used for nothing else. It is never shared, published or committed. Where no identity can be made, and in the automatic checks, the build is signed without one.
+rationale: |
+  ## Context
+  macOS ties a granted permission to the identity that signed the application. A build signed without an identity counts as a new application each time, so the Bluetooth and camera permissions would be asked for again after every build. DEC-RELEASE-WITHOUT-MEMBERSHIP rules out a paid identity.
+
+  ## Trade-offs
+  Programs running under the same user account could use the identity to sign a copy of the application. They can already act as the user in other ways. In return, permissions last, and nobody has to set anything up before building.
+
+  ## Reversibility
+  Cheap. Changing the identity costs the user one more round of permission questions.
+
+  ## Consequences
+  The identity says nothing about who published a build. Whether a downloaded release is genuine is settled separately, by OBL-RELEASE-AUTHENTIC.
+options_considered:
+  - option: A lasting identity made by the build on each Mac
+    reason_rejected: ""
+  - option: No identity
+    reason_rejected: The permissions would be asked for again after every build
+  - option: No identity, with a rule that accepts any application of the same name
+    reason_rejected: Any program could take over the granted camera permission by using the name
+  - option: An identity shared by everyone who builds
+    reason_rejected: It would be a published secret, which proves nothing
+chosen: A lasting identity made by the build on each Mac
+links:
+  - target: OBL-LEAST-ACCESS.C1
+    type: addresses

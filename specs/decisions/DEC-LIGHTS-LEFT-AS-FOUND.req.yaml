@@ -1,0 +1,38 @@
+id: DEC-LIGHTS-LEFT-AS-FOUND
+type: decision
+category: operational
+title: The application leaves every light as it is when it opens or closes
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  The application changes a light only when the user, or a function the user has switched on, asks for it. Opening and closing the application change no light. Flashing a light to show which one it is ends with the light switched on or off as it was before.
+
+  When the user switches on a light whose brightness and warmth the application has shown, the light takes the values shown.
+rationale: |
+  ## Context
+  The first supported lights report only whether they are on. Brightness and warmth are known only from what was last sent, and someone may have changed them at the light since.
+
+  ## Trade-offs
+  A light that was changed at its own controls may differ from the brightness shown until the user next changes it or switches it on. In return, no light jumps because the application was opened, closed or updated, which during a call would be seen by everyone.
+
+  ## Reversibility
+  Cheap. It is a matter of what is sent at start and stop.
+
+  ## Consequences
+  Functions that change lights by themselves, such as switching for a call, act at their own moments and not at the start of the application as such.
+options_considered:
+  - option: Leave lights as they are until something asks for a change
+    reason_rejected: ""
+  - option: Send the last setting to every light at start
+    reason_rejected: A light would jump when the application is opened or updated, even during a call
+  - option: Switch the lights off when the application closes
+    reason_rejected: The user may still be using the light, and a crash would act differently from a normal close
+chosen: Leave lights as they are until something asks for a change
+links:
+  - target: REQ-LIGHT-MANUAL-CONTROL.C1
+    type: addresses
+  - target: REQ-LIGHT-ADD.C2
+    type: addresses
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: addresses

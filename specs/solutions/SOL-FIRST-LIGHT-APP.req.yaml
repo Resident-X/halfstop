@@ -1,0 +1,62 @@
+id: SOL-FIRST-LIGHT-APP
+type: deliverable
+category: solution
+title: A menu bar application that adds and controls TL97C lights
+status: active
+version: 1
+text: |
+  The first version of the application: a native menu bar application that adds, switches, dims and warms TL97C lights, with a simulated light and a build that needs only Apple's command line tools.
+
+  Shape:
+  - A library without input, output or clock holds all behaviour: which advertised names are supported lights, the bytes sent to and read from a light, the state of each light, what the panel shows, and the rules below. Bluetooth, time and storage are passed in.
+  - One seam stands for the radio. Bluetooth implements it for real lights, and a simulation implements it for the tests and for running the application without a light. A simulated run says so on screen and keeps its settings apart.
+  - The application on top holds the menu bar panel, the Bluetooth implementation and the settings storage, and no rule that a test would need.
+
+  Settled behaviour:
+  - Nothing touches Bluetooth until the user starts to add a light, or a light has been added. Before macOS first asks, the panel says what Bluetooth is for. If the permission was reset, the panel offers to ask again and does not ask by itself. If it is declined, or Bluetooth is off, the panel says so and how to put it right.
+  - While looking, each supported light is listed with a suggested name that can be changed, a button that flashes it, and a button that adds it. Flashing is slow, and ends with the light on or off as it was. If nothing is found in the configured time, the panel says what to check, including that a light held by the phone application is not seen.
+  - Each light has a switch, a brightness and a warmth. With two or more lights there is also one switch and one brightness for all. That switch shows on if any light is on, and turns all off; if all are off it turns all on. Its brightness shows a mixture when the lights differ, and sets all when moved.
+  - A light that is off keeps a changed brightness or warmth and takes it when switched on. Values the application has not set yet are shown as not set.
+  - While a control is dragged, a light gets the newest value at a rate it can follow, and always the last one.
+  - A light that cannot be reached within the configured time is shown as not found with its controls off, and is taken back when it returns. Only its power is read then.
+  - Lights, names and last values are kept. Stored settings that cannot be read are set aside, not overwritten.
+  - Every control has a name and a value for the screen reader and works from the keyboard.
+rationale: |
+  One solution, because the parts are of no use alone: a light cannot be added without the radio, the permission, the panel and the storage. The sandbox question, the one risk that could have changed the shape, was settled first.
+
+  Direct commands without a hardware address work on this family, so nothing that the sandbox blocks is needed. The protocol facts come from NeewerLite and Neewer-Bridge, both credited, and from the owner's test program, which drove two TL97C-2 lights.
+
+  Left to later work: tint, colour, choosing between one light and all for every setting, marking confirmed values, removing a light, and proof of reconnection, all in the task for full light control.
+links:
+  - target: TSK-FIRST-LIGHT.C1
+    type: derives-from
+  - target: TSK-FIRST-LIGHT.C2
+    type: derives-from
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: DEC-LIGHTS-LEFT-AS-FOUND
+    type: justified-by
+  - target: DEC-LOCAL-SIGNING-IDENTITY
+    type: justified-by
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: REQ-LIGHT-ADD.C1
+    type: targets
+  - target: REQ-LIGHT-ADD.C2
+    type: targets
+  - target: REQ-LIGHT-ADD.C3
+    type: targets
+  - target: REQ-LIGHT-MANUAL-CONTROL.C1
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: targets
+  - target: OBL-LEAST-ACCESS.C1
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C2
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C1
+    type: targets

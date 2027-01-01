@@ -1,0 +1,13 @@
+id: SOL-FIRST-LIGHT-APP.C4
+type: criterion
+title: One command builds the application from a clean clone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Build a command that makes the signed application bundle with Apple's command line tools alone, in the sandbox with Bluetooth as its only access, and have the checks on every pull request run it along with the tests. Two builds from changed code carry the same signing requirement, so that macOS keeps the permissions. The README says how to build and open the application, and what has not been tried.
+  Out of scope: releases, Homebrew and an update notice.
+links:
+  - target: SOL-FIRST-LIGHT-APP
+    type: criterion-of

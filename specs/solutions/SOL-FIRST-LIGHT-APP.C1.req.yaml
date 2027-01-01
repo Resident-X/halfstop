@@ -1,0 +1,13 @@
+id: SOL-FIRST-LIGHT-APP.C1
+type: criterion
+title: A light is found, recognised and added
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Build the search for lights, the explanation before the first permission request, the flashing of an offered light and the adding of it under a name. With simulated lights, tests show: no radio use before the user starts to add a light; every supported light in range that is not yet added offered within the configured time, and unsupported and added ones left out; a flashed light left on or off as it was, including when it is added in the middle of flashing; what to do stated when the permission is declined, when Bluetooth is off and when nothing is found.
+  Out of scope: lights other than the TL97C family, and removing or renaming a light once added.
+links:
+  - target: SOL-FIRST-LIGHT-APP
+    type: criterion-of
