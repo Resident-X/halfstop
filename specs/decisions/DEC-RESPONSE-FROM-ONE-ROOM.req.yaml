@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: What a light does is found by explaining all pictures with one steady room
 status: active
-version: 3
+version: 4
 decided_by: delegate of the owner
 text: |
   What a light does is worked out from ordinary camera pictures, without setting anything on the camera. The application takes a picture with each light on by itself at two levels, with all lights on together at the start and the end, and with all lights off. It then looks for one steady room, and one contribution of each light, that together explain all the pictures. How much the camera brightened or darkened each picture by itself is found along with them.
@@ -38,7 +38,7 @@ rationale: |
   No real camera and no real light was used. Cameras that brighten faces only, or follow the user by moving the picture, have not been tried. The owner's trial settles this, and a fault found there is mended under DEL-MAINTENANCE.
 
   ## Trade-offs
-  The lights change for some 10 to 40 seconds, depending on how many there are and how fast the picture settles. Someone with a single light often learns only which side it favours.
+  The lights change for about ten seconds to about a minute, depending on how many there are and how fast the picture settles. Someone with a single light often learns only which side it favours.
 
   ## Reversibility
   Cheap. Nothing that a user keeps depends on it until calibration.

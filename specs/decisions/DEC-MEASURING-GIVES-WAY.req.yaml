@@ -3,14 +3,14 @@ type: decision
 category: tactical
 title: A measurement borrows the lights and gives way to a call, in a window of its own
 status: active
-version: 3
+version: 4
 decided_by: delegate of the owner
 text: |
   The user measures the lights in a window of its own, which they open from the panel. The measurement borrows the lights as a call does, and gives way to everything else.
 
   - Each light is noted as it was, and the note is kept before the first command. However the measurement ends, also by a crash, sleep, quitting or the loss of a light, the light goes back to that as after a call. A light that the user sets by hand meanwhile is theirs, and ends the measurement.
   - A light whose setting is not known cannot be put back to it, on or off. The window says so beforehand, and the default light setting becomes its setting.
-  - No light changes until the first picture has shown a face or has been too dark to show one, so a declined permission or a covered camera never disturbs the room.
+  - No light changes until the first picture has shown a face or has been too dark to show one, so a declined permission never disturbs the room.
   - While it runs, the panel shows each light as it was noted, not as the measurement switches it. A light set by hand is also switched back to on or off as it was noted, unless the user switched it.
   - A light that is added, removed or flashed also ends the measurement. Nothing more is sent to a removed light, and it leaves the result.
   - A measurement cannot be started while a selected camera or the camera to be measured is in use, nor during a call. If one of them comes into use by another application, the measurement ends at once and lets go of the camera. If a call begins, the lights go straight to the call setting, and after the call to what they were before the measurement.
