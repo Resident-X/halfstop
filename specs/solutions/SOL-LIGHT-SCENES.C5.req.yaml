@@ -2,15 +2,15 @@ id: SOL-LIGHT-SCENES.C5
 type: criterion
 title: The panel and the help are enough to use scenes
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |
   Reading and trying it in review, with simulated lights, shows that someone who knows nothing about lighting or the source code can use scenes:
   - every new control and question works from the keyboard and has a name and a value for the screen reader that say which scene it is for
   - while the user is moving a control, nothing in the panel appears, disappears or shifts because of scenes
-  - the README and the help say, in the words shown on screen, how to save, choose, replace and delete a scene, why a light may be missing from one, and that a scene chosen during a call lasts until the call ends
-  - they say that scenes have not been tried on real lights until they have, and that there are no effects
+  - the README and the help say, in the words shown on screen, how to save, choose, replace and delete a scene, why a light may be missing from one, and what happens to a scene that is chosen during a call
+  - they say nothing that scenes have made untrue, and that scenes have not been tried on real lights until they have, and that there are no effects
   - the README is under 450 words, and its picture of the panel is made again with simulated lights
   Out of scope: the other everyday controls.
 links:

@@ -2,18 +2,19 @@ id: SOL-LIGHT-SCENES.C1
 type: criterion
 title: The present light is saved as a scene
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
   The user saves the present light as a scene in the panel and gives it a name. The scene keeps what the panel shows for each light at the moment the user confirms: off, or on with its brightness and its white or colour. With simulated lights, tests show:
   - a light at 0 percent kept as off
-  - a light that is out of reach, or is on with a setting that was never known, left out of a new scene, and the panel naming it before the user saves
-  - saving not offered while no light in reach is on, above 0 percent, with its setting known
-  - a suggested name used when none is typed
-  - a name that a scene already has, in capitals or not, replacing that scene, and the control saying so before it is used; a light that cannot be saved then keeps the part it had in it
+  - a light that is out of reach, or is on with a setting that was never known, left out of a new scene, and the panel naming it and saying why before the user saves
+  - saving not possible, and the panel saying why to someone who is already naming a scene, while no light in reach is on, above 0 percent, with its setting known; the name stays as typed
+  - a suggested name that no scene has yet used when none is typed, also when only spaces are
+  - a name that a scene already has, in capitals or not, replacing that scene, and the control saying so before it is used; the replaced scene keeping its place and taking the name as now typed, and a light that cannot be saved keeping the part it had in it, which the panel says instead
   - saving, replacing and deleting a scene changing no light
-  - deleting asked first and then final; closing the panel answering no and dropping a name being typed
+  - deleting asked first and then final; closing the panel, sleep and quitting answering no and dropping a name being typed
+  - asking to delete a scene, to save one or to remove a light closing the other two
   - a name being typed staying as it is while lights are lost or found and a call starts or ends
   Out of scope: effects in a scene, and controls of their own for renaming or changing a scene.
 links:

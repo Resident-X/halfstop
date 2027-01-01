@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: A light that comes back takes what was last chosen for it, and is not switched by its return alone
 status: active
-version: 2
+version: 3
 decided_by: delegate of the owner
 text: |
   The application knows what was last chosen for each light. When a light that was lost is reached again, it takes that choice without the user doing anything. No light is switched on or off by its return alone.
@@ -11,7 +11,7 @@ text: |
   Outside a call:
   - A light that says it is on takes the white or colour and the brightness shown for it. If none is shown, nothing is sent.
   - A light that says it is off stays off and is sent nothing. It takes the values shown when it is next switched on.
-  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights, or by choosing a scene the light is in, while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call lights the light or gives it back, or when the application quits. Other changes and sleep do not end it, nor does a call that never reached the light.
+  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights, or by choosing a scene the light is in, while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call lights the light or gives it back, when the light is removed, or when the application quits. Other changes and sleep do not end it, nor does a call that never reached the light.
   - Switching all lights covers those that are away, and choosing a scene covers those of its lights that are away, with the values they have in it. Only the last such switch counts. It is forgotten when the application quits.
   - All other changes for all lights together leave out the lights that are away, which keep their values.
   - A light reached for the first time since the application opened is sent nothing, unless the user has meanwhile switched all lights or chosen a scene that the light is in. That also holds during a call for a light the user has set by hand.
