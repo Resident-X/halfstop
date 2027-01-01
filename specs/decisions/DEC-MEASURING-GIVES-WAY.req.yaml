@@ -3,23 +3,23 @@ type: decision
 category: tactical
 title: A measurement borrows the lights and gives way to a call, in a window of its own
 status: active
-version: 6
+version: 7
 decided_by: delegate of the owner
 text: |
   The user measures the lights in a window of its own, which they open from the panel. The measurement borrows the lights as a call does, and gives way to everything else.
 
-  - Each light is noted as it was, and the note is kept before the first command. However the measurement ends, also by a crash, sleep, quitting or the loss of a light, the light goes back to that as after a call. A light that the user sets by hand meanwhile is theirs, and ends the measurement.
+  - Each light is noted as it was, and the note is kept before the first command. However the measurement ends, also by a crash, sleep, quitting or the loss of a light, the light goes back to that as after a call. A light that the user sets by hand meanwhile is theirs, and ends the measurement. If that leaves it to be switched on or off, what they chose takes the place of what was noted until the light has confirmed it, so that it also outlives a crash or quitting.
   - A light whose setting is not known cannot be put back to it, on or off. The window says so beforehand, and the default light setting becomes its setting.
   - No light changes until the first picture has shown a face or has been too dark to show one, so a declined permission never disturbs the room.
   - While it runs, the panel shows each light as it was noted, not as the measurement switches it. A light set by hand is also switched back to on or off as it was noted, unless the user switched it.
   - A light that comes into reach meanwhile is left out and stays as it is until the measurement ends. A light that is flashing stops flashing when a measurement starts.
   - A light that is added, removed or flashed also ends the measurement. Nothing more is sent to a removed light, and it leaves the result.
   - A light confirms only whether it is on, and not how bright it is. So each level is sent twice before its picture is taken. A light that goes on ignoring its level cannot be noticed.
-  - A measurement cannot be started while a selected camera or the camera to be measured is in use, nor during a call. If one of them comes into use by another application, the measurement ends at once and lets go of the camera. If a call begins, the lights go straight to the call setting, and after the call to what they were before the measurement.
+  - A measurement cannot be started while a selected camera or the camera to be measured is in use, nor during a call, nor until 2 seconds after the application has let go of the camera from its own last use and the cameras have been read again. The window says why. If one of them comes into use by another application, the measurement ends at once and lets go of the camera. If a call begins, the lights go straight to the call setting, and after the call to what they were before the measurement.
   - The camera's being in use is not taken for a call while the application itself uses it, nor for 2 seconds afterwards, unless the system says that another application uses it too. From the start of the measurement until those 2 seconds have passed, only a change of that sign from no to yes counts, because it can stay at yes after another application has stopped. The cameras are watched while the window is open or a measurement runs, also when automatic lighting is off.
   - Closing the window ends the measurement. Closing the panel does not.
   - Closing the window or sleep also cancels a start that waits for the answer about the permission. An answer that comes late still starts the measurement if nothing stands in its way by then.
-  - The camera permission is asked for only when the user presses the button that starts the measurement, below the text that says why. The camera runs only from then until the measurement ends, and the window and the panel say so meanwhile.
+  - The camera permission is asked for only when the user presses the button that starts the measurement, below the text that says why. The camera runs only from then until the application has let go of it at the end of the measurement, and the window and the panel say so until then.
 rationale: |
   ## Context
   The panel closes as soon as anything else is clicked, and also when macOS asks for a permission, so it cannot hold something that takes up to a minute (DEC-MENU-BAR-PRESENCE). Lights that stay changed after a measurement, or a call that starts while the lights are still being cycled, would be worse than no measurement.
