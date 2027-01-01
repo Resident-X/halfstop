@@ -9,8 +9,8 @@ text: |
   The application borrows the lights for a call. It notes how each light is, gives it the call setting, and gives it back once when the call ends. What the call changed never takes the place of what was noted.
 
   When a call starts:
-  - Every managed light takes part, also one that is off, and takes the default light setting at once: on, at the default comfort limit of DEC-STARTING-LIMITS and at daylight, 5600 K.
-  - What is noted is whether the light was on, and the brightness and warmth last known. The light is asked first whether it is on, because someone may have switched it at the light itself. If it has not answered within half a second, the last answer counts.
+  - Every managed light takes part, also one that is off, and takes the default light setting at once: on, at the default comfort limit of DEC-STARTING-LIMITS and at white daylight, 5600 K, with no tint.
+  - What is noted is whether the light was on, and its whole setting as last known: brightness, white or colour with everything that belongs to it, and what All Lights remembers of its level. The light is asked first whether it is on, because someone may have switched it at the light itself. If it has not answered within half a second, the last answer counts.
   - A light that cannot be reached at the start is noted and lit when it is reached during the call. Until it has been lit, nothing is owed to it.
   - A light that the user sets by hand, or whose control the user is holding, after the call has started and before it has been lit, is left to the user and is owed nothing.
   - A light added during a call takes part from the next call.
@@ -19,14 +19,14 @@ text: |
 
   During a call:
   - While automatic lighting is on, a light that was lost and is reached again takes the call setting again.
-  - A light the user sets by hand keeps what the user chose until the call ends. The application does not set it again in that call, also when the light was lost and found or automatic lighting was switched off and on. It still returns at the end.
+  - A light the user sets by hand keeps what the user chose until the call ends. The application does not set it again in that call, also when the light was lost and found or automatic lighting was switched off and on. It still returns at the end. Everything that sets a light from the panel counts as setting it by hand, also through All Lights.
   - Switching automatic lighting off leaves every light as it is until the call ends. Until it is switched on again, no further light is lit.
   - Deselecting the camera in use, and unplugging it, count as that camera no longer being in use. The hold applies.
 
   When a call ends:
   - A light that the user sets by hand after the last selected camera has stopped is the user's. If the call then ends, it is left as the user set it and is owed nothing. If a camera is in use again within the hold, it counts as set by hand during the call and returns at the end. A control still held when the return falls due counts as being set.
-  - A light that was on gets back the brightness and warmth noted. If they were never known, it stays at what it has, because there is nothing to return to. The same holds for a light that was off.
-  - A light that was off is switched off. The panel shows the brightness and warmth noted, and the light takes them when the user next switches it on.
+  - A light that was on gets back the setting noted, in white or in colour. If it was never known, the light stays at what it has, because there is nothing to return to. The same holds for a light that was off.
+  - A light that was off is switched off. The panel shows the setting noted, and the light takes it when the user next switches it on.
   - A return is done when the light itself, asked afterwards, says that it is on or off as noted. Until then it is tried again, because a command that was sent may not have arrived.
   - A light that cannot be reached at that moment is owed its return. It returns when it is next reached, unless the user has set it since or a new call has started. A new call keeps the older note.
   - Sleep, shutdown, logging out and quitting end the call at once, also during the hold. Sleep and quitting wait for the lights, each for at most a configured time.
@@ -42,7 +42,9 @@ rationale: |
 
   Someone who joins a call wants to be lit, and afterwards wants the room as it was, without thinking of either. That settles most cases. Lights that are off are the ordinary case before a call, so they have to take part. A light left burning because it was out of reach, or because the application crashed, is noticed hours later.
 
-  Finding, on macOS 26.6: a small sandboxed program that held the camera entitlement, and had no camera permission, listed an external camera beside the built-in ones and read its in-use flag without error. A change of that flag while the external camera was in use was not seen in this trial. In the same sandbox the program could register to be told of sleep before it happens, which is what lets sleep wait for the lights.
+  Finding, on macOS 26.6: a small sandboxed program that held the camera entitlement, and had no camera permission, listed an external camera beside the built-in ones and read its in-use flag without error. A change of that flag while the external camera was in use was not seen in that trial. In the same sandbox the program could register to be told of sleep before it happens, which is what lets sleep wait for the lights.
+
+  Finding, on the same system, outside the sandbox: with the application's own camera watcher, a simulated light and real time, one built-in and one external camera were each started and stopped once. The system gave notice of every start and stop. The simulated light was lit about 0.3 s after the camera started and returned about 10 s after it stopped. No camera permission was asked for, but the program that ran the trial already had it. The state is still read at an interval, because other cameras, and the sandbox, have not shown the same.
 
   ## Trade-offs
   Returning a light that the user set by hand during the call undoes their choice, as REQ-CALL-LIGHTS-RETURN.C1 asks. In return the rule has no exception to remember: after a call the room is as it was before.
@@ -51,7 +53,7 @@ rationale: |
 
   A light that returns late may do so at a moment that surprises the user. Leaving it on would be worse.
 
-  Brightness and warmth that were changed at the light itself cannot be known and are not restored.
+  A setting that was changed at the light itself, other than on or off, cannot be known and is not restored.
 
   ## Reversibility
   Cheap. Each rule is a matter of what is sent and when, and what is noted is kept in one place.
@@ -59,7 +61,7 @@ rationale: |
   ## Consequences
   DEC-LIGHTS-LEFT-AS-FOUND still holds: opening the application as such changes no light. Here it is the call, or the return still owed from one, that does.
 
-  Once lights also have colour and effects, what is noted has to cover them.
+  Once lights also have effects, what is noted has to cover them.
 options_considered:
   - option: Note how each light is, light every managed light, and return each once when the call ends
     reason_rejected: ""
