@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: The configured limits start from judged values and are tuned in the owner's trial
 status: active
-version: 7
+version: 8
 decided_by: delegate of the owner
 text: |
   The limits that the requirements call configured start from the values below. Changing a value is not a change of requirement.
@@ -40,7 +40,7 @@ text: |
   - given up when no face is found for 5 seconds before the first light changes
   - a face may be missing from a picture where its place is darker than 0.02 of the brightest the camera can show, in linear light, or than a quarter of the background
   - how strong a light is counts as known if the answer stays within 0.1 with the half level taken as 0.45 and 0.55, with the exposure free to move 0.3 and 3 times as far, and with the noise expected
-  - with three or more lights, two whose patterns on the picture agree to more than 0.97 count as alike
+  - with three or more lights, two whose patterns on the picture agree to more than 0.97, in the answer or in any answer worked out again with the noise expected, count as alike
 
   Changes during a call:
   - face brightness changes by at most 0.02 stop a second, so one stop takes about 50 seconds

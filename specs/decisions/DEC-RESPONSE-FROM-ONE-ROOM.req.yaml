@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: What a light does is found by explaining all pictures with one steady room
 status: active
-version: 5
+version: 6
 decided_by: delegate of the owner
 text: |
   What a light does is worked out from ordinary camera pictures, without setting anything on the camera. The application takes a picture with each light on by itself at two levels, with all lights on together at the start and the end, and with all lights off. It then looks for one steady room, and one contribution of each light, that together explain all the pictures. How much the camera brightened or darkened each picture by itself is found along with them.
@@ -32,7 +32,7 @@ rationale: |
 
   Counting every part of a picture alike gave wrong figures for the darkest skin, by up to 0.53 before a bright window, and refused nearly every measurement in a dark room. Weighing each part by how well it can be read, and working the answer out again ten times with the expected noise, mended both. In lit, dark and backlit rooms, with and without automatic exposure, for the lightest and the darkest skin, nothing was refused and at most 1 figure in 30 of any one condition was wrong by more than 0.1, by up to 0.12. Before a window about thirty times as bright as the face of someone with the darkest skin, most strengths are unknown, and a figure that is given could be wrong by up to 0.19 before the checks below were added.
 
-  Three lights of which two are in the same place, one of them weaker, were added later. In a dark room up to a third of the figures were then wrong in the worst condition, by up to 0.35: a picture of the one light is the picture of the other, and nothing else in the dark room tells how the exposure changed. Two checks mended it: the answer is worked out again with the exposure free to move 0.3 and 3 times as far, and two lights whose patterns agree to more than 0.97 are called unknown. Over all rooms, arrangements, cameras and skin tones tried, 1 figure in 1,000 was then wrong by more than 0.1, by up to 0.13, and by up to 0.27 with the darkest skin in a dark room, a camera that does not adjust and two of three lights in the same place. Calling only the two alike unknown, and not the third, costs nothing in correctness.
+  Three lights of which two are in the same place, one of them weaker, were added later. In a dark room up to a third of the figures were then wrong in the worst condition, by up to 0.35: a picture of the one light is the picture of the other, and nothing else in the dark room tells how the exposure changed. Two checks mended it: the answer is worked out again with the exposure free to move 0.3 and 3 times as far, and two lights whose patterns agree to more than 0.97 are called unknown. The patterns have to be compared in each of the ten answers worked out with noise too: noise can make one of the two vanish from the answer, which then no longer looks like the other, and one was shown as 83% that was 48%. Over all rooms, arrangements, cameras and skin tones tried, with several different draws of the noise, about 1 figure in 1,000 was then wrong by more than 0.1, and the largest miss of a draw was 0.13 to 0.20. Calling only the two alike unknown, and not the third, costs nothing in correctness. The price is that more strengths are unknown before a bright window.
 
   Eyes were found in a face drawn by computer, in all ten tones of the Monk Skin Tone scale and with light from the front and from either side, and moved by less than a twentieth of the distance between them.
 
