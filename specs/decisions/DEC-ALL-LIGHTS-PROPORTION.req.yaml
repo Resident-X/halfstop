@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: Brightness for all lights keeps the proportion between them
 status: active
-version: 4
+version: 5
 decided_by: delegate of the owner
 text: |
   When the user changes the brightness of all lights together, the lights keep their proportion to each other. One that is half as bright as another stays half as bright.
@@ -17,7 +17,7 @@ text: |
   Lights in a special state:
   - A light that is off counts like the others. Its shown brightness follows, and it takes that value when it is switched on. So switching a light on or off never changes the proportion.
   - A light that cannot be reached does not count and keeps its value. If no brightness was changed while it was away, the remembered proportion still holds when it returns, also after a restart. Otherwise the proportion is the one between the values then shown. If all lights show 0 by then, the returned light rises with the brightest, so that none stays dark for a reason the user does not see.
-  - While the user is moving the brightness for all lights, the lights that take part stay the same. One that is lost or returns meanwhile keeps its value, also when the user lets go, and takes part again from the next change, so that no light jumps.
+  - While the user is moving the brightness for all lights, the lights that take part stay the same. One that is lost or returns meanwhile keeps its value, also when the user lets go, and takes part again from the next change. The others go on as if it were still there, so that no light jumps when the brightest one is lost.
   - A light whose brightness is not known does not count until it is set. The first change for all lights, or Match, gives it the level of the brightest. Match is therefore also offered while one brightness is known and another is not. If no brightness is known, the brightness for all lights says "Not set", and the first change sets all lights alike.
 
   This is about brightness only. Any other setting applied to all lights gives each light the same value.
