@@ -39,7 +39,8 @@ struct CallNote: Equatable, Sendable, Codable {
         case setDuringCall
         /// Set by the user after the last camera stopped. It is theirs if the call now ends.
         case setAfterStop
-        /// Takes no part in this call: the user had it before it was lit, or added it during the call.
+        /// Takes no part in this call: the user had it before it was lit, or added it during the call. If an earlier call
+        /// still owed it its return, it is owed what the user chose until it has confirmed that.
         case leftToUser
         /// The call is over, or the light was only measured, and it has not said yet that it is as it was.
         case owed
@@ -136,19 +137,36 @@ struct CallRules {
     mutating func setByHand(_ light: LightID, chosen: LightState? = nil) {
         guard let note = note(light) else { return }
         switch note.stand {
-        case .waiting: set(CallNote(light: light, stand: .leftToUser, part: note.part))
+        case .waiting, .leftToUser:
+            set(CallNote(light: light, stand: .leftToUser, before: note.before == nil ? nil : chosen, part: note.part))
         case .lit, .setDuringCall:
             set(CallNote(light: light, stand: isHolding ? .setAfterStop : .setDuringCall, before: note.before,
                          part: note.part))
         case .owed:
             guard let chosen else { return returned(light) }
             set(CallNote(light: light, stand: .owed, before: chosen, part: note.part))
-        case .setAfterStop, .leftToUser: break
+        case .setAfterStop: break
         }
     }
 
-    mutating func end() {
-        kept.notes.removeAll { $0.before == nil || $0.stand == .setAfterStop }
+    /// The light is as the user has switched it, so it is owed nothing of an earlier call any more.
+    mutating func switched(_ light: LightID) {
+        guard var note = note(light) else { return }
+        switch note.stand {
+        case .owed: returned(light)
+        case .leftToUser:
+            note.before = nil
+            set(note)
+        case .waiting, .lit, .setDuringCall, .setAfterStop: break
+        }
+    }
+
+    /// A light set by hand after the last camera stopped is the user's. `chosen` says what it has not confirmed of that.
+    mutating func end(chosen: (LightID) -> LightState?) {
+        for index in kept.notes.indices where kept.notes[index].stand == .setAfterStop {
+            kept.notes[index].before = chosen(kept.notes[index].light)
+        }
+        kept.notes.removeAll { $0.before == nil }
         for index in kept.notes.indices { kept.notes[index].stand = .owed }
         isHolding = false
     }

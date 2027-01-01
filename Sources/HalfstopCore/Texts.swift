@@ -137,6 +137,7 @@ enum Texts {
     static func willGetDefault(_ light: String) -> String {
         "Halfstop doesn't know how \(light) is set. Afterwards it gets \(limit) and daylight white."
     }
+    static let noLightAdded = "You have no lights in Halfstop. Add one from the menu bar to measure."
     static let noLightToMeasure = "None of your lights can be reached. Switch one on near this Mac."
     static let noCameraToMeasure = "No camera is connected. Connect one to measure."
     static let inCall = "You can't measure during a call. Start when the call is over."
@@ -154,6 +155,11 @@ enum Texts {
     static let restIsRoom = """
         Left and right are your own. The rest of the light comes from the room. \
         This stays here until you measure again or quit Halfstop.
+        """
+
+    static let lightRemovedSince = """
+        Left and right are your own. You have removed a light since, so these figures are no longer right. \
+        Measure again to see what your lights do now.
         """
 
     /// How long it takes as a rule, to the next five seconds.
@@ -181,6 +187,7 @@ enum Texts {
         case .cameraGone: "The camera was disconnected. Connect it again, or choose another one."
         case .setByHand: "You changed a light, so Halfstop stopped. Leave the lights alone until it's done."
         case .anotherLight: "You were adding a light, so Halfstop stopped. Try again when you have added it."
+        case .removedLight: "You removed a light, so Halfstop stopped."
         case .slept: "Your Mac went to sleep, so Halfstop stopped."
         }
     }

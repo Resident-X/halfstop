@@ -21,7 +21,7 @@ import Testing
     enum Situation: CaseIterable {
         case inReach, connecting, away, notFound, silent, beingLetGo, withoutBluetooth
         case movedByItself, movedWithAll, unconfirmedSwitch
-        case aboutToBeLit, lit, setDuringCall, held, setAfterStop, owed
+        case aboutToBeLit, lit, setDuringCall, held, setAfterStop, owed, measured
     }
 
     /// Brings the light "1" into a situation, and checks that it is in it.
@@ -70,6 +70,11 @@ import Testing
             bench.cameras.use()
             bench.wait(100)
             #expect(bench.bytes(to: light) == [Wire.question])
+        case .measured:
+            app.perform(.openMeasuring)
+            app.perform(.startMeasuring)
+            for _ in 0..<100 where light.brightness != 30 { bench.wait(100) }
+            #expect(light.isOn && light.brightness == 30 && app.measuringWindow?.cancel != nil)
         case .lit, .setDuringCall, .held, .setAfterStop, .owed:
             bench.cameras.use()
             bench.wait(1000)

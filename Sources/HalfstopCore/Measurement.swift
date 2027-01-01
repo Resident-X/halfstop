@@ -4,7 +4,7 @@ enum MeasuringProblem: Equatable {
     /// It was lost, or did not do as told.
     case light(String)
     case cameraUsed, cameraGone
-    case setByHand, anotherLight, slept
+    case setByHand, anotherLight, removedLight, slept
 }
 
 /// One measurement: switches the lights step by step, takes a picture of each step from what the camera's pictures say,

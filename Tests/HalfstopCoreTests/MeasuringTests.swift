@@ -165,7 +165,77 @@ import Testing
         #expect(try window(bench).results.count == count)
     }
 
+    private func remove(_ light: SimulatedLight, from bench: Bench) {
+        bench.app.perform(.askToRemove(light.id))
+        bench.app.perform(.remove(light.id))
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1, DEC-MEASURING-GIVES-WAY: a removed light leaves the result that is shown. The figures of
+    // the others are then of more light than there is, and the window says so, but not for a light that was left out.
+    @Test func aRemovedLightLeavesTheResult() throws {
+        let lights = (1...4).map { SimulatedLight("\($0)", isInRange: $0 != 4) }
+        let bench = try Bench.controlling(lights)
+        start(bench)
+        bench.wait(Self.long)
+        let results = try window(bench).results
+        bench.app.perform(.askToRemove(lights[3].id))
+        #expect(results.count == 4 && bench.app.measuringWindow?.results == results)
+        bench.app.perform(.remove(lights[3].id))
+        #expect(try window(bench).results == Array(results[...2]) && window(bench).resultsNote == Texts.restIsRoom)
+        remove(lights[1], from: bench)
+        #expect(try window(bench).results == [results[0], results[2]] && window(bench).resultsNote == Texts.lightRemovedSince)
+        #expect(try window(bench).problem == nil && window(bench).start?.title == Texts.measureAgain)
+        bench.app.perform(.startMeasuring)
+        bench.wait(Self.long)
+        #expect(try window(bench).results.map(\.name) == ["A", "C"] && window(bench).resultsNote == Texts.restIsRoom)
+        for light in [lights[0], lights[2]] { remove(light, from: bench) }
+        #expect(try window(bench).results.isEmpty && window(bench).resultsNote == nil)
+        #expect(try window(bench).obstacle?.text == Texts.noLightAdded && window(bench).start?.isEnabled == false)
+        #expect(bench.panel.measure == nil)
+    }
+
     // MARK: Ends without a result
+
+    // DEC-MEASURING-GIVES-WAY, DEC-REMOVED-LIGHT: removing a light, measured or left out, ends the measurement. Nothing more
+    // is sent to it, and the others return. The question whether to remove it does not end it.
+    @Test(arguments: [0, 1, 2], [1, 2, 5]) func removingALightEndsIt(removed: Int, picture: Int) throws {
+        let lights = [SimulatedLight("1", isOn: true), SimulatedLight("2"), SimulatedLight("3", isInRange: false)]
+        let bench = try Bench.controlling(lights, settings: [Self.low, Self.high, Self.high])
+        bench.app.change(lights[0].brightnessControl, to: 20)
+        bench.wait(500)
+        start(bench)
+        try waitForPicture(picture, bench)
+        bench.wait(300)
+        bench.app.perform(.askToRemove(lights[removed].id))
+        #expect(isMeasuring(bench))
+        bench.forget()
+        let (isOn, output) = (lights[removed].isOn, lights[removed].output)
+        bench.app.perform(.remove(lights[removed].id))
+        #expect(try !isMeasuring(bench) && window(bench).problem == Texts.problem(.removedLight))
+        bench.radio.move(lights[2], inRange: true)
+        bench.wait(30_000)
+        #expect(bench.bytes(to: lights[removed]) == [] && bench.cameras.inOwnUse == nil)
+        #expect(lights[removed].isOn == isOn && lights[removed].output == output)
+        if removed != 0 { #expect(lights[0].isOn && lights[0].output == Self.low.output) }
+        if removed != 1 { #expect(!lights[1].isOn) }
+        #expect(try isOwedNothing(bench))
+    }
+
+    // OBL-CAMERA-PRIVACY.C3: the window and the panel say that the camera runs until it is let go, also when the last light
+    // has just been removed.
+    @Test func theLastLightRemovedMeanwhile() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light])
+        bench.pictures.leaving = 0.4
+        start(bench)
+        bench.wait(2000)
+        remove(light, from: bench)
+        for (wait, isOn) in [(300, true), (200, false)] {
+            bench.wait(wait)
+            #expect((bench.cameras.inOwnUse != nil) == isOn && (bench.panel.measure?.title == Texts.measuringNow) == isOn)
+            #expect(try (window(bench).cameraNote != nil) == isOn)
+        }
+    }
 
     private enum End: String, CaseIterable {
         case cancelled, closed, quit, sleep, cameraUsed, cameraGone, lightLost, lightSilent, noPicture, faceGone, faceMoved
@@ -320,6 +390,41 @@ import Testing
         two.isOn = false
         bench.wait(5000)
         #expect(bench.row(two)?.power.isOn == false)
+    }
+
+    enum NextCall: CaseIterable { case goesOn, crashInCall, crashAfterCall, confirmedInCall }
+
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-RETURNING-LIGHT: a light is lost while it is measured. All lights are switched during the
+    // next call, before that could light it. It is then as switched, with its own setting, also after a crash.
+    @Test(arguments: NextCall.allCases, [true, false]) func aSwitchInTheNextCallCountsForALightStillOwed(next: NextCall, isOn: Bool) throws {
+        var (bench, one, two) = try pair()
+        start(bench)
+        try waitForPicture(1, bench)
+        bench.wait(500)
+        #expect(two.isOn && two.brightness == 30)
+        bench.radio.move(two, inRange: false)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setSwitch(.all, on: !isOn)
+        bench.app.setSwitch(.all, on: isOn)
+        bench.wait(1000)
+        if next == .confirmedInCall {
+            bench.radio.move(two, inRange: true)
+            bench.wait(3000)
+            #expect(two.isOn == isOn)
+            two.isOn = !isOn  // at the light itself, which counts now
+        }
+        if next != .crashInCall {
+            bench.cameras.use(false)
+            bench.wait(11_000)
+        }
+        if [.crashInCall, .crashAfterCall].contains(next) { bench = try Bench([one, two], store: MemoryStore(bench.store.bytes)) }
+        bench.radio.move(two, inRange: true)
+        bench.wait(15_000)
+        #expect(two.isOn == (next == .confirmedInCall ? !isOn : isOn))
+        if isOn { #expect(two.output == Self.high.output) }
+        #expect(one.isOn && one.output == Self.low.output)
+        #expect(try isOwedNothing(bench))
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C2, DEC-RETURNING-LIGHT: after the switch, a drag reaches the light while it goes on.
@@ -764,11 +869,11 @@ import Testing
     // again. The window says so, and a start pressed meanwhile is not made up for later.
     @Test func aStartWaitsUntilTheCameraIsReadAgain() throws {
         let (bench, one, two) = try pair()
-        bench.pictures.leaving = 0.5
+        bench.pictures.leaving = 0.53  // so that the cameras are not read just then anyway
         start(bench)
         bench.wait(3000)
         bench.app.perform(.cancelMeasuring)
-        for pause in [100, 400, 1999] {  // still leaving, off, and just before the two seconds are over
+        for pause in [100, 430, 1999] {  // still leaving, off, and just before the two seconds are over
             bench.wait(pause)
             bench.app.perform(.startMeasuring)
             #expect(bench.pictures.starts == 1 && !isMeasuring(bench))

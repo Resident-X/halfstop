@@ -58,6 +58,8 @@ private struct OwnUse {
     private(set) var hasLights = false
     private var ownUse: OwnUse?
     private var results: [EffectRow] = []
+    /// A light that was measured has been removed since, so the shares of the others are no longer of the light there is.
+    private var isOutdated = false
     private var problem: MeasuringProblem?
     /// What the last start ended on, as the screen reader says it.
     private var refusal: String?
@@ -125,7 +127,7 @@ private struct OwnUse {
         let now = situation()
         guard let camera = camera(now)?.id else { return }
         let lights = now.lights.filter(\.isReachable)
-        (results, problem, refusal) = ([], nil, nil)
+        (results, isOutdated, problem, refusal) = ([], false, nil, nil)
         ownUse = OwnUse(camera: camera, said: pictures.isUsedByAnother(camera))
         let measurement = Measurement(
             lights: lights.map(\.name), scheduler: scheduler,
@@ -160,6 +162,13 @@ private struct OwnUse {
         run.measurement.cancel()
         self.problem = problem
         letGo(run)
+    }
+
+    /// The user has removed the light, which ends a measurement whether the light takes part in it or not.
+    func forget(_ light: LightID) {
+        stop(.removedLight)
+        if results.contains(where: { $0.id == light && !$0.sides.isEmpty }) { isOutdated = true }
+        results.removeAll { $0.id == light }
     }
 
     func sleep() {
@@ -220,6 +229,7 @@ private struct OwnUse {
     }
 
     private func obstacle(_ now: Situation) -> Notice? {
+        if now.lights.isEmpty { return Notice(text: Texts.noLightAdded) }
         guard now.isAwake else { return Notice(text: Texts.noLightToMeasure) }
         if now.isHolding { return Notice(text: Texts.callJustOver) }
         if now.isInCall { return Notice(text: Texts.inCall) }
@@ -256,7 +266,7 @@ private struct OwnUse {
         let lights = now.lights.filter(\.isReachable), pictures = MeasuredPictures.plan(lights: lights.count).count
         state.problem = problem.map(Texts.problem)
         state.results = results
-        state.resultsNote = results.isEmpty ? nil : Texts.restIsRoom
+        state.resultsNote = results.isEmpty ? nil : isOutdated ? Texts.lightRemovedSince : Texts.restIsRoom
         state.obstacle = obstacle(now)
         if results.isEmpty, problem == nil { state.explanation.append(Texts.whatMeasuringShows) }
         if !lights.isEmpty { state.explanation.append(Texts.howToSit(seconds: Texts.seconds(pictures: pictures))) }

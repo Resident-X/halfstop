@@ -182,7 +182,8 @@ are and go back when it ends.
 5. Keep still until the result appears. Two lights take about 20 seconds, and three about 25.
 
 The result says which side of your face each light reaches, and how much of the light there it gives. Left means your
-own left. The rest comes from the room. Measure again after you move a light or your chair.
+own left. The rest comes from the room. Measure again after you move or
+remove a light, or move your chair.
 
 Your lights go on and off at up to 30% while Halfstop measures. Afterwards, each goes back to how it was. Halfstop never
 saves, shows or sends a picture. It uses only how bright parts of the picture are, and where your eyes are.

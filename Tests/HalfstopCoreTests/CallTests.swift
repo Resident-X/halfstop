@@ -820,6 +820,27 @@ import Testing
         #expect(bench.commands(to: away) == [Wire.off])
     }
 
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-LIGHTS-BORROWED-FOR-CALL: so does switching them off after the camera has stopped and
+    // before the call has ended, for a light that is lost meanwhile. One that has confirmed it is owed nothing.
+    @Test(arguments: [true, false]) func allOffJustAfterTheCameraCountsAlsoAfterQuitting(isAway: Bool) throws {
+        let (first, light, other) = try pair()
+        first.cameras.use()
+        first.wait(1000)
+        if isAway { first.radio.move(light, inRange: false) }
+        first.cameras.use(false)
+        first.wait(1000)
+        first.app.setSwitch(.all, on: false)
+        first.wait(1000)
+        #expect(light.isOn == isAway)
+        first.app.prepareToQuit {}
+        first.wait(3000)
+        let notes = try Settings(bytes: #require(first.store.bytes)).calls?.notes
+        #expect(notes?.map(\.light) == (isAway ? [light.id] : []))
+        let bench = try reopen(first, [light, other], [.builtIn])
+        bench.wait(2000)
+        #expect(bench.commands(to: light) == (isAway ? [Wire.off] : []))
+    }
+
     enum Ending: CaseIterable { case holdPasses, sleep, quit }
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C5: the control for all lights, held when a call ends, or when the computer sleeps or the

@@ -512,7 +512,7 @@
                 if let setting = note.before?.setting { lights[index].setting = setting }
                 links[note.light]?.forgetSwitch()  // the light returns to what it was, whatever was asked during the call
             }
-            calls.end()
+            calls.end { switchedTo($0) }
         }
         serveAll()
     }
@@ -565,9 +565,9 @@
         links[id]?.carryOutSwitch(restoring: calls.isLighting && calls.isSetByHand(id))
     }
 
-    /// The light is as the user switched it, so it is owed nothing more.
-    private func hasSwitched(_ id: LightID) {
-        if calls.note(id)?.stand == .owed { updateCalls { $0.returned(id) } }
+    /// What the user has chosen for a light with a switch that it has not confirmed.
+    private func switchedTo(_ id: LightID) -> LightState? {
+        links[id]?.unconfirmedSwitch.map { LightState(isOn: $0, setting: setting(id)) }
     }
 
     private func isDue(_ note: CallNote, _ link: LightLink) -> Bool {
@@ -613,7 +613,7 @@
         // What the panel shows, and not what the measurement made of it. A switch under way is not begun anew.
         let on = on ?? (asked == nil ? asMeasured(id)?.isOn : nil)
         links[id]?.dropOrder()
-        let chosen = (on ?? asked).map { LightState(isOn: $0, setting: lights.first { $0.id == id }?.setting) }
+        let chosen = (on ?? asked).map { LightState(isOn: $0, setting: setting(id)) }
         updateCalls { $0.setByHand(id, chosen: chosen) }
         if let on { links[id]?.switchPower(on) } else { carryOutSwitch(id) }
     }
@@ -806,6 +806,7 @@
     private func remove(_ id: LightID) {
         removing = nil
         guard let index = lights.firstIndex(where: { $0.id == id }) else { return }
+        measuring.forget(id)
         drags = drags.filter { $0.key.target != .light(id) }
         for (control, drag) in drags where drag.lights.contains(id) {
             drags[control]?.lights.remove(id)
@@ -905,7 +906,7 @@
                              changed: { [weak self] in self?.publish() },
                              trouble: { [weak self] in self?.report($0, for: id) },
                              ready: { [weak self] in self?.serve(id, hasAnswered: true) },
-                             switched: { [weak self] in self?.hasSwitched(id) },
+                             switched: { [weak self] in self?.updateCalls { $0.switched(id) } },
                              shown: { [weak self] in self?.shown(id) },
                              isWatched: { [weak self] in self?.isPanelOpen == true })
         links[id] = link
@@ -998,7 +999,7 @@
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
         panel.confirming = held.map(\.confirming) ?? (reachable(.all).isEmpty ? nil : Texts.confirmOnlyOnAndOff)
-        panel.measure = lights.isEmpty ? nil
+        panel.measure = lights.isEmpty && !measuring.isCameraOn ? nil
             : ButtonState(measuring.isCameraOn ? Texts.measuringNow : Texts.measure, .openMeasuring)
         let canSearch = switch radio.access {
         case .allowed, .starting, .ready: true
