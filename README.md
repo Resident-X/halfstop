@@ -1,28 +1,56 @@
 # Halfstop
 
-Halfstop is a Mac menu bar app that runs your video lights so you look good on calls.
+Halfstop is a Mac menu bar app for your video lights. It will run them for you on calls. This first version lets you
+switch, dim and warm them by hand.
 
-It isn't ready to use yet. The plan is written and the app is being built.
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a switch, brightness and warmth for two lights">
 
-## What it will do
+*The panel with two simulated lights.*
 
-- Turn your lights on when a camera starts, and put them back after the call.
-- Learn the look you like and hold it as the daylight changes, slowly enough that nobody on the call notices.
-- Keep to a brightness your eyes are comfortable with.
-- Give you white, colour and effects by hand when you're not on a call.
+## What it works with
 
-## Lights
+Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
-The first supported lights are the Neewer TL97C and TL97C-2. Two TL97C-2 lights have been controlled from a Mac with a
-test program. The original TL97C hasn't been tried yet. Halfstop isn't connected with Neewer.
+**Not tried yet:** this app has not controlled a real light so far. A test program has controlled two TL97C-2 lights
+from a Mac. The original TL97C and any macOS but 26 are untried too. Halfstop isn't connected with Neewer.
+
+## Build and open it
+
+There is no download yet. You need Apple's command line tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/Resident-X/halfstop.git
+cd halfstop
+scripts/build-app
+open dist/Halfstop.app
+```
+
+A light bulb appears in the menu bar.
+
+## Add your light
+
+1. Switch the light on, and close the Neewer app on your phone.
+2. Click the light bulb in the menu bar, then **Add a Light**.
+3. Click **Continue**, and allow Bluetooth when macOS asks.
+4. Click **Flash** to see which light is which, and type a name.
+5. Click **Add**, then **Done**.
+
+If something doesn't work, see [Help](docs/HELP.md).
+
+## Limits
+
+- The Neewer app on your phone can't use a light while Halfstop is running.
+- You can't remove or rename a light yet.
+- Halfstop doesn't react to your camera yet, and has no colour or effects.
 
 ## Privacy
 
-Halfstop looks at the camera picture on your Mac, in memory. It won't save pictures or send them anywhere.
+Halfstop uses Bluetooth and nothing else. It doesn't use your camera or the internet.
 
 ## Development
 
-`specs/` holds the requirements and the plan. [AGENTS.md](AGENTS.md) explains how changes are made.
+`scripts/check` runs every check. `scripts/build-app` lists, in its first lines, how to run Halfstop with simulated
+lights. `specs/` holds the requirements and the plan, and [AGENTS.md](AGENTS.md) explains how changes are made.
 
 Halfstop builds on what [NeewerLite](https://github.com/keefo/NeewerLite) and
 [Neewer-Bridge](https://github.com/Fohdeesha/Neewer-Bridge) learned about these lights.
