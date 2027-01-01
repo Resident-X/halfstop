@@ -70,8 +70,10 @@ import HalfstopCore
 
     func send(_ bytes: [UInt8], to id: LightID) {
         guard let peripheral = peripherals[id], let input = inputs[id] else { return }
-        // With a response, so that a command that fails is noticed: the connection is then made anew.
-        peripheral.writeValue(Data(bytes), for: input, type: .withResponse)
+        // With a response where the light gives one, so that a command that fails is noticed: the connection is then
+        // made anew.
+        peripheral.writeValue(Data(bytes), for: input,
+                              type: input.properties.contains(.write) ? .withResponse : .withoutResponse)
     }
 
     private func reportDisconnected(_ id: LightID) {
@@ -145,7 +147,9 @@ extension BluetoothRadio: @preconcurrency CBPeripheralDelegate {
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?) {
-        guard let input = service.characteristics?.first(where: { $0.uuid == Self.write && $0.properties.contains(.write) }),
+        guard let input = service.characteristics?.first(where: {
+                  $0.uuid == Self.write && !$0.properties.isDisjoint(with: [.write, .writeWithoutResponse])
+              }),
               let output = service.characteristics?.first(where: { $0.uuid == Self.notify }) else { return refuse(peripheral) }
         inputs[peripheral.lightID] = input
         peripheral.setNotifyValue(true, for: output)
