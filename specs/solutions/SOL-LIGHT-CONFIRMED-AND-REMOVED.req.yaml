@@ -3,11 +3,22 @@ type: deliverable
 category: solution
 title: The panel says what a light has confirmed, and a light can be removed
 status: active
-version: 1
-text: |-
+version: 2
+text: |
   The user can tell what a light has confirmed from what was only sent. A light the user no longer wants can be removed and is then left alone.
 
   Placement: no second way to send is added. The panel shows what the one way of switching a light already knows about its confirmation. Letting go of a removed light is the existing step that lets go of a light nobody wants.
+
+  Design settled before the build:
+  - The connection to each light times how long a switch is unconfirmed, as it is the one place that knows. The controller and the view hold no second copy. A flash is not such a switch.
+  - A light is called unconfirmed after 1.5 seconds, a new limit beside the others: long enough for three tries, so one lost command is made good without a word, and shorter than the time after which a silent light is let go.
+  - While a switch is unconfirmed, the light is shown as the switch asked, also when it answers the opposite, so that nothing flickers with each repeat.
+  - The words and the remove button share one line under the name of the light. The line is always there, so nothing below it moves when the words come and go. The row for all lights says nothing of its own.
+  - The question before a removal opens in the row of the light. The controller holds which light is asked about, for one light at a time.
+  - A removal is one step in the controller: what the user is moving is dropped without being sent, the light, its part in a call and the news about it are forgotten, the settings are saved, and the connection is told to forget everything and let go. The rules of a call in Sources/HalfstopCore/CallRules.swift gain the forgetting of one light. The picture in docs/images/panel.png is made again.
+  - The simulated radio learns to report a light again once it is let go while a search runs, as real lights do.
+
+  Left out: a second connection object for a removed light, as two would share one light; a system dialog, as it would close the panel; timing in the view, which has no clock to inject.
 links:
   - target: TSK-FULL-LIGHT-CONTROL.C3
     type: derives-from
@@ -29,6 +40,18 @@ links:
     type: depends-on
   - target: TSK-FULL-LIGHT-CONTROL.C2
     type: derives-from
+  - target: DEC-REMOVED-LIGHT
+    type: justified-by
+  - target: DEC-RETURNING-LIGHT
+    type: justified-by
+  - target: DEC-ALL-LIGHTS-PROPORTION
+    type: justified-by
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, independent brief reviewer
+  fingerprint: 67959a2456567a94466b3722eb45564aff07b81669a9dc1e5c50580b97ad320c
+  gating_profile: ""
 design_question_answers:
   - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
     class: new-condition

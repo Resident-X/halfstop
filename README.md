@@ -13,8 +13,8 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** measuring or calls with real lights, a real light coming back after a loss, a real login, the
-corrected tint, the original TL97C, and macOS 14 and 15.
+**Not tried yet:** measuring or calls with real lights, a real light coming back after a loss or removed, a real login,
+the corrected tint, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -66,12 +66,12 @@ A greyed-out light [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed
 ## Limits
 
 - The Neewer app can't use a light while Halfstop runs.
-- You can't remove or rename a light yet. There are no effects.
+- You can [remove a light](docs/HELP.md#i-want-to-remove-a-light), but not rename it. There are no effects.
 
 ## Privacy
 
-On calls, Halfstop sees only that a camera is in use. It looks at pictures only while you measure your lights. It never
-saves, shows or sends one, and doesn't use the internet.
+On calls, Halfstop sees only that a camera is in use. It looks at pictures only while you measure. It never saves, shows or
+sends one, and doesn't use the internet.
 
 ## Development
 

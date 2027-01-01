@@ -66,6 +66,9 @@ public enum Limits {
     /// A light that has not confirmed what a call or its end asked of it is sent it again after this time: a judged value,
     /// longer than an answer takes, and short enough for three tries while sleep or quitting waits.
     public static let tryingAgain: Double = 0.4
+    /// A light that has not confirmed a switch for this long says so (DEC-LIGHT-STATE-SHOWN): a judged value, long enough
+    /// for three tries, so that one lost command is made good without a word, and shorter than `silence`.
+    public static let confirming: Double = 1.5
 
     // Measuring what each light does. All of it is from DEC-STARTING-LIMITS, unless it says otherwise.
 

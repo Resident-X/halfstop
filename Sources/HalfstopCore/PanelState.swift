@@ -16,6 +16,8 @@ public enum PanelAction: Hashable, Sendable {
     case openLoginItems
     /// The window that shows what each light does, and its buttons.
     case openMeasuring, startMeasuring, cancelMeasuring, openCameraPrivacy
+    /// Asks whether to remove a light, and the two answers.
+    case askToRemove(LightID), keepLight(LightID), remove(LightID)
     case quit
 }
 
@@ -101,11 +103,22 @@ public struct Notice: Equatable, Sendable {
     public var button: ButtonState?
 }
 
+/// Asked in the row of a light, above its controls. The safe answer comes first and has the keyboard.
+public struct RemovalQuestion: Equatable, Sendable {
+    public let text: String
+    public let cancel: ButtonState
+    public let remove: ButtonState
+}
+
 public struct LightRow: Equatable, Sendable, Identifiable {
     public let id: ControlTarget
     public let name: String
-    /// Why the light cannot be controlled, if it cannot.
+    /// Why the light cannot be controlled, if it cannot, or that it has not confirmed a switch. Its place is kept free.
     public let status: String?
+    public let spokenStatus: String?
+    /// For a single light only.
+    public let remove: ButtonState?
+    public let removal: RemovalQuestion?
     public let power: SwitchState
     public let brightness: SliderState
     /// For all lights only. Its place is kept free while it is not offered, which is while it is not enabled.
@@ -191,6 +204,8 @@ public struct PanelState: Equatable, Sendable {
     public var welcome: String?
     public var all: LightRow?
     public var lights: [LightRow] = []
+    /// What the lights can confirm, while one of them can be reached.
+    public var confirming: String?
     /// Opens the window for measuring, and says so while the camera runs for it. Nothing while there is no light.
     public var measure: ButtonState?
     public var search: SearchSection?

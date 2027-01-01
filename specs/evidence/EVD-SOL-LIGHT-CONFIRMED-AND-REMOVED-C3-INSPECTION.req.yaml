@@ -1,0 +1,19 @@
+id: EVD-SOL-LIGHT-CONFIRMED-AND-REMOVED-C3-INSPECTION
+type: evidence
+title: inspection evidence for SOL-LIGHT-CONFIRMED-AND-REMOVED.C3
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-01T19:54:31.578747Z"
+artifact:
+  kind: external
+  references:
+    - README.md
+    - docs/HELP.md
+    - docs/images/panel.png
+  artifact_version: d4c89ceae21d6a4bae6972ca6af22c9a467308af
+attested_by: crun-c8036c346ae24908
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED.C3
+    type: satisfies

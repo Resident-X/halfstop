@@ -92,6 +92,8 @@
     private var isPanelOpen = false
     private var isAdding = false
     private var isAsking = false
+    /// The light that the user is asked about: whether to remove it.
+    private var removing: LightID?
     private var offers: [Offer] = []
     private var isLooking = false
     private var hasFound = false
@@ -193,6 +195,7 @@
         endDrags()
         for link in links.values { link.putBack() }
         settleSearch()
+        removing = nil
     }
 
     private func finishWaiting() {
@@ -258,6 +261,12 @@
             measuring.start()
         case .cancelMeasuring:
             measuring.stop(nil)
+        case .askToRemove(let id):
+            if lights.contains(where: { $0.id == id }) { removing = id }
+        case .keepLight(let id):
+            if removing == id { removing = nil }
+        case .remove(let id):
+            if removing == id { remove(id) }
         case .quit:
             quit()
         }
@@ -526,22 +535,28 @@
         link.dropOrder()
         guard link.isReachable, !link.isFlashing else { return }
         let isBack = hasAnswered && link.powerToRestore != nil
+        var takesShown = isBack
         if let note = calls.note(id), isDue(note, link) {
             if isHeld(id) {
+                takesShown = takesShown || note.isOwedReturn
                 updateCalls { $0.setByHand(id) }
-            } else if note.stand == .owed, let before = note.before {
+            } else if note.stand == .owed, var before = note.before {
+                // What it had was never known, so there is nothing to return to but what the user has set since.
+                if before.setting == nil, shown(id) != LightSetting.forCall(note.part, after: nil).output {
+                    before.setting = setting(id)
+                }
                 link.forgetPowerToRestore()
-                return link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
+                return link.take(before, for: .endOfCall, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
             } else if note.stand == .waiting, !hasAnswered {
                 return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
             } else {
                 return link.take(LightState(isOn: note.part?.isOn ?? true, setting: .forCall(note.part, after: nil)),
-                                 sending: { [weak self] in self?.lighting(id, $0) })
+                                 for: .call, sending: { [weak self] in self?.lighting(id, $0) })
             }
         }
         if isBack, link.powerToRestore == link.isOn { link.forgetPowerToRestore() }
         carryOutSwitch(id)
-        if isBack { takeShown(id) }
+        if takesShown { takeShown(id) }
     }
 
     /// The user's switch is always carried out. Without one, only a light that the user has set by hand is switched as it
@@ -563,7 +578,8 @@
         }
     }
 
-    /// A light that is back takes what is shown for it, and the value of a control for all lights that is being moved.
+    /// A light that is back, or has missed its return, takes what is shown for it, and the value of a control for all lights
+    /// that is being moved.
     private func takeShown(_ id: LightID) {
         for (control, drag) in drags where drag.moved && control.target == .all && control.kind != .brightness {
             set(control, drag.value, for: lights.filter { $0.id == id }) { $0.take($1) }
@@ -571,13 +587,14 @@
         if let output = shown(id) { links[id]?.take(output) }
     }
 
-    private func shown(_ id: LightID) -> Output? { lights.first { $0.id == id }?.setting?.output }
+    private func setting(_ id: LightID) -> LightSetting? { lights.first { $0.id == id }?.setting }
+    private func shown(_ id: LightID) -> Output? { setting(id)?.output }
 
     /// A light counts as lit, and is shown with the white of the call, from when it is sent so and not before.
     private func lighting(_ id: LightID, _ output: Output?) {
         guard let index = lights.firstIndex(where: { $0.id == id }), let link = links[id] else { return }
         if calls.note(id)?.stand == .waiting {
-            if isHeld(id) { return setByHand(id) }
+            if isHeld(id) { return handOver(id) }
             updateCalls { $0.lit(id, before: LightState(isOn: link.isOn, setting: lights[index].setting)) }
             link.forgetSwitch()  // it is noted now
         }
@@ -603,7 +620,15 @@
 
     /// A control still held when the lights return counts as being set.
     private func takeHeldAsSet() {
-        for light in lights where isHeld(light.id) { setByHand(light.id) }
+        for light in lights where isHeld(light.id) { handOver(light.id) }
+    }
+
+    /// The light is the user's although they have set nothing. One that has missed its return still gives what the earlier
+    /// call gave it, and not what is shown.
+    private func handOver(_ id: LightID) {
+        let isOwedReturn = calls.note(id)?.isOwedReturn == true
+        setByHand(id)
+        if isOwedReturn { takeShown(id) }
     }
 
     /// A control that is held holds the lights that a change to it would act on.
@@ -707,7 +732,7 @@
     /// The light confirms only whether it is on, so its level is sent once more, in case it was lost.
     private func set(_ id: LightID, toMeasure level: Double, done: @escaping () -> Void) {
         let setting = LightSetting(brightness: Double(Limits.measuringBrightness) * level)
-        links[id]?.take(LightState(isOn: level > 0, setting: setting), done: { [weak self] in
+        links[id]?.take(LightState(isOn: level > 0, setting: setting), for: .measurement, done: { [weak self] in
             if level > 0 { self?.links[id]?.take(setting.output) }
             done()
         })
@@ -774,6 +799,26 @@
             offers[index].suggested = unusedName()
         }
         save()
+    }
+
+    /// Forgets a light, which stays as it is (DEC-REMOVED-LIGHT). What the user is moving is dropped without being sent, and
+    /// its link is told last, when nothing that could ask something of the light knows it any more.
+    private func remove(_ id: LightID) {
+        removing = nil
+        guard let index = lights.firstIndex(where: { $0.id == id }) else { return }
+        drags = drags.filter { $0.key.target != .light(id) }
+        for (control, drag) in drags where drag.lights.contains(id) {
+            drags[control]?.lights.remove(id)
+            drags[control]?.lost.append(lights[index].setting)  // so that the others do not jump
+        }
+        lights.remove(at: index)
+        if lights.count < 2 { drags = drags.filter { $0.key.target != .all } }
+        forgetNotPutBack(id)
+        updateCalls { $0.removed(id) }
+        if !calls.isHolding { holding?.cancel(); holding = nil }
+        if lights.isEmpty { (connected, listed) = ([], []) }
+        save()
+        links[id]?.forget()
     }
 
     private func found(_ id: LightID, _ name: String) {
@@ -919,6 +964,7 @@
     private func publish() {
         links = links.filter { !$0.value.isIdle }
         settleMeasuring()
+        for link in links.values { link.settleConfirming() }
         settleReading()
         for (control, drag) in drags {
             let lost = drag.lights.subtracting(reachable(control.target).map(\.id))
@@ -951,6 +997,7 @@
         panel.welcome = lights.isEmpty && !isAdding && !isAddingUnavailable ? Texts.welcome : nil
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
+        panel.confirming = held.map(\.confirming) ?? (reachable(.all).isEmpty ? nil : Texts.confirmOnlyOnAndOff)
         panel.measure = lights.isEmpty ? nil
             : ButtonState(measuring.isCameraOn ? Texts.measuringNow : Texts.measure, .openMeasuring)
         let canSearch = switch radio.access {
@@ -1099,7 +1146,7 @@
     private func row(_ light: ManagedLight) -> LightRow {
         let link = links[light.id]
         let isReachable = link?.isReachable == true
-        let status = if isReachable { nil as String? }
+        let status = if isReachable { link?.isUnconfirmed == true ? Texts.unconfirmed : nil }
             else if radio.access != .ready { Texts.waitingForBluetooth }
             else if link?.isNotFound == true { Texts.notFound }
             else { Texts.lookingForLight }
@@ -1117,6 +1164,8 @@
     private func row(_ target: ControlTarget, name: String, of lights: [ManagedLight], status: String?, isOn: Bool,
                      isEnabled: Bool) -> LightRow {
         let held = held?.rows.first { $0.id == target }
+        let status = held.map(\.status) ?? status
+        let isUnconfirmed = status == Texts.unconfirmed
         let modes = Set(lights.map { $0.setting?.mode ?? .white })
         let chosen = held.map(\.choice.chosen) ?? (modes.count == 1 ? modes.first : nil)
         func slider(_ kind: ControlID.Kind, strip: SliderState.Strip? = nil) -> SliderState {
@@ -1131,8 +1180,10 @@
         case nil: details = []
         }
         return LightRow(
-            id: target, name: name, status: held.map(\.status) ?? status,
-            power: SwitchState(target: target, spokenName: name, spokenValue: isOn ? Texts.switchedOn : Texts.switchedOff,
+            id: target, name: name, status: status, spokenStatus: isUnconfirmed ? Texts.unconfirmed(name) : status,
+            remove: removeButton(target, name), removal: removalQuestion(target, name),
+            power: SwitchState(target: target, spokenName: name,
+                               spokenValue: isUnconfirmed ? Texts.notConfirmed(isOn) : isOn ? Texts.switchedOn : Texts.switchedOff,
                                isOn: isOn, isEnabled: isEnabled),
             brightness: slider(.brightness),
             match: target == .all ? ButtonState(Texts.match, .match, spokenName: Texts.spokenMatch,
@@ -1140,6 +1191,20 @@
             choice: ChoiceState(target: target, chosen: chosen, spokenName: Texts.control(name, Texts.whiteOrColour),
                                 spokenValue: chosen?.title ?? Texts.mixed, isEnabled: isEnabled),
             details: details)
+    }
+
+    /// Not usable while it has just been used, so that only one button at a time is called "Remove" and the light's name.
+    private func removeButton(_ target: ControlTarget, _ name: String) -> ButtonState? {
+        guard case .light(let id) = target else { return nil }
+        return ButtonState(Texts.askToRemove, .askToRemove(id), spokenName: Texts.remove(name), isEnabled: removing != id)
+    }
+
+    private func removalQuestion(_ target: ControlTarget, _ name: String) -> RemovalQuestion? {
+        guard case .light(let id) = target, removing == id else { return nil }
+        return RemovalQuestion(
+            text: Texts.removeQuestion(name),
+            cancel: ButtonState(Texts.cancel, .keepLight(id), spokenName: Texts.spokenCancelRemoving(name)),
+            remove: ButtonState(Texts.remove, .remove(id), spokenName: Texts.remove(name)))
     }
 
     /// The value of one light or of several: for brightness the highest, otherwise the first one known, and "Mixed" if

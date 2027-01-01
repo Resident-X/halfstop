@@ -1,0 +1,39 @@
+id: DEC-REMOVED-LIGHT
+type: decision
+category: operational
+title: A removed light stays as it is and is forgotten at once
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  A light that the user removes stays as it is at that moment, on or off. From the user's confirmation on, the application forgets everything about it and sends it nothing, unless the user finds it again as a new light.
+
+  - This holds also where the application would otherwise change the light back: a light lit for a call or owed its return stays lit, and a light whose flash is not finished stays as the flash left it. This is the one exception to putting a flash back.
+  - A command that the computer had already handed to Bluetooth cannot be called back.
+  - The question is asked in the panel, in the row of the light, and says that the light stays as it is. It can be asked in every state of the light. Closing the panel answers it with no.
+  - The other lights keep their settings and their part of a call. If the removed light was the only one the user had kept on for calls, the others stay off on calls, and the panel names them as before.
+  - The user's choices about calls, cameras and opening after login stay when the last light goes.
+  - A light that is added again is a new light.
+rationale: |
+  ## Context
+  REQ-LIGHT-REMOVE asks that no further change is made to a light once it is removed. During a call that conflicts with the promise to put a light back afterwards, and after a flash with the promise to leave it as it was.
+
+  ## Trade-offs
+  Putting the light back first would need it to be in reach and to confirm, so a removal could take seconds, fail, or switch a light that somebody else has begun to use. Leaving it as it is always works at once, and the question says so before the user agrees. A light removed during a call may have to be switched off at the light.
+
+  ## Reversibility
+  Cheap. Nothing is stored for a removed light.
+
+  ## Consequences
+  The help says that a light removed during a call stays lit.
+options_considered:
+  - option: Leave the light as it is from the confirmation on
+    reason_rejected: ""
+  - option: Put the light back as it was before the call or the flash, then let go
+    reason_rejected: It needs the light in reach and confirming, so a removal could take seconds or fail, and could switch a light somebody else has begun to use
+  - option: Switch the light off, then let go
+    reason_rejected: It changes a light the user may be giving to someone, and fails for a light that is away
+chosen: Leave the light as it is from the confirmation on
+links:
+  - target: REQ-LIGHT-REMOVE.C1
+    type: addresses

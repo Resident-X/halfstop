@@ -2,14 +2,14 @@ id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C3
 type: criterion
 title: The help says what is confirmed and how to remove a light
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: inspection
 text: |-
   Reading them in review shows that the README, the help and the picture of the panel say what is confirmed and how to remove a light, in the words shown on screen, so that someone on a call who knows nothing about lighting, Bluetooth or the source code can use it:
   - what it means when a light has not confirmed yet, and what the user can check
   - that only on and off are confirmed by the light, and brightness and colour are not
-  - how to remove a light, that it stays as it is, and that it can be added again as a new light
+  - how to remove a light, that it stays as it is, also when it was lit for a call, and that it can be added again as a new light
   - no sentence left that says a light cannot be removed, or that contradicts any of this
   - what has not been tried on real lights, said as such
   - the README still under 450 words, and the picture made with simulated lights

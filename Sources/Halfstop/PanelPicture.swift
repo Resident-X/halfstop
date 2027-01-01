@@ -9,7 +9,9 @@ import SwiftUI
 ///
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
-    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call, offer, measuring, measured }
+    private enum Scene: String {
+        case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove, measuring, measured
+    }
 
     static func writeIfAsked() -> Bool {
         let arguments = CommandLine.arguments
@@ -48,7 +50,7 @@ import SwiftUI
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)
         if scene == .search { clock.advance(milliseconds: 10_000) }
-        if [.lights, .white, .colour, .lost, .call, .offer, .measuring, .measured].contains(scene) {
+        if ![.empty, .adding, .declined, .search].contains(scene) {
             for (light, name) in zip(lights, ["Left", "Right"]) {
                 controller.rename(light.id, to: name)
                 controller.perform(.add(light.id))
@@ -67,6 +69,12 @@ import SwiftUI
             radio.move(lights[1], inRange: false)
             clock.advance(milliseconds: 10_000)
         }
+        if scene == .unconfirmed {
+            lights[1].loses = { _ in true }
+            controller.setSwitch(.light(lights[1].id), on: false)
+            clock.advance(milliseconds: 2000)
+        }
+        if scene == .remove { controller.perform(.askToRemove(lights[1].id)) }
         if scene == .call {
             cameras.use()
             clock.advance(milliseconds: 1000)
