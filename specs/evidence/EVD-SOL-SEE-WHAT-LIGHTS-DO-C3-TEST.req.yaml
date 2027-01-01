@@ -1,0 +1,20 @@
+id: EVD-SOL-SEE-WHAT-LIGHTS-DO-C3-TEST
+type: evidence
+title: test evidence for SOL-SEE-WHAT-LIGHTS-DO.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T23:50:41.014977Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/MeasuringTests.swift::whateverEndsItTheLightsReturn,aLevelThatIsLostChangesNoFigure,theLightsReturnAfterACrash,thePanelShowsTheLightsAsTheyWere,aLightSetByHandKeepsThat,aLightWithoutASettingGetsTheDefault,aLightThatComesBackMeanwhileWaits,measuringIsNeverTooBright,anyOrderOfEventsEndsWell,aLightSetByHandKeepsThatAlsoAfterACrash,aDragAfterTheSwitchReachesTheLight,aHeldLightReturnsToo,aLightThatHasNotReturnedKeepsItsOlderNote,aLightWithoutASettingJustAfterACall,aSwitchJustBeforeMeasuringWaits,removingALightEndsIt,aSwitchInTheNextCallCountsForALightStillOwed
+    - Tests/HalfstopCoreTests/MeasurementTests.swift::withoutAFaceTheLightsChangeOnlyInTheDark
+    - Tests/HalfstopCoreTests/CallTests.swift::allOffCoversALightOwedItsReturnAlsoAfterACrash,allOffJustAfterTheCameraCountsAlsoAfterQuitting,aSwitchBeforeItIsLitLeavesNothingOwed
+    - Tests/HalfstopCoreTests/RemovingTests.swift::aRemovedLightIsLeftAlone
+  artifact_version: 545ab67e6a8d015670e2e93f3dc1330d30fa9ec9
+attested_by: crun-6138b407d33326ca
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO.C3
+    type: satisfies
