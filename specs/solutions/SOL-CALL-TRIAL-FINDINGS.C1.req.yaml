@@ -1,0 +1,12 @@
+id: SOL-CALL-TRIAL-FINDINGS.C1
+type: criterion
+title: The owner's findings are recorded as they gave them
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  For each way of observing that was tried, on the built-in and on the external camera, the record gives whether the owner saw the call disturbed, whether the end of the call was noticed, and what could not be shown and why. For both cameras it gives whether colour stayed visible in a dim room. Everything comes from a finished result that the owner's own run on real equipment produced, is labelled as hardware-tested, and holds no name, device identifier or home detail. A simulated run, or an unfinished result, is never recorded as a finding.
+links:
+  - target: SOL-CALL-TRIAL-FINDINGS
+    type: criterion-of

@@ -1,0 +1,16 @@
+id: EVD-SOL-CALL-TRIAL-GUIDE-C4-TEST
+type: evidence
+title: test evidence for SOL-CALL-TRIAL-GUIDE.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T04:28:49.481706Z"
+artifact:
+  kind: external
+  reference: trial/Tests/TrialTests/ResultTests.swift::optionFollowsTheRuleFixedBeforehand,dimRoomIsReportedBesideTheOption,stepThatKeepsFailingCanBeGivenUp,answersAndResultAreKeptAndResumed,secondGuideStopsAndChangesNothing,lockEndsWithTheGuideThatHeldIt,guideThatCannotKeepAnswersStops
+  artifact_version: e7b6a8ce4b0da0f47b9f54cec45f031e66f79153
+attested_by: crun-0ecc595ddb459791
+links:
+  - target: SOL-CALL-TRIAL-GUIDE.C4
+    type: satisfies
