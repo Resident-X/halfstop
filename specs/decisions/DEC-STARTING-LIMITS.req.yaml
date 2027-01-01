@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: The configured limits start from judged values and are tuned in the owner's trial
 status: active
-version: 4
+version: 5
 decided_by: delegate of the owner
 text: |
   The limits that the requirements call configured start from the values below. Changing a value is not a change of requirement.
@@ -36,7 +36,10 @@ text: |
   - pictures refused if one steady room leaves more than 0.06 of the brightness unexplained in any of them
   - a face that has moved by more than 0.35, or changed in size by more than 0.15, of the distance between the eyes counts as moved
   - each picture taken after the light has settled, for at least 1 and at most 4 seconds, as the mean of 1 second
-  - given up when no picture arrives, or a light does not answer, for 5 seconds
+  - given up when no picture arrives, or a light does not answer or do as told, for 5 seconds
+  - given up when no face is found for 5 seconds before the first light changes
+  - a face may be missing from a picture where its place is darker than 0.02 of the brightest the camera can show, in linear light, or than a quarter of the background
+  - how strong a light is counts as known if the answer stays within 0.1 with the half level taken as 0.45 and 0.55, and with the noise expected
 
   Changes during a call:
   - face brightness changes by at most 0.02 stop a second, so one stop takes about 50 seconds

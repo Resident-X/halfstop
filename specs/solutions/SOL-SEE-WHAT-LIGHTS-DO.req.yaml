@@ -3,9 +3,9 @@ type: deliverable
 category: solution
 title: See what each light does to your face
 status: active
-version: 2
+version: 3
 text: |
-  The user opens a window from the panel, sits as on a call and presses one button, and within the time the window gives sees for each light which side of their face it lights and how strongly. It is for the new owner who cannot say what each light is for, and for anyone whose desk has changed. It is the first work that uses the camera's picture, and later work calibrates and holds the look on top of it.
+  The user opens a window from the panel, sits as on a call and presses one button, and after about as long as the window says sees for each light which side of their face it lights and how strongly. It is for the new owner who cannot say what each light is for, and for anyone whose desk has changed. It is the first work that uses the camera's picture, and later work calibrates and holds the look on top of it.
 
   Where it goes:
   - The library has the rules, each without input, output or clock: what a picture says about the face and the background, which pictures are taken, what each light does, and how a measurement begins and ends. One function of the library reads a picture, and only the brightness of its parts and the place of the eyes go further.

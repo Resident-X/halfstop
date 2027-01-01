@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: What a light does is found by explaining all pictures with one steady room
 status: active
-version: 2
+version: 3
 decided_by: delegate of the owner
 text: |
   What a light does is worked out from ordinary camera pictures, without setting anything on the camera. The application takes a picture with each light on by itself at two levels, with all lights on together at the start and the end, and with all lights off. It then looks for one steady room, and one contribution of each light, that together explain all the pictures. How much the camera brightened or darkened each picture by itself is found along with them.
@@ -13,6 +13,8 @@ text: |
   - The result of a light is its share of the light on each side of the user's own face, with all lights on at the measuring level. The side is the user's own left or right, not the picture's.
   - Pictures that one steady room cannot explain are refused, as are a face that is gone or has moved. What the pictures explain but cannot settle is said to be unknown and is not guessed.
   - How strong a light is counts as settled only if the answer stays within the tolerance when the lights' half level is taken to be somewhat less or more than half, because lights do not dim exactly as told. One light by itself often stays unsettled. Which side it favours is then still said.
+  - Each part of a picture counts by how well it can be read. A part too dark to read does not count against the room having stayed the same. A strength also has to hold with the noise expected at that brightness, or it is unknown. Otherwise people with dark skin, and people in dark rooms, would be given wrong figures or be refused.
+  - A face that one picture cannot show, because too little light falls on it, is not taken for an absent one. Whether the user is there and has stayed still is judged in the pictures that light the face, at the latest in the last one, with all lights on.
   - A result is held in memory until the next measurement or until the application ends. Calibration decides what is kept.
 rationale: |
   ## Context
@@ -27,6 +29,8 @@ rationale: |
   Three things follow. The level at half is needed, as without it two lights in the same place cannot be told apart. How far the exposure may have moved has to be judged by how far the parts of the picture moved apart, as otherwise a light that does nothing looks uncertain or strong. A light that brightens every part of the picture alike cannot be told from no light at all.
 
   How sure an answer is cannot be taken from the noise alone. A light that gives a tenth less than half at its half level made one light alone wrong by up to 0.33, and a weak light beside a strong one by up to 0.31, while the noise said that all was well. Working the answer out again with the half level taken as 0.45 and as 0.55 shows it: with that check, a light on either side, with or without a third behind, always got a figure that was right to within 0.1. A light alone was always called unknown, and so was a strong light with a weak one in the same place. Two equal lights in one place were still wrong in up to one case of ten when they dimmed unevenly and there was more noise than is expected, by 0.1 to 0.2.
+
+  Counting every part of a picture alike gave wrong figures for the darkest skin, by up to 0.53 before a bright window, and refused nearly every measurement in a dark room. Weighing each part by how well it can be read, and working the answer out again ten times with the expected noise, mended both. In lit, dark and backlit rooms, with and without automatic exposure, for the lightest and the darkest skin, nothing was refused and at most 1 figure in 30 was wrong by more than 0.1, by up to 0.12. Before a window about thirty times as bright as the face of someone with the darkest skin, most strengths are unknown, and a figure that is given can be wrong by up to 0.19.
 
   Eyes were found in a face drawn by computer, in all ten tones of the Monk Skin Tone scale and with light from the front and from either side, and moved by less than a twentieth of the distance between them.
 
