@@ -1,7 +1,7 @@
 id: DEC-OPEN-AFTER-LOGIN
 type: decision
 category: operational
-title: Open the application after login only if the user chose it
+title: The application opens after login only if the user chose it
 status: active
 version: 1
 decided_by: delegate of the owner
