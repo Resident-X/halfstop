@@ -29,7 +29,7 @@ step() { # name, command...
   name="$1"; shift
   if "$@" >"$out/$name" 2>&1; then echo "ok" >"$out/$name.ok"; fi
 }
-app() { scripts/build-app --without-identity --output "$out/app" && scripts/test-app "$out/app/Halfstop.app"; }
+app() { scripts/build-app --without-identity --output "$out/built" && scripts/test-app "$out/built/Halfstop.app"; }
 graph() { ./engine/staircase build ./specs && ./engine/staircase validate ./specs; }
 
 steps="privacy"
