@@ -272,6 +272,74 @@ import Testing
         #expect(next.pictures.starts == 0)
     }
 
+    /// The second light was off. Measured, it is switched on and set to 45%, and hears and says nothing.
+    private func setUnheard(_ bench: Bench, _ two: SimulatedLight) throws {
+        start(bench)
+        try waitForPicture(1, bench)
+        bench.wait(500)
+        two.loses = { _ in true }
+        bench.app.setSwitch(.light(two.id), on: true)
+        bench.app.change(two.brightnessControl, to: 45)
+        bench.wait(300)
+    }
+
+    private func isOwedNothing(_ bench: Bench) throws -> Bool {
+        try Settings(bytes: #require(bench.store.bytes)).calls?.notes.isEmpty == true
+    }
+
+    enum Meanwhile: CaseIterable { case crash, lostAndBack, call }
+
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-RETURNING-LIGHT: what the user chose for a measured light counts, whatever comes between
+    // that and the light: a crash, a lost connection or a call.
+    @Test(arguments: Meanwhile.allCases) func aLightSetByHandKeepsThatAlsoAfterACrash(meanwhile: Meanwhile) throws {
+        var (bench, one, two) = try pair()
+        try setUnheard(bench, two)
+        switch meanwhile {
+        case .crash:
+            two.loses = nil
+            bench = try Bench([one, two], store: MemoryStore(bench.store.bytes))
+        case .lostAndBack:
+            bench.radio.move(two, inRange: false)
+            bench.wait(1000)
+            two.loses = nil
+            bench.radio.move(two, inRange: true)
+        case .call:
+            bench.cameras.use()
+            two.loses = nil
+            bench.wait(3000)
+            #expect(two.brightness == 30)
+            bench.cameras.use(false)
+            bench.wait(10_000)
+        }
+        bench.wait(5000)
+        #expect(two.isOn && two.brightness == 45)
+        #expect(one.isOn && one.output == Self.low.output)
+        #expect(try isOwedNothing(bench))
+        // It is over: switched off at the light itself, it is shown so.
+        bench.app.panelOpened()
+        two.isOn = false
+        bench.wait(5000)
+        #expect(bench.row(two)?.power.isOn == false)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C2, DEC-RETURNING-LIGHT: after the switch, a drag reaches the light while it goes on.
+    @Test func aDragAfterTheSwitchReachesTheLight() throws {
+        let (bench, _, two) = try pair()
+        try setUnheard(bench, two)
+        bench.radio.delays = .lifelike
+        two.loses = nil
+        bench.app.beginDrag(two.brightnessControl)
+        for level in 46...75 {
+            bench.app.change(two.brightnessControl, to: Double(level))
+            bench.wait(50)
+        }
+        #expect(two.isOn && (two.brightness ?? 0) > 60)
+        bench.app.endDrag(two.brightnessControl)
+        bench.wait(2000)
+        #expect(two.isOn && two.brightness == 75)
+        #expect(try isOwedNothing(bench))
+    }
+
     // REQ-LOOK-LIGHT-RESPONSE.C2: a light keeps the value that it did not do as told: nothing is put down to the face.
     @Test func aLightThatDoesNotGoOnIsNamed() throws {
         let (bench, one, two) = try pair()

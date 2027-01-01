@@ -526,7 +526,7 @@
         link.dropOrder()
         guard link.isReachable, !link.isFlashing else { return }
         let isBack = hasAnswered && link.powerToRestore != nil
-        if let note = calls.note(id), isDue(note) {
+        if let note = calls.note(id), isDue(note, link) {
             if isHeld(id) {
                 updateCalls { $0.setByHand(id) }
             } else if note.stand == .owed, let before = note.before {
@@ -550,10 +550,15 @@
         links[id]?.carryOutSwitch(restoring: calls.isLighting && calls.isSetByHand(id))
     }
 
-    private func isDue(_ note: CallNote) -> Bool {
+    /// The light is as the user switched it, so it is owed nothing more.
+    private func hasSwitched(_ id: LightID) {
+        if calls.note(id)?.stand == .owed { updateCalls { $0.returned(id) } }
+    }
+
+    private func isDue(_ note: CallNote, _ link: LightLink) -> Bool {
         switch note.stand {
         case .waiting, .lit: calls.isLighting
-        case .owed: true
+        case .owed: link.unconfirmedSwitch == nil  // otherwise the switch brings it there
         case .setDuringCall, .setAfterStop, .leftToUser: false
         }
     }
@@ -587,9 +592,12 @@
     /// control for it is held is handed over by `serve`, which first sees whether it needs switching.
     private func setByHand(_ id: LightID, switching on: Bool? = nil) {
         measuring.stop(.setByHand)
-        let on = on ?? asMeasured(id)?.isOn  // what the panel shows, and not what the measurement made of it
+        let asked = links[id]?.unconfirmedSwitch
+        // What the panel shows, and not what the measurement made of it. A switch under way is not begun anew.
+        let on = on ?? (asked == nil ? asMeasured(id)?.isOn : nil)
         links[id]?.dropOrder()
-        updateCalls { $0.setByHand(id) }
+        let chosen = (on ?? asked).map { LightState(isOn: $0, setting: lights.first { $0.id == id }?.setting) }
+        updateCalls { $0.setByHand(id, chosen: chosen) }
         if let on { links[id]?.switchPower(on) } else { carryOutSwitch(id) }
     }
 
@@ -852,6 +860,7 @@
                              changed: { [weak self] in self?.publish() },
                              trouble: { [weak self] in self?.report($0, for: id) },
                              ready: { [weak self] in self?.serve(id, hasAnswered: true) },
+                             switched: { [weak self] in self?.hasSwitched(id) },
                              shown: { [weak self] in self?.shown(id) },
                              isWatched: { [weak self] in self?.isPanelOpen == true })
         links[id] = link

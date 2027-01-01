@@ -128,14 +128,18 @@ struct CallRules {
         set(CallNote(light: light, stand: .lit, before: note?.before ?? before, part: note?.part))
     }
 
-    mutating func setByHand(_ light: LightID) {
+    /// A light that is still owed its return is owed what the user has chosen for it, if that is known: on or off, and
+    /// what it gives. Otherwise it stays as it is.
+    mutating func setByHand(_ light: LightID, chosen: LightState? = nil) {
         guard let note = note(light) else { return }
         switch note.stand {
         case .waiting: set(CallNote(light: light, stand: .leftToUser, part: note.part))
         case .lit, .setDuringCall:
             set(CallNote(light: light, stand: isHolding ? .setAfterStop : .setDuringCall, before: note.before,
                          part: note.part))
-        case .owed: returned(light)
+        case .owed:
+            guard let chosen else { return returned(light) }
+            set(CallNote(light: light, stand: .owed, before: chosen, part: note.part))
         case .setAfterStop, .leftToUser: break
         }
     }

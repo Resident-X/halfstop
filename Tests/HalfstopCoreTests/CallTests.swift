@@ -803,6 +803,23 @@ import Testing
         #expect(bench.bytes(to: light) == [Wire.question])
     }
 
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-RETURNING-LIGHT: switching all lights off counts for a light that is away when a call ends,
+    // also if the application ends before the light is back.
+    @Test func allOffCoversALightOwedItsReturnAlsoAfterACrash() throws {
+        let (first, away, other) = try pair()
+        first.cameras.use()
+        first.wait(1000)
+        first.radio.move(away, inRange: false)
+        first.cameras.use(false)
+        first.wait(12_000)
+        first.app.setSwitch(.all, on: false)
+        first.wait(1000)
+        #expect(away.isOn)
+        let bench = try reopen(first, [away, other], [.builtIn])
+        bench.wait(2000)
+        #expect(bench.commands(to: away) == [Wire.off])
+    }
+
     enum Ending: CaseIterable { case holdPasses, sleep, quit }
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C5: the control for all lights, held when a call ends, or when the computer sleeps or the
