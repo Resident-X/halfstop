@@ -4,6 +4,7 @@ import HalfstopCore
 @MainActor final class Bench {
     let clock = SimulatedClock()
     let radio: SimulatedRadio
+    let cameras: SimulatedCameras
     let store: MemoryStore
     let app: LightController
     private(set) var sent: [(light: LightID, bytes: [UInt8], at: Int)] = []
@@ -11,13 +12,16 @@ import HalfstopCore
     private(set) var changes: [PanelState] = []
 
     init(_ lights: [SimulatedLight] = [], added: [ManagedLight] = [], access: RadioAccess = .allowed,
-         delays: SimulatedRadio.Delays = .init(), store: MemoryStore? = nil, isSimulated: Bool = false) throws {
+         delays: SimulatedRadio.Delays = .init(), store: MemoryStore? = nil, isSimulated: Bool = false,
+         cameras: SimulatedCameras = .init([.builtIn, .external])) throws {
         let store = try store ?? MemoryStore(added.isEmpty ? nil : Settings(lights: added).bytes())
         let radio = SimulatedRadio(lights, scheduler: clock, access: access, delays: delays)
         var open: (PanelAction) -> Void = { _ in }
         self.store = store
         self.radio = radio
-        app = LightController(radio: radio, scheduler: clock, store: store, isSimulated: isSimulated, openPage: { open($0) })
+        self.cameras = cameras
+        app = LightController(radio: radio, cameras: cameras, scheduler: clock, store: store, isSimulated: isSimulated,
+                              openPage: { open($0) })
         open = { [weak self] in self?.pages.append($0) }
         app.onChange = { [weak self] in self?.changes.append($0) }
         radio.onSend = { [weak self] light, bytes in
@@ -60,6 +64,11 @@ import HalfstopCore
     func slider(_ control: ControlID) -> SliderState? {
         ([panel.all].compactMap { $0 } + panel.lights).flatMap(\.sliders).first { $0.control == control }
     }
+}
+
+extension Camera {
+    static let builtIn = Camera(id: CameraID("camera-1"), name: "Built-in")
+    static let external = Camera(id: CameraID("camera-2"), name: "External")
 }
 
 extension SimulatedLight {

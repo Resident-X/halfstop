@@ -1,9 +1,9 @@
 # Halfstop
 
-Halfstop is a Mac menu bar app for your video lights. It will run them for you on calls. This first version lets you
-switch, dim and warm them by hand.
+Halfstop is a Mac menu bar app for your video lights. It turns them on when a call starts and puts them back when it
+ends. You can also switch, dim and warm them by hand.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a switch, brightness and warmth for two lights">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with controls for two lights and a switch for calls">
 
 *The panel with two simulated lights.*
 
@@ -38,6 +38,15 @@ A light bulb appears in the menu bar.
 4. Click **Flash** to see which light is which, and type a name.
 5. Click **Add**, then **Done**.
 
+## On a call
+
+When an app starts using a camera, your lights come on within 2 seconds, at 30% brightness and 5600 K, like daylight.
+Ten seconds after the camera stops, they go back to how they were. They also go back if your Mac sleeps or you quit.
+
+To stop this, switch off **Turn on lights for calls**. To ignore one camera, click **Cameras** and deselect it.
+
+**Not tried yet:** a call with real lights and a real camera.
+
 ## Open it from the keyboard
 
 Press Control-Shift-Command-L in any application to open the panel. Press it again, or press Escape, to close it.
@@ -48,11 +57,12 @@ If something doesn't work, see [Help](docs/HELP.md).
 
 - The Neewer app on your phone can't use a light while Halfstop is running.
 - You can't remove or rename a light yet, or change the keyboard shortcut.
-- Halfstop doesn't react to your camera yet, and has no colour or effects.
+- You can't choose the light for calls yet, or use colour or effects.
 
 ## Privacy
 
-Halfstop uses Bluetooth and nothing else. It doesn't use your camera or the internet.
+Halfstop uses Bluetooth, and sees which cameras you have and whether one is in use. It takes no pictures, never asks for
+the camera permission, and doesn't use the internet.
 
 ## Development
 

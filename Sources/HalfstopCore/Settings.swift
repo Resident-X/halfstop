@@ -42,8 +42,15 @@ public struct Settings: Equatable, Sendable, Codable {
     static let currentVersion = 1
     private var version = Settings.currentVersion
     public var lights: [ManagedLight]
+    /// Nothing in a file from before calls were followed. Parts added later have to be optional too.
+    var calls: KeptCalls?
 
     public init(lights: [ManagedLight] = []) { self.lights = lights }
+
+    init(lights: [ManagedLight], calls: KeptCalls) {
+        self.lights = lights
+        self.calls = calls
+    }
 
     public init(bytes: [UInt8]) throws {
         self = try JSONDecoder().decode(Settings.self, from: Data(bytes))

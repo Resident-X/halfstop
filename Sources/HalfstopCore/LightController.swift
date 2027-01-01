@@ -26,12 +26,25 @@
 
     private enum Saving { case works, failed, blocked }
 
+    /// Someone who waits for the lights to have what they are owed.
+    private final class Wait {
+        let done: () -> Void
+        var timer: (any Cancellable)?
+        init(_ done: @escaping () -> Void) { self.done = done }
+    }
+
+    /// What every light takes for a call (DEC-LIGHTS-BORROWED-FOR-CALL).
+    private static let callSetting = LightSetting(
+        isOn: true, white: White(brightness: Double(Limits.defaultBrightness), kelvin: Double(Limits.defaultKelvin)))
+
     private let radio: any Radio
+    private let cameras: any Cameras
     private let scheduler: any Scheduler
     private let store: any SettingsStore
     private let isSimulated: Bool
     private let openPage: (PanelAction) -> Void
     private let quit: () -> Void
+    private let pretendCall: (() -> Void)?
 
     /// Called with each new state of the panel.
     public var onChange: ((PanelState) -> Void)?
@@ -45,6 +58,13 @@
     private var saving = Saving.works
     private var news: [News] = []
 
+    private var calls = CallRules()
+    private var connected: [Camera] = []
+    /// What the panel lists: while it is open, a camera that is gone keeps its place and a new one goes to the end.
+    private var listed: [Camera] = []
+    private var holding: (any Cancellable)?
+    private var nextReading: (any Cancellable)?
+
     private var isPanelOpen = false
     private var isAdding = false
     private var isAsking = false
@@ -53,30 +73,41 @@
     private var hasFound = false
     private var saysNothingFound = false
     private var findingTimer: (any Cancellable)?
-    private var whenQuiet: (() -> Void)?
+    private var waits: [Wait] = []
     public private(set) var isQuitting = false
 
     /// `openPage` opens the page of System Settings for an action that names one. `quit` asks the application to quit.
-    public init(radio: any Radio, scheduler: any Scheduler, store: any SettingsStore, isSimulated: Bool = false,
-                openPage: @escaping (PanelAction) -> Void = { _ in }, quit: @escaping () -> Void = {}) {
+    /// `pretendCall` starts or ends the call of a simulated run.
+    public init(radio: any Radio, cameras: any Cameras, scheduler: any Scheduler, store: any SettingsStore,
+                isSimulated: Bool = false, openPage: @escaping (PanelAction) -> Void = { _ in },
+                quit: @escaping () -> Void = {}, pretendCall: (() -> Void)? = nil) {
         self.radio = radio
+        self.cameras = cameras
         self.scheduler = scheduler
         self.store = store
         self.isSimulated = isSimulated
         self.openPage = openPage
         self.quit = quit
+        self.pretendCall = pretendCall
         panel = PanelState(addButton: ButtonState(Texts.addFirst, .addLight), quitButton: ButtonState(Texts.quit, .quit))
         load()
+        cameras.onChange = { [weak self] in
+            self?.readCameras()
+            self?.publish()
+        }
+        readCameras()
+        if calls.isHolding { endCall() }  // the application ended during a call that is now over
         radio.onEvent = { [weak self] in self?.handle($0) }
         for light in lights { link(light.id).isManaged = true }
         radioChanged()
     }
 
-    // MARK: The panel opens and closes, and the application quits
+    // MARK: The panel opens and closes, the computer sleeps, and the application quits
 
     public func panelOpened() {
         guard !isPanelOpen, !isQuitting else { return }
         isPanelOpen = true
+        readCameras()
         radioChanged()
         for light in lights { links[light.id]?.askPower() }
         publish()
@@ -86,32 +117,65 @@
         guard isPanelOpen else { return }
         isPanelOpen = false
         news = []
+        listed = connected
         endUse()
         publish()
     }
 
-    /// Sends the last values and puts a flashed light back, then calls `done`, at the latest after the configured time.
+    /// Ends a call and a flash, and sends the last values, then calls `done`, at the latest after the configured time.
     public func prepareToQuit(_ done: @escaping () -> Void) {
         guard !isQuitting else { return }
         isQuitting = true
         isPanelOpen = false
-        whenQuiet = done
-        endUse()
-        publish()
-        guard whenQuiet != nil else { return }
-        _ = scheduler.after(Limits.quitting) { [weak self] in self?.finishQuitting() }
+        leaveLights(within: Limits.quitting, done)
     }
 
-    /// What closing the panel and quitting have in common.
+    /// The same before the computer sleeps. Nothing starts from then on until `woke`.
+    public func prepareToSleep(_ done: @escaping () -> Void) {
+        leaveLights(within: Limits.sleeping, done)
+    }
+
+    /// The computer is awake, or does not go to sleep after all.
+    public func woke() {
+        guard !isQuitting else { return }
+        calls.mayStart = true
+        readCameras()
+        publish()
+    }
+
+    private func leaveLights(within seconds: Double, _ done: @escaping () -> Void) {
+        calls.mayStart = false
+        takeHeldAsSet()
+        endUse()
+        endCall()
+        let wait = Wait(done)
+        wait.timer = scheduler.after(seconds) { [weak self] in
+            self?.waits.removeAll { $0 === wait }
+            done()
+        }
+        waits.append(wait)
+        publish()
+    }
+
+    /// What closing the panel, sleep and quitting have in common.
     private func endUse() {
         for control in Array(drags.keys) { endDrag(control) }
         for link in links.values { link.putBack() }
         settleSearch()
     }
 
-    private func finishQuitting() {
-        whenQuiet?()
-        whenQuiet = nil
+    private func finishWaiting() {
+        let finished = waits
+        waits = []
+        for wait in finished {
+            wait.timer?.cancel()
+            wait.done()
+        }
+    }
+
+    /// Nothing is left to do for a light that can be reached.
+    private var isQuiet: Bool {
+        links.values.allSatisfy { $0.isSettled && !($0.isAnswering && calls.note($0.id)?.stand == .owed) }
     }
 
     // MARK: What the user does
@@ -139,6 +203,8 @@
             flash(id)
         case .add(let id):
             add(id)
+        case .pretendCall:
+            pretendCall?()
         case .quit:
             quit()
         }
@@ -153,7 +219,30 @@
 
     public func setSwitch(_ target: ControlTarget, on: Bool) {
         guard !isQuitting else { return }
-        for light in reachable(target) { links[light.id]?.switchPower(on, white: light.white) }
+        for light in reachable(target) {
+            setByHand(light.id)
+            links[light.id]?.switchPower(on, white: light.white)
+        }
+        publish()
+    }
+
+    public func setAutomatic(_ isOn: Bool) {
+        guard !isQuitting else { return }
+        let wasRunning = calls.isRunning
+        updateCalls { $0.setAutomatic(isOn) }
+        readCameras()
+        for light in lights where wasRunning {
+            // What has not arrived by now is not sent again, as from now on no light changes for the call.
+            if !isOn, calls.note(light.id)?.stand == .lit { links[light.id]?.dropOrder() }
+            serveCall(light.id)
+        }
+        publish()
+    }
+
+    public func select(_ camera: CameraID, _ isSelected: Bool) {
+        guard !isQuitting else { return }
+        updateCalls { $0.select(camera, isSelected) }
+        readCameras()
         publish()
     }
 
@@ -210,6 +299,7 @@
             case .warmth: White(brightness: Double(known?.brightness ?? Limits.defaultBrightness), kelvin: value)
             }
             lights[index].white = white
+            setByHand(target.id)
             send(link, white)
         }
     }
@@ -218,6 +308,109 @@
         switch kind {
         case .brightness: Double(White(brightness: value, kelvin: 0).brightness)
         case .warmth: Double(White(brightness: 0, kelvin: value).kelvin)
+        }
+    }
+
+    // MARK: Calls
+
+    /// The cameras are of no interest, and are left alone, until there is a light.
+    private func readCameras() {
+        if !lights.isEmpty { see(cameras.read()) }
+    }
+
+    private func see(_ now: [Camera]) {
+        connected = now
+        listed = isPanelOpen
+            ? listed.map { old in now.first { $0.id == old.id } ?? old }
+                + now.filter { new in !listed.contains { $0.id == new.id } }
+            : now
+        let (wasRunning, wasHolding) = (calls.isRunning, calls.isHolding)
+        updateCalls { $0.see(now, lights: lights.map(\.id)) }
+        if calls.isHolding != wasHolding {
+            holding?.cancel()
+            holding = calls.isHolding ? scheduler.after(Limits.hold) { [weak self] in self?.holdPassed() } : nil
+        }
+        if calls.isRunning, !wasRunning { for light in lights { serveCall(light.id) } }
+    }
+
+    /// The cameras are read once more, so that one that is back at this very moment keeps the call going.
+    private func holdPassed() {
+        readCameras()
+        if calls.isHolding { endCall() }
+        publish()
+    }
+
+    private func endCall() {
+        holding?.cancel(); holding = nil
+        takeHeldAsSet()
+        updateCalls { calls in
+            calls.end()
+            for index in lights.indices {
+                if let white = calls.note(lights[index].id)?.before?.white { lights[index].white = white }
+            }
+        }
+        for light in lights { serveCall(light.id) }
+    }
+
+    /// The only place that lights a light for a call or gives it back. It does what is due for the light now, if it can be
+    /// reached; `LightLink.ready` leads here again when it is.
+    private func serveCall(_ id: LightID, hasAnswered: Bool = false) {
+        guard let note = calls.note(id), let link = links[id], link.isReachable, !link.isFlashing else { return }
+        let isDue = switch note.stand {
+        case .waiting, .lit: calls.isLighting
+        case .owed: true
+        case .setDuringCall, .setAfterStop, .leftToUser: false
+        }
+        guard isDue else { return }
+        if isHeld(id) { return setByHand(id) }
+        if note.stand == .owed, let before = note.before {
+            link.take(before) { [weak self] in self?.updateCalls { $0.returned(id) } }
+        } else if note.stand == .waiting, !hasAnswered {
+            link.askFirst { [weak self] in self?.serveCall(id, hasAnswered: true) }
+        } else if let index = lights.firstIndex(where: { $0.id == id }) {
+            let before = LightSetting(isOn: link.isOn, white: lights[index].white)
+            lights[index].white = Self.callSetting.white
+            updateCalls { $0.lit(id, before: before) }
+            link.take(Self.callSetting)
+        }
+    }
+
+    /// The only place that hands a light over to the user, whichever control they use.
+    private func setByHand(_ id: LightID) {
+        links[id]?.dropOrder()
+        updateCalls { $0.setByHand(id) }
+    }
+
+    /// A control still held when the lights return counts as being set.
+    private func takeHeldAsSet() {
+        for light in lights where isHeld(light.id) { setByHand(light.id) }
+    }
+
+    private func isHeld(_ id: LightID) -> Bool {
+        drags.keys.contains { $0.target == .all || $0.target == .light(id) }
+    }
+
+    /// Whatever changes is saved at once, which is before any light is commanded.
+    private func updateCalls(_ change: (inout CallRules) -> Void) {
+        var next = calls
+        change(&next)
+        let isNews = next.kept != calls.kept
+        calls = next
+        if isNews { save() }
+    }
+
+    /// Reads the cameras again at the interval, for as long as a call could start or end.
+    private func settleReading() {
+        let isWanted = !lights.isEmpty && calls.mayStart && (calls.kept.isAutomatic || calls.isRunning)
+        if cameras.isWatched != isWanted { cameras.isWatched = isWanted }
+        if !isWanted {
+            nextReading?.cancel(); nextReading = nil
+        } else if nextReading == nil {
+            nextReading = scheduler.after(Limits.readingCameras) { [weak self] in
+                self?.nextReading = nil
+                self?.readCameras()
+                self?.publish()
+            }
         }
     }
 
@@ -233,6 +426,8 @@
     private func add(_ id: LightID) {
         guard let index = offers.firstIndex(where: { $0.id == id }) else { return }
         let offer = offers.remove(at: index)
+        see(cameras.read())  // a call that has just started is for the other lights
+        updateCalls { $0.added(id, connected) }
         lights.append(ManagedLight(id: id, name: offer.name))
         let link = link(id)
         link.isManaged = true
@@ -327,7 +522,8 @@
         if let link = links[id] { return link }
         let link = LightLink(id: id, radio: radio, scheduler: scheduler,
                              changed: { [weak self] in self?.publish() },
-                             trouble: { [weak self] in self?.report($0, for: id) })
+                             trouble: { [weak self] in self?.report($0, for: id) },
+                             ready: { [weak self] in self?.serveCall(id, hasAnswered: true) })
         links[id] = link
         link.radioChanged(ready: radio.access == .ready)
         return link
@@ -353,7 +549,10 @@
 
     private func load() {
         do {
-            if let bytes = try store.read() { lights = try Settings(bytes: bytes).lights }
+            guard let bytes = try store.read() else { return }
+            let settings = try Settings(bytes: bytes)
+            lights = settings.lights
+            calls = CallRules(settings.calls ?? KeptCalls(), lights: lights.map(\.id))
         } catch {
             do {
                 try store.setAside()
@@ -367,7 +566,7 @@
     private func save() {
         guard saving != .blocked else { return }
         do {
-            try store.write(Settings(lights: lights).bytes())
+            try store.write(Settings(lights: lights, calls: calls.kept).bytes())
             saving = .works
         } catch {
             saving = .failed
@@ -378,12 +577,13 @@
 
     private func publish() {
         links = links.filter { !$0.value.isIdle }
+        settleReading()
         let now = describe()
         if now != panel {
             panel = now
             onChange?(now)
         }
-        if whenQuiet != nil, links.values.allSatisfy(\.isSettled) { finishQuitting() }
+        if !waits.isEmpty, isQuiet { finishWaiting() }
     }
 
     private func describe() -> PanelState {
@@ -393,7 +593,7 @@
                               isEnabled: !isAddingUnavailable),
             quitButton: ButtonState(Texts.quit, .quit))
         panel.simulationNote = isSimulated ? Texts.simulated : nil
-        panel.notices = notices()
+        panel.notices = drags.isEmpty ? notices() : self.panel.notices  // they stand above the control being dragged
         panel.welcome = lights.isEmpty && !isAdding && !isAddingUnavailable ? Texts.welcome : nil
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
@@ -402,8 +602,36 @@
         case .notAsked, .declined, .off: false
         }
         panel.search = isAdding && (canSearch || !offers.isEmpty) ? searchSection() : nil
+        panel.calls = lights.isEmpty ? nil : callsSection()
         panel.shortcut = hasShortcut ? Texts.shortcut : nil
         return panel
+    }
+
+    private func callsSection() -> CallsSection {
+        let isOnForCall = lights.contains { light in
+            let isLit = switch calls.note(light.id)?.stand {
+            case .lit, .setDuringCall, .setAfterStop: true
+            case .waiting, .leftToUser, .owed, nil: false
+            }
+            return isLit && links[light.id]?.isReachable == true && links[light.id]?.isOn == true
+        }
+        return CallsSection(
+            title: Texts.automatic, isAutomatic: calls.kept.isAutomatic,
+            spokenValue: calls.kept.isAutomatic ? Texts.switchedOn : Texts.switchedOff,
+            explanation: Texts.onlySeesUse, camerasTitle: Texts.cameras,
+            cameras: listed.map { camera in
+                let isConnected = connected.contains { $0.id == camera.id }
+                let isSelected = calls.isSelected(camera.id)
+                return CameraRow(
+                    id: camera.id, name: camera.name, note: isConnected ? nil : Texts.notConnected,
+                    spokenName: isConnected ? camera.name : Texts.notConnected(camera.name),
+                    spokenValue: isSelected ? Texts.cameraUsed : Texts.cameraLeftOut, isSelected: isSelected)
+            },
+            noCameras: listed.isEmpty ? Texts.noCameras : nil,
+            onForCall: isOnForCall ? Texts.onForCall : nil,
+            pretendCall: pretendCall.map { _ in
+                ButtonState(connected.contains(where: \.isInUse) ? Texts.endPretendCall : Texts.startPretendCall, .pretendCall)
+            })
     }
 
     private func notices() -> [Notice] {

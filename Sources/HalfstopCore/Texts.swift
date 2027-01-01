@@ -39,7 +39,7 @@ enum Texts {
         Your saved lights couldn't be read, and the file couldn't be moved out of the way. \
         Halfstop has left it alone, so changes you make now won't be kept.
         """
-    static let cannotSave = "Halfstop couldn't save your last change. It may be gone after a restart."
+    static let cannotSave = "Halfstop couldn't save its settings. Your last change may be gone after a restart."
 
     // Adding
     static let looking = "Looking for lights…"
@@ -65,6 +65,20 @@ enum Texts {
         "Halfstop couldn't check that \(light) is as it was before the flash. "
             + "It was \(wasOn ? "on" : "off"). If it's \(wasOn ? "off" : "on") now, use the switch on the light."
     }
+
+    // Calls
+    static let automatic = "Turn on lights for calls"
+    static let onlySeesUse = "Halfstop only sees that a camera is in use. It takes no pictures."
+    static let cameras = "Cameras"
+    static let noCameras = "No camera is connected."
+    static let unnamedCamera = "Unnamed camera"
+    static let notConnected = "Not connected"
+    static func notConnected(_ camera: String) -> String { "\(camera), not connected" }
+    static let cameraUsed = "Turns on lights"
+    static let cameraLeftOut = "Left out"
+    static let onForCall = "Lights are on for a call."
+    static let startPretendCall = "Start a Pretend Call"
+    static let endPretendCall = "End the Pretend Call"
 
     // Lights
     static let allLights = "All Lights"

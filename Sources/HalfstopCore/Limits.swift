@@ -6,9 +6,11 @@ public enum Limits {
     /// whether it is on before a flash, and, from the start of putting it back, that it is as it was, however often it is
     /// lost meanwhile (DEC-STARTING-LIMITS).
     public static let reaching: Double = 10
-    /// The brightness filled in when only the warmth has been chosen: the default comfort limit (DEC-STARTING-LIMITS).
+    /// The default comfort limit (DEC-STARTING-LIMITS): the brightness for a call, and what is filled in when only the
+    /// warmth has been chosen.
     public static let defaultBrightness = 30
-    /// The warmth filled in when only the brightness has been chosen: daylight (SOL-FIRST-LIGHT-APP).
+    /// Daylight: the warmth for a call (DEC-LIGHTS-BORROWED-FOR-CALL), and what is filled in when only the brightness has
+    /// been chosen (SOL-FIRST-LIGHT-APP).
     public static let defaultKelvin = 5600
 
     /// The whole range of the lights, in percent.
@@ -33,4 +35,16 @@ public enum Limits {
     public static let retryPause: Double = 1
     /// The longest that quitting waits for the last commands: long enough to be sent, short enough not to be noticed.
     public static let quitting: Double = 1.5
+    /// The longest that sleep is held back for the lights (DEC-STARTING-LIMITS).
+    public static let sleeping: Double = 1.5
+
+    /// How long no selected camera has to be in use for a call to end (DEC-STARTING-LIMITS).
+    public static let hold: Double = 10
+    /// The cameras are read again at this interval, in case a notice was missed (DEC-STARTING-LIMITS).
+    public static let readingCameras: Double = 1
+    /// How long a light may take to say whether it is on before it is lit for a call (DEC-STARTING-LIMITS).
+    public static let askingFirst: Double = 0.5
+    /// A light that has not confirmed what a call or its end asked of it is sent it again after this time: a judged value,
+    /// longer than an answer takes, and short enough for three tries while sleep or quitting waits.
+    public static let tryingAgain: Double = 0.4
 }

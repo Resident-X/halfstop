@@ -5,6 +5,8 @@ public enum PanelAction: Hashable, Sendable {
     case addLight, finishAdding
     case askForBluetooth, openBluetoothPrivacy, openBluetoothSettings
     case flash(LightID), add(LightID)
+    /// Only in a simulated run.
+    case pretendCall
     case quit
 }
 
@@ -92,6 +94,28 @@ public struct SearchSection: Equatable, Sendable {
     public let offers: [OfferRow]
 }
 
+public struct CameraRow: Equatable, Sendable, Identifiable {
+    public let id: CameraID
+    public let name: String
+    public let note: String?
+    public let spokenName: String
+    public let spokenValue: String
+    public let isSelected: Bool
+}
+
+public struct CallsSection: Equatable, Sendable {
+    public let title: String
+    public let isAutomatic: Bool
+    public let spokenValue: String
+    public let explanation: String
+    public let camerasTitle: String
+    public let cameras: [CameraRow]
+    /// Stands in for the list while it is empty.
+    public let noCameras: String?
+    public let onForCall: String?
+    public let pretendCall: ButtonState?
+}
+
 public struct PanelState: Equatable, Sendable {
     public var simulationNote: String?
     public var notices: [Notice] = []
@@ -100,6 +124,8 @@ public struct PanelState: Equatable, Sendable {
     public var all: LightRow?
     public var lights: [LightRow] = []
     public var search: SearchSection?
+    /// Nothing while there is no light that a call could light.
+    public var calls: CallsSection?
     /// Names the keyboard shortcut, if there is one.
     public var shortcut: String?
     public var addButton: ButtonState

@@ -14,11 +14,21 @@ access_of() {
 /g' | sed -n 's|</key>| |p' | sed 's|</dict></plist>||' | sort
 }
 
-# DEC-SANDBOX: the application runs in the sandbox, and Bluetooth is all it may use.
-access_is_bluetooth_and_nothing_else() {
+# DEC-SANDBOX: the application runs in the sandbox, and may use Bluetooth and see the cameras. It has no text with which
+# macOS could ask for the camera permission, so it can never be given a picture.
+access_is_bluetooth_and_cameras_only() {
   expected='com.apple.security.app-sandbox <true/>
-com.apple.security.device.bluetooth <true/>'
-  [ "$(access_of "$1")" = "$expected" ] || fail "the application may use something else than Bluetooth, or not Bluetooth: $(access_of "$1")"
+com.apple.security.device.bluetooth <true/>
+com.apple.security.device.camera <true/>'
+  [ "$(access_of "$1")" = "$expected" ] || fail "the application may use something else than Bluetooth and cameras, or not both: $(access_of "$1")"
+  plutil -extract NSCameraUsageDescription raw "$1/Contents/Info.plist" >/dev/null 2>&1 && fail "the application can ask for the camera permission"
+}
+
+# OBL-LEAST-ACCESS: what macOS offers for starting a camera or receiving its pictures is not used by the program.
+no_camera_is_started() {
+  used="$(nm -u "$1/Contents/MacOS/Halfstop")" || { fail "the program cannot be read"; return; }
+  echo "$used" | grep -q CMIOObjectGetPropertyData || fail "the program does not look for cameras, so this check proves nothing"
+  found="$(echo "$used" | grep -E 'AVCapture|CMIODeviceStartStream|CMIOStreamCopyBufferQueue')" && fail "the program can start a camera: $found"
 }
 
 program() { # name, an existing small program that stands for one version of Halfstop
@@ -39,7 +49,7 @@ two_builds_are_the_same_application_to_macos() {
   case "$(requirement "$work/one.app")" in
     *'certificate leaf = H"'*) ;; *) fail "not signed with an identity: $(requirement "$work/one.app")" ;; esac
   [ "$(requirement "$work/one.app")" = "$(requirement "$work/two.app")" ] || fail "the two builds differ to macOS"
-  access_is_bluetooth_and_nothing_else "$work/one.app"
+  access_is_bluetooth_and_cameras_only "$work/one.app"
   [ "$(stat -f %Lp "$HALFSTOP_SIGNING_FOLDER")" = 700 ] || fail "others can open the folder of the identity"
   [ -z "$(find "$HALFSTOP_SIGNING_FOLDER" -type f -perm +077)" ] || fail "others can read a file of the identity"
   [ -z "$(find "$HALFSTOP_SIGNING_FOLDER" -name key -o -name '*.p12' -o -name lock -o -name making)" ] || fail "something was left behind"
@@ -64,7 +74,7 @@ without_an_identity_the_build_says_so() {
   program plain /usr/bin/true
   HALFSTOP_SIGNING_FOLDER=/dev/null/none "$here/sign-app" "$work/plain.app" 2>"$work/said" || fail "not signed without an identity"
   grep -q "ask for Bluetooth again" "$work/said" || fail "did not say that macOS will ask again"
-  access_is_bluetooth_and_nothing_else "$work/plain.app"
+  access_is_bluetooth_and_cameras_only "$work/plain.app"
 }
 
 if [ "${1:-}" = signing ]; then
@@ -78,6 +88,7 @@ if [ "${1:-}" = signing ]; then
   without_an_identity_the_build_says_so
   [ "$before" = "$(security list-keychains; security default-keychain 2>&1)" ] || fail "the user's keychain settings changed"
 else
-  access_is_bluetooth_and_nothing_else "${1:?which application?}"
+  access_is_bluetooth_and_cameras_only "${1:?which application?}"
+  no_camera_is_started "$1"
 fi
 exit $failed

@@ -1,10 +1,12 @@
 /// One light as the radio sees it: its connection, its power, the commands waiting for it, and its flashing.
 ///
-/// Three things have one place each, whatever asks for them:
+/// Four things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
 ///   holds brightness and warmth back from a light that is off.
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
 ///   when the light itself says that it is as it was, as a command sent may never have arrived.
+/// - `sendOrder` is the only way a call changes a light or gives it back. An order lasts until the light itself confirms
+///   it, is dropped or the light is lost.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it.
 @MainActor final class LightLink {
     enum Trouble { case couldNotRead, couldNotPutBack(wasOn: Bool) }
@@ -21,6 +23,17 @@
         var timer: (any Cancellable)?
     }
 
+    /// A setting for the whole light, and what to do once the light says that it is on or off accordingly.
+    private struct Order {
+        let setting: LightSetting
+        let done: () -> Void
+    }
+
+    private struct FirstQuestion {
+        let answered: () -> Void
+        let timer: any Cancellable
+    }
+
     let id: LightID
     /// What the user called a light that is no longer offered, for what is still to be said about its flash.
     var formerName: String?
@@ -28,6 +41,8 @@
     private let scheduler: any Scheduler
     private let changed: () -> Void
     private let trouble: (Trouble) -> Void
+    /// The light can take an order: it has just been reached, or its flash is over.
+    private let ready: () -> Void
 
     /// Whether the user has added this light, which keeps it connected.
     var isManaged = false { didSet { settleConnection() } }
@@ -50,19 +65,24 @@
     private var lastWhite: White?
 
     private var flash: Flash?
+    private var order: Order?
+    private var firstQuestion: FirstQuestion?
 
     init(id: LightID, radio: any Radio, scheduler: any Scheduler,
-         changed: @escaping () -> Void, trouble: @escaping (Trouble) -> Void) {
+         changed: @escaping () -> Void, trouble: @escaping (Trouble) -> Void, ready: @escaping () -> Void) {
         self.id = id
         self.radio = radio
         self.scheduler = scheduler
         self.changed = changed
         self.trouble = trouble
+        self.ready = ready
     }
 
     var isFlashing: Bool { flash != nil }
-    /// Nothing waits to be sent, and the last command has had its time.
-    var isSettled: Bool { flash == nil && nextPower == nil && nextWhite == nil && pause == nil }
+    /// Connected, and about to say whether it is on.
+    var isAnswering: Bool { phase == .joined && !isReachable }
+    /// Nothing waits to be sent or confirmed, and the last command has had its time.
+    var isSettled: Bool { flash == nil && order == nil && nextPower == nil && nextWhite == nil && pause == nil }
     /// Nothing holds on to this light any more.
     var isIdle: Bool { !isManaged && flash == nil && phase == .apart }
 
@@ -91,6 +111,47 @@
     func askPower() {
         nextQuestion = true
         sendNext()
+    }
+
+    // MARK: What a call asks for
+
+    /// Asks a reachable light whether it is on, and goes on with the answer or, at the configured time, without one.
+    func askFirst(_ answered: @escaping () -> Void) {
+        dropOrder()
+        firstQuestion = FirstQuestion(answered: answered, timer: scheduler.after(Limits.askingFirst) { [weak self] in
+            self?.endFirstQuestion()
+            self?.changed()
+        })
+        askPower()
+    }
+
+    /// Gives a reachable light a setting, and tries again until the light confirms it.
+    func take(_ setting: LightSetting, done: @escaping () -> Void = {}) {
+        dropOrder()
+        order = Order(setting: setting, done: done)
+        sendOrder()
+    }
+
+    /// Stops asking and trying for a call.
+    func dropOrder() {
+        order = nil
+        firstQuestion?.timer.cancel()
+        firstQuestion = nil
+    }
+
+    private func sendOrder() {
+        guard let order else { return }
+        requestPower(order.setting.isOn)
+        nextWhite = order.setting.white
+        nextQuestion = true
+        sendNext()
+    }
+
+    private func endFirstQuestion() {
+        guard let question = firstQuestion else { return }
+        question.timer.cancel()
+        firstQuestion = nil
+        question.answered()
     }
 
     // MARK: What the radio reports
@@ -137,7 +198,9 @@
 
     func received(_ bytes: [UInt8]) {
         guard phase == .joined, answerCounts, let on = LightProtocol.powerAnswer(bytes) else { return }
-        askAgain?.cancel()
+        // An order that the light contradicts is sent again in its time.
+        if order == nil || order?.setting.isOn == on { askAgain?.cancel() }
+        let wasReachable = isReachable
         isOn = on
         isReachable = true
         isNotFound = false
@@ -146,7 +209,14 @@
         case .reading: startSwitching()
         case .puttingBack where on == flash?.wasOn: endFlash()
         case .puttingBack: sendPutBack()
-        default: break
+        case .flashing: break
+        case nil:
+            if let order, order.setting.isOn == on {
+                self.order = nil
+                order.done()
+            }
+            endFirstQuestion()
+            if !wasReachable { ready() }
         }
     }
 
@@ -156,6 +226,7 @@
         nextWhite = nil
         nextQuestion = false
         lastWhite = nil
+        dropOrder()
         if flash?.stage == .flashing { putBack() }
     }
 
@@ -210,12 +281,15 @@
         if let on = nextPower {
             nextPower = nil
             bytes = LightProtocol.power(on)
-        } else if nextQuestion {
+        } else if nextQuestion, order == nil || nextWhite == nil {  // a lost light must not confirm what it was not sent
             nextQuestion = false
             answerCounts = true
             bytes = LightProtocol.askPower
             askAgain?.cancel()
-            askAgain = scheduler.after(Limits.askingAgain) { [weak self] in self?.askPower() }
+            askAgain = scheduler.after(order == nil ? Limits.askingAgain : Limits.tryingAgain) { [weak self] in
+                guard let self else { return }
+                if order == nil { askPower() } else { sendOrder() }
+            }
         } else if let white = nextWhite {
             nextWhite = nil
             lastWhite = white
@@ -301,5 +375,6 @@
         stopFlashTimer()
         flash = nil
         settleConnection()
+        if isReachable { ready() }
     }
 }
