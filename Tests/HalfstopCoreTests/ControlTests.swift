@@ -184,6 +184,23 @@ import Testing
         #expect(hasGivenUp)
     }
 
+    // DEC-LIGHTS-LEFT-AS-FOUND: once the application is quitting, opening the panel or pressing a button starts nothing.
+    @Test(arguments: [true, false]) func nothingStartsWhileQuitting(wasAdding: Bool) throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try wasAdding ? Bench.adding([light]) : Bench([light])
+        bench.app.panelOpened()
+        bench.app.prepareToQuit {}
+        let panel = bench.panel, starts = bench.radio.starts
+        bench.app.perform(.addLight)
+        bench.app.perform(.flash(light.id))
+        bench.app.panelOpened()
+        bench.wait(2000)
+        #expect(bench.panel == panel)
+        #expect(bench.radio.starts == starts)
+        #expect(!bench.radio.isLooking)
+        #expect(light.received.isEmpty)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: the keyboard can close the panel in the middle of a drag, which still sends its last value.
     @Test func closingInTheMiddleOfADrag() throws {
         let light = SimulatedLight("1", isOn: true)

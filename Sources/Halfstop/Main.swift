@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import HalfstopCore
 import SwiftUI
 
@@ -17,9 +18,9 @@ struct HalfstopApp: App {
     var body: some Scene {
         MenuBarExtra("Halfstop", systemImage: "lightbulb") {
             PanelView(model: delegate.model)
-                .onExitCommand(perform: MenuBarPanel.close)
                 .background(WindowWatcher(opened: delegate.model.controller.panelOpened,
-                                          closed: delegate.model.controller.panelClosed))
+                                          closed: delegate.model.controller.panelClosed,
+                                          escaped: MenuBarPanel.close))
         }
         .menuBarExtraStyle(.window)
     }
@@ -76,27 +77,41 @@ struct HalfstopApp: App {
     }
 }
 
-/// Tells when the panel's window appears and disappears. SwiftUI's own `onAppear` is not called for every opening.
+/// Tells when the panel's window appears and disappears, and when Escape is pressed in it. SwiftUI's own `onAppear` is
+/// not called for every opening, and its `onExitCommand` only while a control has the keyboard.
 struct WindowWatcher: NSViewRepresentable {
     let opened: () -> Void
     let closed: () -> Void
+    let escaped: () -> Void
 
-    func makeNSView(context: Context) -> NSView { Watcher(opened: opened, closed: closed) }
+    func makeNSView(context: Context) -> NSView { Watcher(opened: opened, closed: closed, escaped: escaped) }
     func updateNSView(_ view: NSView, context: Context) {}
 
     private final class Watcher: NSView {
         private let opened: () -> Void
         private let closed: () -> Void
+        private let escaped: () -> Void
         private var observation: NSKeyValueObservation?
         private var notifications: [any NSObjectProtocol] = []
 
-        init(opened: @escaping () -> Void, closed: @escaping () -> Void) {
+        init(opened: @escaping () -> Void, closed: @escaping () -> Void, escaped: @escaping () -> Void) {
             self.opened = opened
             self.closed = closed
+            self.escaped = escaped
             super.init(frame: .zero)
         }
 
         required init?(coder: NSCoder) { nil }
+
+        /// The window offers Escape to the views in it whichever of them has the keyboard, also when none has.
+        override func performKeyEquivalent(with event: NSEvent) -> Bool {
+            let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            guard event.keyCode == UInt16(kVK_Escape), modifiers.isEmpty else {
+                return super.performKeyEquivalent(with: event)
+            }
+            escaped()
+            return true
+        }
 
         /// Several signs lead to one question, whether the window is visible, and the library ignores a repeated answer.
         override func viewDidMoveToWindow() {
