@@ -13,8 +13,7 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
 
-**Not tried yet:** the original TL97C, macOS 14 and 15, and the keyboard shortcut. Nobody has pressed it in the
-finished app so far.
+**Not tried yet:** the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
