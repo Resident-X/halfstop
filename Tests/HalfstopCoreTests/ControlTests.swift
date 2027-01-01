@@ -238,6 +238,39 @@ import Testing
         #expect(light.isOn)
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a light found to be off is not sent a value that was waiting, as it may light it.
+    @Test func aWaitingValueIsNotSentToALightFoundToBeOff() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], white: [low])
+        bench.radio.delays.answering = 0.03
+        bench.app.panelClosed()
+        light.isOn = false
+        bench.app.panelOpened()
+        bench.app.change(light.brightnessControl, to: 50)
+        bench.wait(500)
+        #expect(bench.bytes(to: light) == [Wire.question])
+        #expect(bench.slider(light.brightnessControl)?.value == 50)
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: when an answer is lost, the light is asked again until it answers, and then left alone.
+    @Test func aLostAnswerIsAskedForAgain() throws {
+        let light = SimulatedLight("1", isOn: true)
+        light.answersPower = false
+        let bench = try Bench([light], added: [ManagedLight(id: light.id, name: "A")])
+        bench.app.panelOpened()
+        bench.wait(60)
+        let asked = try #require(bench.sent.last).at
+        bench.forget()
+        light.answersPower = true
+        bench.wait(asked + 1_999 - bench.clock.milliseconds)
+        #expect(bench.sent.isEmpty)
+        #expect(bench.row(light)?.power.isEnabled == false)
+        bench.wait(1)
+        #expect(bench.row(light)?.power.isEnabled == true)
+        bench.wait(10_000)
+        #expect(bench.bytes(to: light) == [Wire.question])
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: Bluetooth off and on again gives the lights back as they were.
     @Test func bluetoothOffAndOnAgain() throws {
         let light = SimulatedLight("1", isOn: true)

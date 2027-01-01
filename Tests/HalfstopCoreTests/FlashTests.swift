@@ -67,6 +67,56 @@ import Testing
         #expect(!light.isConnected)
     }
 
+    // REQ-LIGHT-ADD.C2: one lost answer only delays the flash.
+    @Test func aFlashWaitsForALostAnswer() throws {
+        let light = SimulatedLight("1", isOn: true)
+        light.answersPower = false
+        let bench = try Bench.adding([light])
+        bench.app.perform(.flash(light.id))
+        bench.wait(1000)
+        light.answersPower = true
+        bench.wait(10_000)
+        #expect(powers(bench).count == 6)
+        #expect(bench.offers.first?.note == nil)
+        #expect(light.isOn)
+    }
+
+    // REQ-LIGHT-ADD.C2: a light nobody wants is let go, even if the radio's reports came late or twice.
+    @Test(arguments: [0.0, 0.5]) func anUnwantedLightIsLetGo(connecting: Double) throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.adding([light])
+        bench.radio.delays.connecting = connecting
+        bench.app.perform(.flash(light.id))
+        if connecting == 0 { bench.wait(100) }
+        bench.radio.onEvent?(.disconnected(light.id))
+        bench.radio.onEvent?(.disconnected(light.id))
+        bench.app.perform(.finishAdding)
+        bench.wait(20_000)
+        #expect(!light.isConnected)
+
+        // Connected although nobody asked for it.
+        bench.radio.connect(light.id)
+        bench.wait(1000)
+        #expect(!light.isConnected)
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: the user's own switch counts for more than how the light was before the flash.
+    @Test(arguments: [true, false]) func theUsersSwitchWinsOverPuttingBack(isOn: Bool) throws {
+        let light = SimulatedLight("1", isOn: isOn)
+        let bench = try Bench.adding([light])
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.app.perform(.add(light.id))
+        bench.app.setSwitch(.light(light.id), on: !isOn)
+        bench.radio.move(light, inRange: false)
+        light.isOn = isOn  // it may not have heard
+        bench.wait(1000)
+        bench.radio.move(light, inRange: true)
+        bench.wait(1000)
+        #expect(light.isOn == !isOn)
+        #expect(bench.row(light)?.power.isOn == !isOn)
+    }
+
     // DEC-LIGHTS-LEFT-AS-FOUND: a light lost in the middle is put back if it returns in time, and the user told if not.
     @Test(arguments: [true, false]) func aLightLostInTheMiddleIsPutBackOrReported(isOn: Bool) throws {
         for returnsAfter in [9_900, 10_000] {

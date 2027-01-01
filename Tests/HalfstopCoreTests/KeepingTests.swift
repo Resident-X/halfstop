@@ -100,9 +100,42 @@ import Testing
         let kept = try FileManager.default.contentsOfDirectory(at: folder.appending(path: "new"), includingPropertiesForKeys: nil)
         #expect(try Set(kept.map { try Data(contentsOf: $0) }) == [Data([1]), Data([2]), Data([3])])
 
-        let simulated = Simulation.reset.store(in: folder.appending(path: "new"))
-        #expect(try Settings(bytes: #require(try simulated.read())).lights.count == 1)
+        let simulated = Simulation.ready.store(in: folder.appending(path: "new"))
+        #expect(try simulated.read() == nil)
         try simulated.write([4])
         #expect(try file.read() == [3])
+        #expect(try Simulation.ready.store(in: folder.appending(path: "new")).read() == [4])
+    }
+
+    // OBL-ACCESSIBLE-CONTROLS.C1: each simulated run shows the button it is for, however often and after whatever run.
+    @Test(arguments: [(Simulation.notAsked, Texts.continueToBluetooth), (.reset, Texts.askAgain),
+                      (.declined, Texts.openSettings), (.off, Texts.openSettings)])
+    func aSimulatedRunStartsAsItsOptionSays(simulation: Simulation, button: String) throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for run in [simulation, .ready, simulation] {
+            let clock = SimulatedClock()
+            let app = LightController(radio: run.radio(clock), scheduler: clock, store: run.store(in: folder))
+            app.panelOpened()
+            app.perform(.addLight)
+            if run != .ready { #expect(app.panel.notices.map(\.button?.title) == [button]) }
+            #expect(app.panel.lights.count == ([.ready, .notAsked].contains(run) ? 0 : 1))
+            app.perform(.askForBluetooth)
+            clock.advance(milliseconds: 5000)
+            for offer in app.panel.search?.offers ?? [] { app.perform(.add(offer.id)) }
+            #expect(app.panel.lights.count == ([.declined, .off].contains(run) ? 1 : 2))
+        }
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C1: a mistyped option never starts a run with real lights; what macOS adds is ignored.
+    @Test func aMistypedOptionIsRefused() throws {
+        for simulation in Simulation.allCases {
+            #expect(try Simulation.chosen(in: ["-NSDocumentRevisionsDebugMode", "YES", simulation.rawValue]) == simulation)
+        }
+        #expect(try Simulation.chosen(in: ["-NSDocumentRevisionsDebugMode", "YES", "-ApplePersistenceIgnoreState"]) == nil)
+        for typed in ["--simulate", "-simulated", "--Simulated", "simulated", "--simulated=of", "--simulated=", "--simulated off"] {
+            #expect(throws: Simulation.UnknownOption.self) { try Simulation.chosen(in: [typed]) }
+            #expect(throws: Simulation.UnknownOption.self) { try Simulation.chosen(in: ["--simulated", typed]) }
+        }
     }
 }

@@ -62,21 +62,6 @@ import HalfstopCore
     }
 }
 
-@MainActor final class MemoryStore: SettingsStore {
-    private(set) var bytes: [UInt8]?
-    private(set) var aside: [UInt8]?
-    var canSetAside = true
-    private struct Refused: Error {}
-
-    init(_ bytes: [UInt8]? = nil) { self.bytes = bytes }
-    func read() throws -> [UInt8]? { bytes }
-    func write(_ bytes: [UInt8]) throws { self.bytes = bytes }
-    func setAside() throws {
-        guard canSetAside else { throw Refused() }
-        (aside, bytes) = (bytes, nil)
-    }
-}
-
 extension SimulatedLight {
     var brightnessControl: ControlID { ControlID(.light(id), .brightness) }
     var warmthControl: ControlID { ControlID(.light(id), .warmth) }

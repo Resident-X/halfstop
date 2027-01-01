@@ -299,7 +299,7 @@
         switch event {
         case .accessChanged: radioChanged()
         case .found(let id, let name): found(id, name)
-        case .connected(let id): links[id]?.connected()
+        case .connected(let id): link(id).connected()  // also a light nobody wants, which is then let go
         case .disconnected(let id): links[id]?.disconnected()
         case .received(let id, let bytes): links[id]?.received(bytes)
         }

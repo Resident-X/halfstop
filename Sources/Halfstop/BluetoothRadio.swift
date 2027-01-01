@@ -70,8 +70,8 @@ import HalfstopCore
 
     func send(_ bytes: [UInt8], to id: LightID) {
         guard let peripheral = peripherals[id], let input = inputs[id] else { return }
-        // With a response where the light offers it, so that the last value of a drag cannot be dropped unseen.
-        peripheral.writeValue(Data(bytes), for: input, type: input.properties.contains(.write) ? .withResponse : .withoutResponse)
+        // With a response, so that a command that fails is noticed: the connection is then made anew.
+        peripheral.writeValue(Data(bytes), for: input, type: .withResponse)
     }
 
     private func reportDisconnected(_ id: LightID) {
@@ -145,7 +145,7 @@ extension BluetoothRadio: @preconcurrency CBPeripheralDelegate {
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?) {
-        guard let input = service.characteristics?.first(where: { $0.uuid == Self.write }),
+        guard let input = service.characteristics?.first(where: { $0.uuid == Self.write && $0.properties.contains(.write) }),
               let output = service.characteristics?.first(where: { $0.uuid == Self.notify }) else { return refuse(peripheral) }
         inputs[peripheral.lightID] = input
         peripheral.setNotifyValue(true, for: output)
@@ -162,7 +162,14 @@ extension BluetoothRadio: @preconcurrency CBPeripheralDelegate {
         onEvent?(.received(peripheral.lightID, [UInt8](value)))
     }
 
+    func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: (any Error)?) {
+        if error != nil { refuse(peripheral) }
+    }
+
+    /// Ends a connection that is of no use; the library then tries again. An error can also come late, when a new attempt
+    /// is under way. That one is left alone, because macOS would not report its end.
     private func refuse(_ peripheral: CBPeripheral) {
+        guard peripheral.state == .connected else { return }
         manager?.cancelPeripheralConnection(peripheral)
     }
 }

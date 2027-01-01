@@ -1,4 +1,4 @@
-// Lights, a radio and a clock that are not real: for the tests, and for running the application without a light.
+// Lights, a radio, a clock and storage that are not real: for the tests, and for running the application without a light.
 
 /// A clock that moves only when told to, in whole milliseconds.
 @MainActor public final class SimulatedClock: Scheduler {
@@ -208,5 +208,21 @@
         _ = scheduler.after(seconds) { [weak self] in
             if let self { action(self) }
         }
+    }
+}
+
+/// Settings that are gone when the run ends.
+@MainActor public final class MemoryStore: SettingsStore {
+    public private(set) var bytes: [UInt8]?
+    public private(set) var aside: [UInt8]?
+    public var canSetAside = true
+    private struct Refused: Error {}
+
+    public init(_ bytes: [UInt8]? = nil) { self.bytes = bytes }
+    public func read() throws -> [UInt8]? { bytes }
+    public func write(_ bytes: [UInt8]) throws { self.bytes = bytes }
+    public func setAside() throws {
+        guard canSetAside else { throw Refused() }
+        (aside, bytes) = (bytes, nil)
     }
 }

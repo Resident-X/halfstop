@@ -23,6 +23,10 @@ public enum Limits {
     public static let flashes = 3
     public static let flashHalf: Double = 0.5
 
+    /// A connected light that has not said whether it is on is asked again at this interval: a judged value, longer than
+    /// any answer takes, and short enough that a lost one is hardly noticed.
+    public static let askingAgain: Double = 2
+
     /// The pause before trying again when a connection is refused, so that a refusing light is not asked without rest.
     public static let retryPause: Double = 1
     /// The longest that quitting waits for the last commands: long enough to be sent, short enough not to be noticed.

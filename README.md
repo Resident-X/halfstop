@@ -31,7 +31,7 @@ A light bulb appears in the menu bar.
 
 1. Switch the light on, and close the Neewer app on your phone.
 2. Click the light bulb in the menu bar, then **Add a Light**.
-3. Click **Continue**, and allow Bluetooth when macOS asks.
+3. Click **Continue**, and allow Bluetooth when macOS asks. If the panel closes, click the light bulb again.
 4. Click **Flash** to see which light is which, and type a name.
 5. Click **Add**, then **Done**.
 

@@ -27,12 +27,6 @@ import SwiftUI
         return true
     }
 
-    private final class NoStore: SettingsStore {
-        func read() throws -> [UInt8]? { nil }
-        func write(_ bytes: [UInt8]) throws {}
-        func setAside() throws {}
-    }
-
     /// Has its controls drawn in colour, as they are while the panel is in use. AppKit offers no public way to ask for it.
     private final class WindowInUse: NSWindow {
         @objc(hasKeyAppearance) var hasKeyAppearance: Bool { true }
@@ -43,7 +37,7 @@ import SwiftUI
         let lights = Simulation.lights()
         let radio = SimulatedRadio(scene == .search ? [] : lights, scheduler: clock,
                                    access: scene == .declined ? .declined : .allowed)
-        let controller = LightController(radio: radio, scheduler: clock, store: NoStore())
+        let controller = LightController(radio: radio, scheduler: clock, store: MemoryStore())
         controller.panelOpened()
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)

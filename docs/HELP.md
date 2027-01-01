@@ -7,7 +7,7 @@
 3. Check that your light is a Neewer TL97C or TL97C-2. Halfstop doesn't show other lights.
 4. Leave the panel open. Halfstop looks for new lights only while you can see the panel.
 
-## macOS says Bluetooth isn't allowed
+## Halfstop says Bluetooth isn't allowed
 
 1. In Halfstop, click **Open System Settings**.
 2. Turn on Halfstop in the list. If it isn't there, add it with the **+** button.
