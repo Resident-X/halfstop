@@ -16,7 +16,7 @@ text: |-
   - all of this also after Bluetooth was off and on again, and after the computer has slept
   - the light taking part in the brightness for all lights again in the proportion already decided for a returning light, with no other light changed by its return
   - after every switch the user makes, for one light or for all, the light asked, and the switch repeated until the light says that it is on or off accordingly
-  - a switch that is not confirmed ended only by its confirmation, a newer switch, a call that takes the light over, or quitting, and not by another change, sleep, or a flash
+  - a switch that is not confirmed ended only by its confirmation, a newer switch, a call that lights the light or gives it back, or quitting, and not by another change, sleep, a flash, or a call that never reached the light
   - a newer switch replacing an older one that is not confirmed, so that only the newer one is repeated
   - an older answer that contradicts a switch the user has made since changing nothing, neither what is shown nor what is sent
   - a change of brightness, white or colour made while a switch is not confirmed still reaching the light, with the last value, and a repeated switch never bringing back an older one
