@@ -5,11 +5,11 @@ status: active
 version: 1
 result: pass
 method: test
-observed_at: "2027-01-01T12:06:44.07335Z"
+observed_at: "2027-01-01T12:55:56Z"
 artifact:
   kind: external
-  reference: Tests/HalfstopCoreTests/CallTests.swift::theUsersLightStaysTheirsDuringTheCall,automaticLightingSwitchedOffDuringACall,automaticLightingSwitchedOffWhileLighting,theHold,cutShortBeforeTheFirstCommand,automaticLightingSwitchedOffBeforeTheWhite,whatTheUserSetJustBeforeACallIsSent,whatTheUserSetsJustAfterALightIsLitIsSent
-  artifact_version: cacf1e785496a30cf8c610552334bcea4f8b6153
+  reference: Tests/HalfstopCoreTests/CallTests.swift::theUsersLightStaysTheirsDuringTheCall,automaticLightingSwitchedOffDuringACall,automaticLightingSwitchedOffWhileLighting,theHold,cutShortBeforeTheFirstCommand,automaticLightingSwitchedOffBeforeTheWhite,whatTheUserSetJustBeforeACallIsSent,whatTheUserSetsJustAfterALightIsLitIsSent,settingLightsTogetherIsSettingThemByHand,aChoiceBeforeTheWhiteOfTheCall,aChoiceForALightOwedItsReturnInANewCall
+  artifact_version: 4a14b939c65c2b4f820886b60c96669d65615614
 attested_by: crun-d77789b5b6b58f3b
 links:
   - target: SOL-CALL-LIGHTS-FOLLOW.C2

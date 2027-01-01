@@ -64,8 +64,10 @@ each. There is no milestone level: where upstream skills say "milestone", use wh
 
 ## Rules
 
-- **Camera privacy.** Camera images are analysed on the user's machine, in memory. They are never written to disk,
-  logged or sent anywhere. A tool that needs saved frames is explicit, opt-in and writes outside the repo.
+- **Camera privacy.** Camera images are analysed on the user's machine, in memory. Halfstop never writes them to disk,
+  logs them or sends them anywhere. The one exception is a picture given to an assistant that the user has connected,
+  in a session in which the user has chosen to share pictures (`OBL-CAMERA-PRIVACY`). A tool that needs saved frames is
+  explicit, opt-in and writes outside the repo.
 - **Pure core.** Control and colour logic has no I/O and no direct clock access; readings and time are injected, so
   every control behaviour has a deterministic test that needs no light and no camera.
 - **Minimal dependencies.** Platform frameworks and the standard library first.
