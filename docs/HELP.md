@@ -33,6 +33,29 @@ If Halfstop had set the light for a call that ended meanwhile, the light goes ba
 The switch for **All Lights** also counts for a light that is greyed out, on as well as off. The light is switched when
 it comes back, unless you quit Halfstop before that. Other changes to **All Lights** leave it out.
 
+## A light says it hasn't confirmed on or off
+
+Halfstop has switched the light, but the light hasn't answered that it is on or off as asked. The switch in the panel
+shows what you or a call asked for. Halfstop keeps trying, and the message goes away once the light confirms.
+
+1. Look at the light. It may not be as the switch shows.
+2. Click the switch again.
+3. If the message stays, check that the light has power and is near your Mac.
+
+Lights confirm only on and off. They never confirm brightness, white or colour, so look at the light to check those.
+
+## I want to remove a light
+
+1. Click the light bulb in the menu bar.
+2. Click **Remove…** under the name of the light.
+3. Halfstop asks you first. Click **Remove**, or **Cancel** to keep the light.
+
+The light stays as it is at that moment, and Halfstop leaves it alone. If a call had switched it on, it stays on after
+the call. Switch it off at the light if you don't want that. You can also remove a light that is out of reach.
+
+To use the light again, [add it](../README.md#add-your-light) like a new one. Halfstop has forgotten its name, its
+values and what you kept for calls.
+
 ## I can't click "Add a Light" or "Add Another Light"
 
 Halfstop can't look for lights while Bluetooth is off or not allowed. Do what the message in the panel says:
@@ -132,6 +155,7 @@ This opens Halfstop only when you log in. If you quit it, open it again yourself
 - A light that was out of reach goes back when Halfstop finds it again. If you switched **All Lights** after the call,
   it is switched that way instead.
 - A light that you set after the camera stopped stays as you set it.
+- A light that you [removed](#i-want-to-remove-a-light) during the call stays as it was.
 - If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
 
 A light that you set during a call also goes back to how it was before the call, in white or colour.
@@ -175,6 +199,8 @@ cameras has seen a built-in and an external camera start and stop. These haven't
 - a call with a real light
 - a real light that comes back after it had no power, was out of range or your Mac slept
 - sleep, quitting or shutting down during a real call
+- removing a real light, or adding it again
+- a real light that doesn't confirm that it is on or off
 - a real login with **Open after login** switched on
 - **Tint**, since its direction was corrected: **Green** should make the light greener
 - an iPhone used as a camera, and cameras that are made by an app
