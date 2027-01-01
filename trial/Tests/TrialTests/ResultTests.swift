@@ -110,19 +110,36 @@ func stepThatKeepsFailingCanBeGivenUp(before: [Answer], question: String, reply:
   #expect(mac.keeps == 0 && mac.openings.isEmpty)
 }
 
+// DEC-CAMERA-OBSERVATION: the kept answers are what the trial is for, so a guide that cannot keep them says so and stops.
+@Test func guideThatCannotKeepAnswersStops() {
+  let locked = SimulatedMac()
+  locked.claimFails = true
+  locked.run()
+  #expect(locked.said.count == 1 && locked.said[0].text.contains("cannot write") && locked.openings.isEmpty)
+
+  let full = SimulatedMac()
+  full.keepFails = true
+  full.run()
+  #expect(full.said.last!.text.contains("could not be kept") && full.said.last!.text.contains("the kept file"))
+  // Only the six looks of the first step were taken.
+  #expect(full.openings.count == 6 && !full.isOpen && full.data == nil)
+}
+
 // DEC-CAMERA-OBSERVATION: a guide that has ended, however it ended, no longer keeps the next one out.
 @Test func lockEndsWithTheGuideThatHeldIt() throws {
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   defer { try? FileManager.default.removeItem(at: folder) }
   var first: KeptFile? = KeptFile(folder: folder.path)
-  #expect(first?.claim() == true)
-  #expect(!KeptFile(folder: folder.path).claim())
+  #expect(try first?.claim() == true)
+  #expect(try !KeptFile(folder: folder.path).claim())
   // The system closes an ended program's files. Nothing else is done here to free the lock.
   first = nil
   let next = KeptFile(folder: folder.path)
-  #expect(next.claim())
+  #expect(try next.claim())
   #expect(try next.read() == nil)
   try next.write(Data("kept".utf8))
   #expect(try next.read() == Data("kept".utf8))
+  // A lock file that cannot be made is not another guide.
+  #expect(throws: (any Error).self) { try KeptFile(folder: folder.path + "/missing").claim() }
 }

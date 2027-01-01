@@ -54,7 +54,7 @@ public protocol Desk: AnyObject {
   func colours() -> [Colour]  // the average colour of each picture since the last call
   func reads(_ sign: Sign, _ camera: Listed) -> Bool
 
-  func claim() -> Bool  // false when another guide is running
+  func claim() throws -> Bool  // false when another guide is running
   var keptPath: String { get }
   func kept() throws -> Data?
   func keep(_ data: Data) throws

@@ -10,6 +10,8 @@ final class Eye {
   private var openedAt = 0
   private var latest = 0
   private var firstPicture: Int?  // of this opening
+  /// The camera is open and its last turn brought no picture. This ends with a picture, or with `NoPictures`.
+  private(set) var owesPicture = false
   private var releasedAt = -Limits.ownRelease
   private(set) var pictures: [(at: Int, colour: Colour)] = []
 
@@ -22,6 +24,8 @@ final class Eye {
   private var leaving = false
 
   init(_ desk: Desk) { self.desk = desk }
+
+  var isLooking: Bool { camera != nil }
 
   func look(at camera: Listed, _ way: Way) {
     (self.camera, self.way, picturesNeeded, leaving, until) = (camera, way, true, false, .max)
@@ -52,6 +56,7 @@ final class Eye {
     var missing = false
     if isOpen {
       let new = desk.colours()
+      owesPicture = new.isEmpty
       if !new.isEmpty {
         latest = now
         firstPicture = firstPicture ?? now
@@ -72,13 +77,13 @@ final class Eye {
 
   private func open() {
     guard let camera else { return }
-    (isOpen, openedAt, latest, firstPicture) = (true, desk.now, desk.now, nil)
+    (isOpen, openedAt, latest, firstPicture, owesPicture) = (true, desk.now, desk.now, nil, true)
     desk.start(camera)
   }
 
   private func close() {
     guard isOpen else { return }
     desk.stop()
-    (isOpen, releasedAt) = (false, desk.now)
+    (isOpen, releasedAt, owesPicture) = (false, desk.now, false)
   }
 }

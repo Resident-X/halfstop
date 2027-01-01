@@ -13,13 +13,10 @@ code() {
       -Xlinker -rpath -Xlinker "$tools/Frameworks" -Xlinker -rpath -Xlinker "$tools/usr/lib"
   fi
   # The application, and the trial that is deleted once its question is answered.
-  tested=1
   for package in . trial; do
     [ -e "$package/Package.swift" ] || continue
-    [ "$tested" = 2 ] || tested=0
-    swift test --package-path "$package" "$@" || tested=2
+    swift test --package-path "$package" "$@" || return 1
   done
-  return "$tested"
 }
 [ "${1:-}" = test ] && { shift; code "$@"; exit; }
 

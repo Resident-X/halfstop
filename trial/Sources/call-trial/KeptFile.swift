@@ -13,9 +13,12 @@ final class KeptFile {
 
   deinit { if lock >= 0 { close(lock) } }
 
-  func claim() -> Bool {
+  /// False when another guide holds the lock. Any other trouble with the lock file is an error.
+  func claim() throws -> Bool {
     lock = open(lockPath, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
-    return lock >= 0 && flock(lock, LOCK_EX | LOCK_NB) == 0
+    if lock >= 0, flock(lock, LOCK_EX | LOCK_NB) == 0 { return true }
+    guard lock >= 0, errno == EWOULDBLOCK else { throw CocoaError(.fileWriteUnknown) }
+    return false
   }
 
   func read() throws -> Data? {

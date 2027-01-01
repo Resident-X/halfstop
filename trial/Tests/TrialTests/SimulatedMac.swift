@@ -48,7 +48,10 @@ final class SimulatedMac: Desk {
   var permission = Permission.given
   var permissionAfterAsking = Permission.given
   var saidWhenAsked: [String] = []
+  struct Broken: Error {}
   var isFree = true
+  var claimFails = false
+  var keepFails = false
   var keptPath = "the kept file"
   var data: Data?
   var keeps = 0
@@ -109,9 +112,15 @@ final class SimulatedMac: Desk {
     return self.sign(sign) ?? (othersUse || (sign == .running && ownUse))
   }
 
-  func claim() -> Bool { isFree }
+  func claim() throws -> Bool {
+    if claimFails { throw Broken() }
+    return isFree
+  }
   func kept() throws -> Data? { data }
-  func keep(_ data: Data) throws { (self.data, keeps) = (data, keeps + 1) }
+  func keep(_ data: Data) throws {
+    if keepFails { throw Broken() }
+    (self.data, keeps) = (data, keeps + 1)
+  }
 }
 
 /// Answers for a way of observing, in the order the guide asks: both tests on the built-in camera, then on the external one.

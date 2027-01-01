@@ -21,7 +21,13 @@ public final class Guide {
   public init(_ desk: Desk) { (self.desk, eye) = (desk, Eye(desk)) }
 
   public func run() {
-    guard desk.claim() else { return desk.say("The guide is already running in another window. Go on there, or close it first.") }
+    do {
+      guard try desk.claim() else {
+        return desk.say("The guide is already running in another window. Go on there, or close it first.")
+      }
+    } catch {
+      return desk.say("The guide cannot write to the folder where it keeps your answers, so it stops here.\nThe file is:\n\(desk.keptPath)")
+    }
     do {
       if let data = try desk.kept() { findings.answers = try JSONDecoder().decode(Kept.self, from: data).answers }
     } catch {
@@ -41,7 +47,7 @@ public final class Guide {
   private func lead() throws {
     desk.say(
       "This guide finds out whether looking at your camera disturbs a video call.\n"
-        + "You need a second device, such as a phone, and one external camera.\n"
+        + "You need a second device, such as a phone, one external camera, and a light whose colour you can change.\n"
         + "Press Control and C at any time to stop. Your answers are kept.")
     var startAgain = false
     if !findings.answers.isEmpty {
@@ -112,10 +118,13 @@ public final class Guide {
       answer = Answer(step: step, outcome: .notCounted, reasons: [.noPictures], picturesArrived: false)
     }
     try keep(answer)
-    if answer.outcome == .notCounted {
-      let advice = answer.reasons.contains(.notReleased) ? "\nClose the call page, or quit that application." : ""
-      desk.say("This try does not count.\n" + answer.reasons.map(\.rawValue).joined(separator: "\n") + advice)
+    guard answer.outcome == .notCounted else { return desk.say(answer.finding) }
+    var lines = ["This try does not count."] + answer.reasons.map(\.rawValue)
+    if answer.reasons.contains(.notReleased) { lines.append("Close the call page, or quit that application.") }
+    if answer.reasons.contains(.notInUse) {
+      lines.append("This step needs the \(step.camera.rawValue) camera. Check which camera is chosen in the other application.")
     }
+    desk.say(lines.joined(separator: "\n"))
   }
 
   private func disturbance(_ step: Step, _ camera: Listed) throws -> Answer {
@@ -125,7 +134,7 @@ public final class Guide {
         + "Join the same call from a second device.")
     guard try inUse(camera) else { return notCounted(.notInUse) }
     let application = try choose(
-      "Where is the call?\nFor a page in a web browser, choose browser. For anything else but FaceTime, choose application.",
+      "Where is the call?\nType facetime for FaceTime, browser for a page in a web browser, or application for anything else.",
       CallApplication.self)
     guard try yes("Do you really use this for your calls?") else { return notCounted(.notReallyUsed) }
     guard try yes("Has the second device joined the call?") else { return notCounted(.noSecondDevice) }
@@ -135,7 +144,10 @@ public final class Guide {
     var pictures = true
     look(at: camera, step, "Watch the call on both screens for \(Limits.watch / 1000) seconds.")
     eye.until = desk.now + Limits.watch
-    do { try wait(until: eye.until) } catch is NoPictures { pictures = false }
+    do {
+      try wait(until: eye.until)
+      try finishLook()
+    } catch is NoPictures { pictures = false }
     release()
     let lost = try !inUse(camera)
     let seen = try choose(
@@ -154,12 +166,15 @@ public final class Guide {
     guard try inUse(camera) else { return Answer(step: step, outcome: .notCounted, reasons: [.notInUse]) }
     look(at: camera, step, "Stay in the call for \(Limits.beforeLeaving / 1000) seconds.")
     try wait(until: desk.now + Limits.beforeLeaving)
-    guard try yes("Are you still in the call?") else {
+    let inCall = try yes("Are you still in the call?")
+    try finishLook()
+    guard inCall else {
       release()
       return Answer(step: step, outcome: .notCounted, reasons: [.leftEarly], picturesArrived: true)
     }
     eye.expectEnd()
-    try pressReturn("Leave the call now.", then: "Press Return as soon as you have left.")
+    try pressReturn(
+      "Leave the call now.\nIf its window still shows your camera, close that too.", then: "Press Return as soon as you have left.")
     let left = desk.now
     eye.until = left + Limits.notice
     desk.say("Thank you. Wait for \((Limits.notice + Limits.release) / 1000) seconds.")
@@ -242,7 +257,11 @@ public final class Guide {
     eye.look(at: camera, step.way ?? .continuous)
   }
 
+  /// Pictures stop being needed only here: a look that is still open first gets its picture, or ends the step without one.
+  private func finishLook() throws { while eye.owesPicture { try pause() } }
+
   private func release() {
+    guard eye.isLooking else { return }
     eye.release()
     desk.say("The guide has stopped using the camera.")
   }

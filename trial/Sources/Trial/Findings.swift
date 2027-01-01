@@ -90,7 +90,7 @@ public struct Answer: Codable, Equatable, Sendable {
   public var outcome: Outcome
   public var reasons: [Reason] = []
   public var application: CallApplication?
-  public var picturesArrived: Bool?
+  public var picturesArrived: Bool?  // in the test of the end: until the owner was asked to leave
   public var signs: [Sign]?
   public var noticedAfterSeconds: Double?
   public var before, greatestDifference, settled: Colour?

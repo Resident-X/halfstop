@@ -62,7 +62,7 @@ final class Mac: Desk, @unchecked Sendable {
   func colours() -> [Colour] { camera.colours() }
   func reads(_ sign: Sign, _ listed: Listed) -> Bool { camera.reads(sign, listed.id) }
 
-  func claim() -> Bool { keptFile.claim() }
+  func claim() throws -> Bool { try keptFile.claim() }
   var keptPath: String { keptFile.file.path }
   func kept() throws -> Data? { try keptFile.read() }
   func keep(_ data: Data) throws { try keptFile.write(data) }

@@ -9,6 +9,9 @@ import Testing
   #expect(passed.answers.map(\.outcome) == [.undisturbed, .noticed, .undisturbed, .noticed, .stayed, .stayed])
   #expect(passed.answers[0].application == .browser && passed.answers[0].picturesArrived == true)
   #expect(passed.file?.result.option == .brief && passed.file?.result.finished == true)
+  // Each finding is told as soon as its step is done.
+  let told = passed.answers.map(\.finding)
+  #expect(passed.said.map(\.text).filter(told.contains) == told)
 
   let failed = SimulatedMac()
   failed.replies["call disturbed"] = ["yes"]
@@ -30,6 +33,18 @@ func nothingIsObservedUntilTheCallIsReady(question: String, reason: Reason) {
   mac.run()
   #expect(mac.answers.map(\.reasons) == [[reason]])
   #expect(mac.openings.isEmpty)
+}
+
+// DEC-CAMERA-OBSERVATION: a call that drops while the owner answers is not observed, and the guide names the camera it needs.
+@Test func callThatDropsDuringTheQuestionsIsNotObserved() {
+  let mac = SimulatedMac()
+  mac.onSay = {
+    if $0.contains("look normal") { mac.inCall = false }
+    if $0.contains("does not count") { mac.stopped = true }
+  }
+  mac.run()
+  #expect(mac.answers.map(\.reasons) == [[.notInUse]] && mac.openings.isEmpty)
+  #expect(mac.said.contains { $0.text.contains("does not count") && $0.text.contains("needs the built-in camera") })
 }
 
 // DEC-CAMERA-OBSERVATION: the trial's cameras are the built-in and one real external one.
@@ -103,6 +118,14 @@ func picturesAreGivenFiveSeconds(firstAfter: Int, arrived: Bool) {
   #expect(mac.answers[0].picturesArrived == arrived)
 }
 
+// DEC-CAMERA-OBSERVATION: pictures that stop just before the minute is over are given their 5 seconds, and then missed.
+@Test func picturesThatStopAtTheEndOfTheMinuteAreMissed() {
+  let mac = SimulatedMac(briefFailed)
+  mac.firstPictureAfter = { _ in mac.keeps == 0 && mac.now - mac.openings[0].from > 58_000 ? .max : 300 }
+  mac.run()
+  #expect(mac.newAnswers.first?.reasons == [.noPictures])
+}
+
 /// Starts at the test of the end of the call, on the built-in camera.
 private func atTheEnd(_ way: Way) -> SimulatedMac {
   SimulatedMac((way == .brief ? [] : briefFailed) + answers(way, .undisturbed))
@@ -172,10 +195,17 @@ func otherApplicationHasFiveSecondsToRelease(delay: Int, reasons: [Reason]) {
   #expect(endAnswers(gone).map(\.outcome) == [.notCounted, .noticed])
   #expect(endAnswers(gone)[0].reasons == [.leftEarly])
 
-  let blind = atTheEnd(.brief)
-  blind.firstPictureAfter = { $0 == 2 ? .max : 300 }
-  blind.run()
-  #expect(endAnswers(blind).map(\.reasons) == [[.noPictures], []])
+  // The third look starts just as the owner is asked whether they are still in the call.
+  for look in [2, 3] {
+    let blind = atTheEnd(.brief)
+    blind.firstPictureAfter = { $0 == look ? .max : 300 }
+    blind.run()
+    #expect(endAnswers(blind).map(\.reasons) == [[.noPictures], []])
+  }
+  let stalled = atTheEnd(.continuous)
+  stalled.firstPictureAfter = { _ in stalled.keeps == 0 && stalled.saidAt("still in the call?") != nil ? .max : 300 }
+  stalled.run()
+  #expect(endAnswers(stalled).map(\.reasons) == [[.noPictures], []])
 
   let notJoined = atTheEnd(.brief)
   notJoined.joinsWhenAsked = false
@@ -185,7 +215,7 @@ func otherApplicationHasFiveSecondsToRelease(delay: Int, reasons: [Reason]) {
   #expect(notJoined.openings[0].from > notJoined.saidAt("does not count")!)
 
   // Once the owner is asked to leave, missing pictures no longer matter.
-  let late = atTheEnd(.brief)
+  let late = atTheEnd(.continuous)
   late.firstPictureAfter = { _ in late.leftAt > 0 && late.keeps == 0 ? .max : 300 }
   late.run()
   #expect(endAnswers(late).map(\.outcome) == [.noticed])
@@ -199,6 +229,8 @@ func otherApplicationHasFiveSecondsToRelease(delay: Int, reasons: [Reason]) {
   )
   let mac = SimulatedMac(briefPassed)
   mac.colour = { now in
+    // The first picture is a full second old when the owner is asked, so it is not part of the second before.
+    if now == mac.openings[0].from + 300 { return red }
     guard let asked = mac.saidAt("Change the light"), now > asked, let changed = mac.saidAt("Keep watching") else { return white }
     // The settled second opens with one red picture, so an average over less or more than that second shows.
     if now <= changed + 3_000 || now == changed + 14_100 { return red }
@@ -223,6 +255,12 @@ func otherApplicationHasFiveSecondsToRelease(delay: Int, reasons: [Reason]) {
   let blind = SimulatedMac(briefPassed)
   blind.firstPictureAfter = { $0 == 1 ? .max : 300 }
   #expect(blind.run().newAnswers.map(\.reasons) == [[.noPictures], [], []])
+
+  // No picture in the settled second. The guide says once that it has stopped using the camera.
+  let gap = SimulatedMac(briefPassed)
+  gap.firstPictureAfter = { _ in gap.keeps == 0 && gap.saidAt("Keep watching").map { gap.now > $0 + 14_000 } == true ? .max : 300 }
+  #expect(gap.run().newAnswers.map(\.reasons) == [[.noPictures], [], []])
+  #expect(gap.said.filter { $0.text.contains("has stopped using") }.count == gap.openings.count)
 
   let notChosen = SimulatedMac(briefPassed)
   notChosen.joinsWhenAsked = false
