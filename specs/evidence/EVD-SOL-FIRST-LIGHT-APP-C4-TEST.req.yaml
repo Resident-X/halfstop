@@ -1,0 +1,16 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C4-TEST
+type: evidence
+title: test evidence for SOL-FIRST-LIGHT-APP.C4
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T05:21:58.375921Z"
+artifact:
+  kind: external
+  reference: scripts/test-app::access_is_bluetooth_and_nothing_else,two_builds_are_the_same_application_to_macos,an_unusable_identity_stops_the_build,without_an_identity_the_build_says_so
+  artifact_version: 9333139700a5f723180975e37498be4cac9ed628
+attested_by: crun-b390bef667ab8dd5
+links:
+  - target: SOL-FIRST-LIGHT-APP.C4
+    type: satisfies
