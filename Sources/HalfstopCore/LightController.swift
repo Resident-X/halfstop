@@ -525,8 +525,8 @@
         drags.keys.contains { targets(of: $0).contains { $0.id == id } }
     }
 
-    /// The light as the panel shows it, or as it is about to return. Nothing if it cannot be reached, or is on and was
-    /// never set.
+    /// The light as the panel shows it, or as it is about to return. At 0% it is off, so that a call does not switch
+    /// it on first. Nothing if it cannot be reached, or is on and was never set.
     private func stateToKeep(_ light: ManagedLight) -> LightState? {
         guard let link = links[light.id], link.isReachable else { return nil }
         let isOn = switch calls.note(light.id)?.stand {
@@ -535,6 +535,7 @@
         }
         guard isOn else { return LightState(isOn: false) }
         guard var setting = light.setting else { return nil }
+        guard setting.brightness > 0 else { return LightState(isOn: false) }
         setting.forgetLevel()
         return LightState(isOn: true, setting: setting)
     }
@@ -545,7 +546,7 @@
     }
 
     private var canKeepForCalls: Bool {
-        lights.contains { stateToKeep($0)?.givesLight == true } && lights.contains { newPart($0) != nil }
+        lights.contains { stateToKeep($0)?.isOn == true } && lights.contains { newPart($0) != nil }
     }
 
     /// It counts from the next call and changes no light, so no light counts as set by hand either.
@@ -842,7 +843,7 @@
             }
             notes += lights.compactMap { light in
                 guard let part = light.part else { return Texts.takesDefault(light.name) }
-                return part.givesLight ? nil : Texts.staysOff(light.name)
+                return part.isOn ? nil : Texts.staysOff(light.name)
             }
         }
         if calls.isRunning, lights.contains(where: { $0.part != calls.note($0.id)?.part }) { notes.append(Texts.fromNextCall) }

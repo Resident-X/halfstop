@@ -6,8 +6,6 @@ struct LightState: Equatable, Sendable, Codable {
     /// Nothing if it was never known.
     var setting: LightSetting?
 
-    var givesLight: Bool { isOn && (setting?.brightness ?? 0) > 0 }
-
     /// Whether this is the light's part, as the user kept it or as a call gives it. Leaves out what is only remembered, as
     /// the colour of a light that gives white.
     func shows(_ part: LightState?) -> Bool {

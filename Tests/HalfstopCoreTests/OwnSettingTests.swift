@@ -253,6 +253,58 @@ import Testing
         #expect(try setting(bench).notes.first == "B stays off.")
     }
 
+    // DEC-LIGHTS-BORROWED-FOR-CALL: the same for a light that a call switched off and that is to come on again.
+    @Test func aLightAboutToComeOnAgainIsKeptOn() throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2")
+        let bench = try Bench.controlling([one, two], settings: [warm, blue])
+        bench.app.perform(.keepForCalls)
+        bench.app.setSwitch(.light(two.id), on: true)
+        bench.wait(1000)
+        call(bench)
+        two.loses = { $0 == Wire.on }
+        endCall(bench)
+        #expect(!two.isOn)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes.allSatisfy { $0 != "B stays off." })
+        two.loses = { _ in false }
+        bench.wait(5000)
+        call(bench)
+        #expect(look(two) == .colour(brightness: 25, hue: 240, strength: 80))
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8: during a call, and until its lights return, what counts is the light as the panel shows it, not
+    // as it was before.
+    @Test func keepingWhatACallHasLit() throws {
+        let one = SimulatedLight("1"), two = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([one, two], settings: [warm, blue])
+        call(bench)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes == ["This counts from your next call."])
+        bench.cameras.use(false)
+        bench.wait(1000)
+        bench.app.setSwitch(.light(two.id), on: false)
+        bench.app.perform(.keepForCalls)
+        #expect(try setting(bench).notes.first == "B stays off.")
+        bench.wait(12_000)
+        #expect(!one.isOn && !two.isOn)
+        call(bench)
+        #expect(look(one) == default_ && look(two) == nil)
+    }
+
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light kept at 0% is never switched on for a call, as it could blink at its last level.
+    @Test func aLightKeptAtNothingIsNotSwitchedOn() throws {
+        let one = SimulatedLight("1", isOn: true), two = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([one, two], settings: [warm, LightSetting(brightness: 0)])
+        bench.app.perform(.keepForCalls)
+        bench.app.change(two.brightnessControl, to: 90)
+        bench.app.setSwitch(.light(two.id), on: false)
+        bench.wait(1000)
+        let before = bench.bytes(to: two).count
+        call(bench)
+        #expect(!bench.bytes(to: two).dropFirst(before).contains(Wire.on))
+        #expect(!two.isOn && one.brightness == 20)
+    }
+
     // MARK: The panel
 
     // REQ-CALL-LIGHTS-ON.C8: a setting can be kept only if a light in reach gives light that is known, and if that changes
