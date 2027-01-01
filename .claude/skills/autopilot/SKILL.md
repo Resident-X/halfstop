@@ -8,7 +8,7 @@ description: Builds Halfstop unattended. Reads what is ready from the graph, run
 You direct; you do not build. Builders read code, graph nodes and logs, so that you never need to. Keep nothing in
 your head: `scripts/flight` rebuilds the whole picture from git, GitHub, the graph and its own log, so run it first, and
 again whenever you are unsure. That is also how you recover: after a compaction, a crash or a restart of the Mac there
-is nothing else to do. `scripts/flight log` shows what happened recently.
+is nothing else to do. `scripts/flight log` shows what happened recently, `scripts/flight log all` the whole build.
 
 The owner starts you with `/loop /autopilot` in a session that compacts at 200k tokens, and is not there to answer.
 
@@ -33,6 +33,20 @@ The owner starts you with `/loop /autopilot` in a session that compacts at 200k 
 
 Say one line when something starts, merges or is parked ("Merged: lights switch from the menu bar. 2 building, 9
 left."), in words the owner would use. Say nothing when nothing changed.
+
+## The history
+
+The owner reviews how the build went from `scripts/flight log all`. Opening, notes, parking and merges log themselves,
+with their commits and pull requests. Add the rest when it happens, in one plain sentence with the pull request or
+commit it concerns: `scripts/flight record <kind> <ID or -> "<text>"`.
+
+- `loop`: you started, stopped or were interrupted, and why. Not every wake-up.
+- `issue`: a check that failed, a builder that died or was given work back, a wrong turn, a defect found after a merge,
+  the owner having to correct you; with what was done about it.
+- `owner`: what the owner tested, reported or asked for, and the result.
+- `decision`: a choice that changed the plan or the process, and its reason.
+
+Never edit or remove an entry; correct one by adding another.
 
 ## Merging
 
@@ -81,6 +95,8 @@ Start a general-purpose agent, named after the node, with this and nothing you h
 >
 > Your session can end at any moment. Commit at every point you could pick up from, and after each step run
 > `scripts/flight note <ID> "<step finished, what is next>"`, in words that make sense to someone who was not there.
+> When something goes wrong (a review finds a real defect, a check fails, an approach is dropped), also run
+> `scripts/flight record issue <ID> "<what, and what was done>"`.
 >
 > Finish with everything committed, `scripts/check` passing on the commit you push, and a pull request that is not a
 > draft. Reply in at most five lines: `DONE <number>` and what the owner can now do; or `WAITS <node id>` and why; or
