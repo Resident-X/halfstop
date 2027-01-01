@@ -2,11 +2,11 @@ id: SOL-CALL-TRIAL-GUIDE.C2
 type: criterion
 title: Noticing the end of the call is tested, not assumed
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
-  For each way of observing tried, on each of the two cameras, the owner leaves the call while the guide observes, and the guide records whether the end of the call was noticed within the configured time, and by which sign. A sign that already reported the end during the call does not count. After the guide stops observing, it checks that the other application really released the camera; if it did not, the step is repeated and not counted. Out of scope: returning any light to its earlier setting when a call ends.
+  For each way of observing tried, on each of the two cameras, the owner leaves the call while the guide observes, and the guide records whether the end of the call was noticed within the configured time of the owner saying that they have left, and by which sign. The signs are the two that the system offers: that the camera is running at all, which the guide reads only while it is not itself using the camera, and that another application is using the camera. The end is noticed by a sign when it reports the end within that time and goes on reporting it until the time is up. A sign that already reported the end before the owner was asked to leave does not count. After the guide stops observing, it checks that the other application really released the camera within the configured time; if it did not, the guide says so, and the step is repeated and not counted. A step in which the guide received no pictures is not counted either. Out of scope: returning any light to its earlier setting when a call ends.
 links:
   - target: SOL-CALL-TRIAL-GUIDE
     type: criterion-of
