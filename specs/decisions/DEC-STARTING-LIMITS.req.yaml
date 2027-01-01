@@ -20,7 +20,7 @@ text: |
   - sleep, and quitting, each held back for the lights for at most 1.5 seconds
 
   After login:
-  - available within 30 seconds of the desktop appearing, if the user has chosen it
+  - available within 30 seconds of the desktop appearing, if the user has chosen it. Only a real login shows this, so it is judged by the owner and no simulated test claims it
 
   The look:
   - face against background, and shadow ratio, within a quarter of a stop of the approved look

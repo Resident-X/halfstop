@@ -15,7 +15,7 @@ text: |
   - The application also tells the system not to open it again after login by itself, which macOS does for applications that were open at logout. Otherwise an application the user never chose would open. This holds for a simulated run too.
 
   The offer:
-  - The panel offers it once: when there is a light, no search is open, and the switch is off. It does not offer it while the system waits for approval.
+  - The panel offers it once: when there is a light, the user has finished adding lights, and the switch is off. Adding goes on while Bluetooth is off, though nothing is then searched. It does not offer it while the system waits for approval.
   - It stays until the user accepts, declines or uses the switch. Closing the panel is no answer. Accepting counts as an answer also if the system then refuses, because the panel says what to do beside the switch.
   - Only the fact that the user has answered is kept in the settings file.
 

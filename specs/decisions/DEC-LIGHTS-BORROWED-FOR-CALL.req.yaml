@@ -22,7 +22,7 @@ text: |
   - A light shown as off is kept as off, also when it was never set, and stays off on calls. If it is on when a call starts, it is switched off and returns at the end.
   - A light that cannot be reached when the user keeps the setting, or that is on with a setting that is not known, keeps the part it had. If it had none, it takes the default light setting, as a light added later does. The panel names every light that stays off or takes the default.
   - A setting can be kept only while at least one light in reach is on, above 0 percent, with its setting known.
-  - The default comfort limit is applied to each light by itself when a call lights it, in white and in colour. What the user kept is not changed by it.
+  - The default comfort limit is applied to each light by itself when a call lights it, in white and in colour. What the user kept is not changed by it. So a light that shows its part as a call gives it, held to the limit, counts as unchanged: keeping again leaves its part as it was.
   - A call goes on with the setting it began with, also for a light that is lost and found or reached late. Keeping a setting or returning to the default counts from the next call, changes no light, and is not setting a light by hand.
 
   During a call:
