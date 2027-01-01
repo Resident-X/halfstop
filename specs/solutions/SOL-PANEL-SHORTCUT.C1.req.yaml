@@ -6,13 +6,13 @@ version: 1
 measurement_type: binary
 verification: demonstration
 text: |
-  Register Control-Shift-Command-L while the application runs, and have it open and close the panel. In a run of the built, sandboxed application with simulated lights, a person who uses only the keyboard, with the Mac's keyboard navigation turned on, and with another application in front in full-screen mode:
+  Register Control-Shift-Command-L while the application runs, and have it open and close the panel. In a run of the built, sandboxed application with simulated lights, one added and one found but not added, a person who uses only the keyboard, with the Mac's keyboard navigation turned on, and with another application in front in full-screen mode:
   - presses the shortcut, sees the panel open, and switches a light without clicking first
   - presses the shortcut again, sees the panel close, and goes on typing in the other application, which is as it was
   - opens the panel once more, types part of a name for a light that was found, closes the panel with Escape, opens it again and finds the name as typed
   Then, using the mouse once, the person opens the panel with a click and closes it with the shortcut.
   No question for a permission appears.
-  Shown by a hands-on check, recorded with what was done and seen.
+  Shown by a hands-on check, recorded with what was done and seen. It also supplies what the keyboard criterion of SOL-FIRST-LIGHT-APP still lacks.
   Out of scope: changing the shortcut or switching it off, and use by ear with the screen reader.
 links:
   - target: SOL-PANEL-SHORTCUT
