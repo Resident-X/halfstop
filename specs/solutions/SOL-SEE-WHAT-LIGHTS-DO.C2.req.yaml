@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C2
+type: criterion
+title: A measurement that cannot be trusted is refused
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the face cannot be found, the user moves or leaves the picture, the light in the room changes, part of the face is too bright for the camera, the camera gives no picture, or a light is lost or does not answer, the measurement ends, no result is shown or kept, and the window says why in plain words, what to do, and offers to try again. Small movements of someone who sits still do not end it. A face that cannot be seen only because the lights are off in a dark room is not taken for an absent one.
+  Out of scope: finding out who is in the picture. With several faces, the largest one counts.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

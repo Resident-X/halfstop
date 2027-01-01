@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C8
+type: criterion
+title: It can be tried and tested without lights or a camera
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  A simulated run shows the whole measurement with simulated lights, a simulated room and a simulated camera, including a declined permission, and never touches the real camera or asks for its permission. The simulated room goes through the same reading of the picture as the real camera, gives the same answer every run, and can be used by later work that approves and holds a look. Finding the eyes is shown on a face drawn by computer, lit from the front and from either side, in all ten skin tones.
+  Out of scope: a simulated run that looks like a real room.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

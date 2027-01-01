@@ -1,0 +1,53 @@
+id: DEC-MEASURING-GIVES-WAY
+type: decision
+category: tactical
+title: A measurement borrows the lights and gives way to a call, in a window of its own
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  The user measures the lights in a window of its own, which they open from the panel. The measurement borrows the lights as a call does, and gives way to everything else.
+
+  - Each light is noted as it was, and the note is kept before the first command. However the measurement ends, also by a crash, sleep, quitting or the loss of a light, the light goes back to that as after a call. A light that the user sets by hand meanwhile is theirs, and ends the measurement.
+  - A light that is on with a setting that is not known cannot be put back. The window says so beforehand. It is left at the default light setting.
+  - A measurement cannot be started while a selected camera or the camera to be measured is in use, nor during a call. If one of them comes into use by another application, the measurement ends at once and lets go of the camera. If a call begins, the lights go straight to the call setting, and after the call to what they were before the measurement.
+  - The camera's being in use is not taken for a call while the application itself uses it, nor for 2 seconds afterwards, unless the system says that another application uses it too.
+  - Closing the window ends the measurement. Closing the panel does not.
+  - The camera permission is asked for only when the user presses the button that starts the measurement, below the text that says why. The camera runs only from then until the measurement ends, and the window and the panel say so meanwhile.
+rationale: |
+  ## Context
+  The panel closes as soon as anything else is clicked, and also when macOS asks for a permission, so it cannot hold something that takes half a minute (DEC-MENU-BAR-PRESENCE). Lights that stay changed after a measurement, or a call that starts while the lights are still being cycled, would be worse than no measurement.
+
+  DEC-LIGHTS-BORROWED-FOR-CALL already has a way to note a light and give it back once, which outlives a crash and a light out of reach. A second way beside it could disagree with it about what a light was like before.
+
+  ## What is not known
+  Whether macOS says in time that another application has started to use the camera while this one uses it was seen only during looks in a call (DEC-CAMERA-OBSERVATION). If it does not, a call is noticed at the latest about 3 seconds after the measurement ends, which is within half a minute.
+
+  ## Trade-offs
+  A light switched on by the call while the measurement ends goes to the call setting without returning first, so nobody sees it change twice.
+
+  ## Reversibility
+  Cheap. Nothing is kept that an earlier version would not understand.
+options_considered:
+  - option: A window of its own, lights borrowed as for a call, and a call ends the measurement
+    reason_rejected: ""
+  - option: Measure in the panel
+    reason_rejected: The panel closes at the first click elsewhere and when macOS asks for the permission
+  - option: Finish the measurement before the call gets its lights
+    reason_rejected: The user would start the call in lights that come and go
+  - option: Note the lights in a way of its own
+    reason_rejected: Two notes about one light could disagree after a crash or a call
+chosen: A window of its own, lights borrowed as for a call, and a call ends the measurement
+links:
+  - target: REQ-LOOK-LIGHT-RESPONSE.C3
+    type: addresses
+  - target: OBL-LEAST-ACCESS.C1
+    type: addresses
+  - target: OBL-CAMERA-PRIVACY.C3
+    type: addresses
+  - target: REQ-CALL-LIGHTS-RETURN.C3
+    type: addresses
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term

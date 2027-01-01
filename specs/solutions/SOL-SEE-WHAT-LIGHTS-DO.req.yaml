@@ -1,0 +1,73 @@
+id: SOL-SEE-WHAT-LIGHTS-DO
+type: deliverable
+category: solution
+title: See what each light does to your face
+status: active
+version: 1
+text: |
+  The user opens a window from the panel, sits as on a call and presses one button, and within half a minute sees for each light which side of their face it lights and how strongly. It is for the new owner who cannot say what each light is for, and for anyone whose desk has changed. It is the first work that uses the camera's picture, and later work calibrates and holds the look on top of it.
+
+  Where it goes:
+  - The library has the rules, each without input, output or clock: what a picture says about the face and the background, which pictures are taken, what each light does, and how a measurement begins and ends. Pictures reach the library only as the brightness of their parts.
+  - The camera's picture comes in through an interface of its own, beside the one that says which cameras are in use. Only one file of the application starts a camera and finds the face, and only a normal run creates it.
+  - The lights are noted and given back by the same rules as after a call.
+  - The measurement has a window of its own. The panel has the button for it in the part about the lights.
+  - The simulated room stands beside the simulated lights and cameras, for tests and for a simulated run, and takes what each light does from what the simulated lights really give. Later work uses the same room.
+  - The help and the README say what it is for, and what the camera is used for.
+links:
+  - target: TSK-LIGHT-RESPONSE.C1
+    type: derives-from
+  - target: TSK-LIGHT-RESPONSE.C2
+    type: derives-from
+  - target: TSK-LIGHT-RESPONSE.C3
+    type: derives-from
+  - target: REQ-LOOK-LIGHT-RESPONSE.C1
+    type: targets
+  - target: REQ-LOOK-LIGHT-RESPONSE.C2
+    type: targets
+  - target: REQ-LOOK-LIGHT-RESPONSE.C3
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C1
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C2
+    type: targets
+  - target: OBL-CAMERA-PRIVACY.C3
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C1
+    type: targets
+  - target: REQ-PERMISSION-DECLINED.C2
+    type: targets
+  - target: OBL-LEAST-ACCESS.C1
+    type: targets
+  - target: DEC-RESPONSE-FROM-ONE-ROOM
+    type: justified-by
+  - target: DEC-MEASURING-GIVES-WAY
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-LOOK-APART-FROM-RESPONSE
+    type: justified-by
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: depends-on

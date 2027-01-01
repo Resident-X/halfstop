@@ -1,0 +1,56 @@
+id: DEC-RESPONSE-FROM-ONE-ROOM
+type: decision
+category: tactical
+title: What a light does is found by explaining all pictures with one steady room
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  What a light does is worked out from ordinary camera pictures, without setting anything on the camera. The application takes a picture with each light on by itself at two levels, with all lights on together at the start and the end, and with all lights off. It then looks for one steady room, and one contribution of each light, that together explain all the pictures. How much the camera brightened or darkened each picture by itself is found along with them.
+
+  - Brightness is compared in linear light, in the upper and lower part of each side of the face and in parts of the background. The background takes part because it shows what the camera did by itself.
+  - The parts of the face are placed by the eyes, which stay where they are in the picture when the light changes. The outline of a face does not: it changed by up to a fifth with the side the light came from.
+  - The result of a light is its share of the light on each side of the user's own face, with all lights on at the measuring level. The side is the user's own left or right, not the picture's.
+  - Pictures that one steady room cannot explain are refused, as are a face that is gone or has moved. What the pictures explain but cannot settle is said to be unknown and is not guessed.
+  - A result is held in memory until the next measurement or until the application ends. Calibration decides what is kept.
+rationale: |
+  ## Context
+  Cameras adjust their exposure by themselves, and DEC-NO-CAMERA-CONTROL-NEEDED rules out setting it. So no two pictures can be compared directly: a light that is switched on can leave the face as bright as before and make the wall darker.
+
+  ## What was tried
+  The method was calculated on made-up rooms with full, partial and no automatic exposure, 50 rooms with noise each. The largest errors in a light's share were:
+  - two lights on different sides, or a third behind the user: 0.02 to 0.03, and 0.05 to 0.07 with more noise than is expected
+  - one light alone, or two in the same place: 0.05 to 0.08, and up to 0.15 with more noise
+  - a camera that alters contrast a little: 0.04 to 0.05
+
+  Three things follow. The level at half is needed, as without it two lights in the same place cannot be told apart. How far the exposure may have moved has to be judged by how far the parts of the picture moved apart, as otherwise a light that does nothing looks uncertain or strong. A light that brightens every part of the picture alike cannot be told from no light at all.
+
+  Eyes were found in a face drawn by computer, in all ten tones of the Monk Skin Tone scale and with light from the front and from either side, and moved by less than a twentieth of the distance between them.
+
+  ## What is not known
+  No real camera and no real light was used. If a light is not half as bright at half its level, one light alone is measured wrongly by up to 0.2. Cameras that brighten faces only, or follow the user by moving the picture, have not been tried. The owner's trial settles this, and a fault found there is mended under DEL-MAINTENANCE.
+
+  ## Trade-offs
+  The lights change for some 10 to 25 seconds. A single light is measured less well than several.
+
+  ## Reversibility
+  Cheap. Nothing that a user keeps depends on it until calibration.
+options_considered:
+  - option: Explain all pictures with one steady room and one contribution of each light
+    reason_rejected: ""
+  - option: Compare the picture with a light on with the picture without it
+    reason_rejected: The camera's own exposure hides the difference, or turns it round
+  - option: Hold or read the camera's exposure
+    reason_rejected: DEC-NO-CAMERA-CONTROL-NEEDED rules out setting it, and not every camera tells it
+  - option: Show only which side a light favours
+    reason_rejected: The user also needs to know how strong it is, and so does calibration
+chosen: Explain all pictures with one steady room and one contribution of each light
+links:
+  - target: REQ-LOOK-LIGHT-RESPONSE.C1
+    type: addresses
+  - target: REQ-LOOK-LIGHT-RESPONSE.C2
+    type: addresses
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term
+  - target: DEF-AMBIENT-LIGHT
+    type: uses-term
