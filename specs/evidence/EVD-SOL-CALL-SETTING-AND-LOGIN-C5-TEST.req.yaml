@@ -1,0 +1,19 @@
+id: EVD-SOL-CALL-SETTING-AND-LOGIN-C5-TEST
+type: evidence
+title: test evidence for SOL-CALL-SETTING-AND-LOGIN.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T15:17:09.947324Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/OwnSettingTests.swift::settingsFromBeforeOwnSettingsAreRead,eachLightTakesItsPart
+    - Tests/HalfstopCoreTests/LoginTests.swift::settingsFromBeforeTheOfferAreRead,whatTheSystemDoesNotDoIsSaid
+    - Tests/HalfstopCoreTests/KeepingTests.swift::aSimulatedRunHasItsOwnLoginItems
+  artifact_version: 6a8086de555737dcfc664b63e70866ae91e78e5b
+attested_by: crun-6859c570a8dd3dfa
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN.C5
+    type: satisfies

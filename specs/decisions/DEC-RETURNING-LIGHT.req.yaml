@@ -17,7 +17,7 @@ text: |
   - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile.
 
   While the lights are on for a call:
-  - A light the call has lit, and one still to be lit, takes the call setting, switched on.
+  - A light the call has lit, and one still to be lit, takes the call setting: switched on, or off if the user keeps it off for calls.
   - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost: on again, if it was on and comes back switched off. This too is tried until the light confirms it, also if the light is lost once more meanwhile. A light that was added during the call counts as set by hand. Switching all lights sets a light that is away by hand too.
   - If automatic lighting has been switched off, the rules for outside a call apply.
   - When the call lights a light with an unconfirmed switch, it notes that switch as how the light was, and the switch ends.

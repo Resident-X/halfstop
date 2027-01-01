@@ -24,7 +24,7 @@ light is off when it comes back, it stays off. It takes the values shown when yo
 
 Halfstop switches a light that comes back in these cases:
 
-- A call needs it. Halfstop switches it on.
+- A call needs it. Halfstop switches it on, or off if you [kept it off for calls](#one-light-stays-off-on-a-call).
 - You switched it in Halfstop just as it was lost. Halfstop switches it as you did.
 - You set or added it yourself during a call that is still going. Halfstop switches it on or off, as you left it.
 
@@ -61,17 +61,68 @@ goes on looking. If you weren't and have no light yet, click **Add a Light**.
 Your lights normally come on within 2 seconds of the camera.
 
 1. Check that the light bulb is in the menu bar. Halfstop has to be running. If you open it during a call, it turns the
-   lights on then.
+   lights on then. It can also [open after login](#halfstop-doesnt-open-after-login).
 2. Click the light bulb and check that **Turn on lights for calls** is on.
 3. Click **Cameras** and check that the camera you use is selected.
 4. Check that the call app shows your picture. Halfstop follows the camera, so a call without video doesn't count.
 5. Look for a message under the light's name. A light that Halfstop can't reach comes on once it is found.
+6. Check that the panel doesn't say that the light [stays off](#one-light-stays-off-on-a-call).
 
 Halfstop also leaves a light alone for the rest of the call in these cases:
 
 - You added the light during the call. It joins in from the next one.
 - You switched **All Lights** during the call. This counts for a light that is greyed out too.
 - You were setting the light just as the call started.
+
+## I want another light on calls
+
+1. Set your lights as you like them.
+2. Click **Keep for Calls**.
+
+Each light then takes its own part of that setting on your calls: on or off, brightness, and white or colour. If you
+click it during a call, it counts from the next one. After a call, your lights still go back to how they were before it.
+
+To return to 30% and daylight white for all lights, click **Use the Default**.
+
+## My lights are dimmer on a call than I set them
+
+Halfstop turns no light on above 30% for a call, so that it doesn't dazzle you. A light that you kept at 60% comes on at
+30%. A light that you kept at 20% comes on at 20%. Halfstop remembers what you set and changes only what the call gets.
+
+If you want more light during a call, raise the brightness in the panel. That lasts until the call ends.
+
+## One light stays off on a call
+
+The light was off, or at 0%, when you clicked **Keep for Calls**. The panel then says that it stays off.
+
+1. Switch the light on and raise its brightness.
+2. Set your other lights as you want them on calls.
+3. Click **Keep for Calls** again.
+
+You can also switch the light on by hand during a call.
+
+## I can't click "Keep for Calls"
+
+- All your lights are off or at 0%. Switch at least one on.
+- The light says "Not set". Move one of its sliders first.
+- Halfstop can't reach any of your lights. Look for a message under their names.
+- Calls already use what the panel shows, so there is nothing to keep.
+
+When you click **Keep for Calls**, a light that is out of reach keeps the part it had. So does a light that is on and
+says "Not set". If such a light had no part yet, it uses the default setting.
+
+## Halfstop doesn't open after login
+
+Halfstop opens after login only if you choose it. It offers this once, after you add a light.
+
+1. Move Halfstop to the Applications folder and open it there.
+2. Click the light bulb and switch on **Open after login**.
+3. If a message appears under the switch, do what it says. macOS has the last word, under **Login Items** in System
+   Settings.
+
+To end it, switch **Open after login** off.
+
+This opens Halfstop only when you log in. If you quit it, open it again yourself.
 
 ## My lights stayed on after a call, or went back late
 
@@ -124,6 +175,7 @@ cameras has seen a built-in and an external camera start and stop. These haven't
 - a call with a real light
 - a real light that comes back after it had no power, was out of range or your Mac slept
 - sleep, quitting or shutting down during a real call
+- a real login with **Open after login** switched on
 - an iPhone used as a camera, and cameras that are made by an app
 
 ## A slider says "Not set"

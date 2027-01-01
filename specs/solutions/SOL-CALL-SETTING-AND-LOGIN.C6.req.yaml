@@ -5,8 +5,8 @@ status: active
 version: 1
 measurement_type: binary
 verification: demonstration
-text: |-
-  Shown on the built application on a real Mac: with the choice made and the camera permission not granted, the owner logs out and in, starts nothing, and the lights take the owner's own setting when a camera comes into use and return afterwards. With the choice switched off, the application does not open after login. What was run and seen is recorded as hardware-tested.
+text: |
+  Shown on the built application on a real Mac: with the choice made and the camera permission not granted, the owner logs out and in, starts nothing, the application is there within the configured time, and the lights take the owner's own setting when a camera comes into use and return afterwards. With the choice switched off, the application does not open after login, also when it was open at logout and macOS opens windows again. What was run and seen is recorded as hardware-tested.
   Out of scope: older versions of macOS than the one it is shown on.
 links:
   - target: SOL-CALL-SETTING-AND-LOGIN

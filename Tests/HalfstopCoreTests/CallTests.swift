@@ -1267,7 +1267,7 @@ import Testing
     @Test func aPretendedCall() throws {
         let light = SimulatedLight("1"), clock = SimulatedClock(), cameras = SimulatedCameras([.builtIn])
         let app = LightController(
-            radio: SimulatedRadio([light], scheduler: clock), cameras: cameras, scheduler: clock,
+            radio: SimulatedRadio([light], scheduler: clock), cameras: cameras, login: SimulatedLoginItem(), scheduler: clock,
             store: MemoryStore(try Settings(lights: [ManagedLight(id: light.id, name: "A")]).bytes()), isSimulated: true,
             pretendCall: { cameras.use(!cameras.list[0].isInUse) })
         #expect(app.panel.calls?.pretendCall?.title == Texts.startPretendCall)

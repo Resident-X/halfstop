@@ -60,6 +60,8 @@ enum Simulation: String, CaseIterable {
         SimulatedRadio(Self.lights(), scheduler: scheduler, access: access, delays: .lifelike)
     }
 
+    @MainActor func login() -> any LoginItem { SimulatedLoginItem() }
+
     @MainActor func store(in folder: URL = SettingsFile.folder) -> any SettingsStore {
         switch self {
         case .ready: SettingsFile(name: "simulated-settings.json", folder: folder)

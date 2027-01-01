@@ -781,6 +781,75 @@ import Testing
         #expect(!light.isOn)
     }
 
+    /// The first of two lights is kept off for calls, and is on or off when one starts. The second is lit.
+    private func keptOff(wasOn: Bool) throws -> (Bench, SimulatedLight) {
+        let (bench, light, _) = try pair(false, true)
+        bench.app.perform(.keepForCalls)
+        if wasOn { bench.app.setSwitch(.light(light.id), on: true) }
+        bench.wait(1000)
+        #expect(light.isOn == wasOn)
+        bench.forget()
+        return (bench, light)
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8, REQ-CALL-LIGHTS-RETURN.C1, DEC-RETURNING-LIGHT: a light that the user keeps off for calls is
+    // lost during one: before the call has reached it, before it has heard that it is to be off, or after. Found again, on
+    // or off, it is off for the rest of the call and is never sent "on". Once the call ends it is as it was before, also if
+    // it is away at that moment. One that the call had not reached is as it was when it was found.
+    @Test(arguments: [(true, 0), (true, 600), (true, 2000), (false, 2000)], [(true, false), (false, false), (true, true), (false, true)])
+    func aLightKeptOffIsLostDuringACall(light before: (isOn: Bool, lostAfter: Int),
+                                        back: (isOn: Bool, afterCall: Bool)) throws {
+        let (bench, light) = try keptOff(wasOn: before.isOn)
+        light.loses = before.lostAfter == 600 ? { $0 == Wire.off } : nil
+        bench.cameras.use()
+        bench.wait(before.lostAfter)
+        #expect(light.isOn == (before.isOn && before.lostAfter < 2000))
+        lose(bench, light)
+        light.loses = nil
+        if !back.afterCall {
+            bringBack(bench, light, isOn: back.isOn)
+            #expect(isInReach(bench, light) && !light.isOn && bench.row(light)?.power.isOn == false)
+            bench.wait(20_000)
+            #expect(!light.isOn && !bench.commands(to: light).contains(Wire.on))
+        }
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        if back.afterCall { bringBack(bench, light, isOn: back.isOn) }
+        #expect(light.isOn == (before.lostAfter == 0 ? back.isOn : before.isOn))
+    }
+
+    // REQ-CALL-LIGHTS-ON.C8, DEC-RETURNING-LIGHT: a light kept off for calls was on when it was lost and is back in a call.
+    // The user sets its warmth before it has confirmed that it is off. That does not switch it on again.
+    @Test func aLightKeptOffIsSetBeforeItIsConfirmedOff() throws {
+        let (bench, light) = try keptOff(wasOn: true)
+        lose(bench, light)
+        bench.cameras.use()
+        bench.wait(100)
+        light.isOn = true
+        bench.radio.move(light, inRange: true)
+        bench.radio.delays.answering = 0.3
+        while light.isOn { bench.wait(1) }
+        bench.app.change(light.warmthControl, to: 3000)
+        bench.wait(5000)
+        #expect(!light.isOn && !bench.commands(to: light).contains(Wire.on))
+    }
+
+    // REQ-LIGHT-RECONNECT.C2, DEC-RETURNING-LIGHT: a light kept off for calls that the user has switched on during one is
+    // theirs: it comes on again after a loss, and is as it was once the call ends.
+    @Test(arguments: [true, false]) func aLightKeptOffAndSwitchedOnDuringACall(wasOn: Bool) throws {
+        let (bench, light) = try keptOff(wasOn: wasOn)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setSwitch(.light(light.id), on: true)
+        bench.wait(500)
+        lose(bench, light)
+        bringBack(bench, light, isOn: false)
+        #expect(light.isOn)
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(light.isOn == wasOn)
+    }
+
     // DEC-RETURNING-LIGHT: moving a control without a rest holds up neither the light coming on again nor the values.
     @Test func draggingWhileALightIsToComeOnAgain() throws {
         let (bench, light, _) = try pair(true, true)

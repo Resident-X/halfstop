@@ -1,0 +1,55 @@
+id: DEC-OPEN-AFTER-LOGIN
+type: decision
+category: operational
+title: The application opens after login only if the user chose it
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  Halfstop opens after login only if the user chose it, through the system's own list of login items.
+
+  - The system's list is the only record of the choice. The settings file does not repeat it. The panel shows what the system says, asked again when the application opens, each time the panel opens, and after each change made in the panel.
+  - After the user switches it on or off, the panel shows what the system then says, not what was asked for or whether an error came back.
+  - If the system refuses to switch it on, waits for the user's approval, or the user switched it off in System Settings, the switch shows off and the panel says what to do. If it refuses to switch it off, the switch stays on and the panel says where to do it. Where System Settings is the answer, a button opens the right page. A refusal is remembered until the application is quit or the switch goes on, so that the advice is still there when the user comes back to the panel. Before the user has tried, an application the system does not know is plainly off.
+  - The switch is there as soon as there is a light, and without one while it is on.
+  - The application also tells the system not to open it again after login by itself, which macOS does for applications that were open at logout. Otherwise an application the user never chose would open. This holds for a simulated run too.
+
+  The offer:
+  - The panel offers it once: when there is a light, the user has finished adding lights, and the switch is off. Adding goes on while Bluetooth is off, though nothing is then searched. It does not offer it while the system waits for approval.
+  - It stays until the user accepts, declines or uses the switch. Closing the panel is no answer. Accepting counts as an answer also if the system then refuses, because the panel says what to do beside the switch.
+  - Only the fact that the user has answered is kept in the settings file.
+
+  A simulated run has its own list in memory and never changes the system's.
+rationale: |
+  ## Context
+  The lights can follow a call only while the application runs. Somebody who does not think about lighting will not start it before every call. But an application that puts itself among the login items without asking takes something that belongs to the user, and macOS tells them so.
+
+  macOS keeps the list of login items and lets the user change it in System Settings at any time. It can also hold back an item until the user approves it. From its documentation: an application that was open at logout may be opened again after the next login, unless it asks not to be.
+
+  ## Trade-offs
+  A kept copy of the choice would show an answer sooner, and would be wrong as soon as the user changes the list in System Settings.
+
+  The offer stands in the panel and sends no message. A user who never opens the panel after adding a light does not see it. They add the light in the panel, so they see it then. It stands beside the switch that it is about. With several lights on a small screen that can be below the part of the panel that shows at first. That is accepted, because the offer stays until it is answered, and the texts above it are kept short.
+
+  Keeping macOS from opening it again means that a user who leaves it open, and has not chosen this, has to start it after a restart. That is what "until the user chooses it" means.
+
+  ## Reversibility
+  Cheap. The user can change it at any time, in the panel and in System Settings.
+
+  ## Consequences
+  The system accepts an application only from a place it trusts. If it refuses, the panel asks the user to move the application to the Applications folder. Whether it opens after a real login can only be shown on a real Mac, by the owner.
+options_considered:
+  - option: Ask the system to open it, offer that once, and show what the system's list says
+    reason_rejected: ""
+  - option: Open after login from the start, and let the user switch it off
+    reason_rejected: It takes a place among the login items that the user did not give
+  - option: Keep the choice in the settings file and bring the system's list into line with it
+    reason_rejected: It would undo what the user changed in System Settings
+  - option: Only name System Settings in the help, and offer nothing
+    reason_rejected: Nobody who does not think about lighting would find it, and the lights would not follow the first call of the day
+chosen: Ask the system to open it, offer that once, and show what the system's list says
+links:
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C1
+    type: addresses
+  - target: REQ-AVAILABLE-AFTER-LOGIN.C2
+    type: addresses
