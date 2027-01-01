@@ -6,15 +6,33 @@ import Testing
     private let colour = LightSetting(brightness: 60, kelvin: 3000, tint: 5, hue: 120, strength: 80, mode: .colour)
     private func all(_ kind: ControlID.Kind) -> ControlID { ControlID(.all, kind) }
 
+    // DEC-FIRST-SUPPORTED-LIGHTS: the end of the tint that says Green makes the light greener, and the other more magenta.
+    // A real light takes 100 as its greenest and 0 as its most magenta.
+    @Test func theGreenEndOfTheTintIsGreenOnTheLight() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], settings: [LightSetting(brightness: 20, kelvin: 5600)])
+        let tint = try #require(bench.slider(light.tintControl))
+        #expect(tint.lowEnd == "Green" && tint.highEnd == "Magenta")
+        bench.app.change(light.tintControl, to: tint.range.lowerBound)
+        bench.wait(60)
+        #expect(bench.slider(light.tintControl)?.valueText == "50 green")
+        #expect(bench.bytes(to: light).last == [0x78, 0x87, 4, 20, 56, 100, 0, 0xB3])
+        bench.app.change(light.tintControl, to: tint.range.upperBound)
+        bench.wait(60)
+        #expect(bench.slider(light.tintControl)?.valueText == "50 magenta")
+        #expect(bench.bytes(to: light).last == [0x78, 0x87, 4, 20, 56, 0, 0, 0x4F])
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C2: tint, colour and strength, across the whole range, reach the light as the bytes it
     // understands. 255 and 256 degrees show which of the two bytes of the colour comes first.
+    // There is time for a question between two values.
     @Test func everyTintAndColourIsSentExactly() throws {
         let light = SimulatedLight("1", isOn: true)
         let bench = try Bench.controlling([light], settings: [LightSetting(brightness: 7, kelvin: 2500)])
         var expected: [[UInt8]] = []
         func change(_ control: ControlID, to value: Double, sends bytes: [UInt8]) {
             bench.app.change(control, to: value)
-            bench.wait(60)
+            bench.wait(120)
             expected.append(bytes)
         }
         #expect(bench.slider(light.tintControl)?.range == -50...50)
@@ -23,7 +41,7 @@ import Testing
         change(light.tintControl, to: 99, sends: Wire.white(7, 2500, tint: 50))
 
         bench.app.choose(.light(light.id), .colour)
-        bench.wait(60)
+        bench.wait(120)
         expected.append(Wire.colour(7, 30, 50))
         #expect(bench.slider(light.hueControl)?.range == 0...359 && bench.slider(light.strengthControl)?.range == 0...100)
         for hue in 0...359 { change(light.hueControl, to: Double(hue), sends: Wire.colour(7, hue, 50)) }
@@ -33,7 +51,7 @@ import Testing
         change(light.strengthControl, to: -1, sends: Wire.colour(7, 359, 0))
         change(light.strengthControl, to: 101, sends: Wire.colour(7, 359, 100))
         change(light.brightnessControl, to: 100, sends: Wire.colour(100, 359, 100))
-        #expect(bench.bytes(to: light) == expected)
+        #expect(bench.commands(to: light) == expected)
         #expect(expected.contains([0x78, 0x86, 4, 0xFF, 0, 50, 7, 0x3A]) && expected.contains([0x78, 0x86, 4, 0, 1, 50, 7, 0x3C]))
         #expect(light.notUnderstood == 0)
     }
@@ -86,13 +104,13 @@ import Testing
         #expect(bench.sent.isEmpty)
         bench.app.setSwitch(.light(light.id), on: true)
         bench.wait(500)
-        #expect(bench.bytes(to: light) == [Wire.on, Wire.colour(30, 300, 70)])
+        #expect(bench.commands(to: light) == [Wire.on, Wire.colour(30, 300, 70)])
         bench.app.setSwitch(.light(light.id), on: false)
         bench.app.choose(.light(light.id), .white)
         bench.wait(500)
         bench.app.setSwitch(.light(light.id), on: true)
         bench.wait(500)
-        #expect(bench.bytes(to: light).suffix(3) == [Wire.off, Wire.on, Wire.white(30, 5600, tint: -20)])
+        #expect(bench.commands(to: light).suffix(3) == [Wire.off, Wire.on, Wire.white(30, 5600, tint: -20)])
         #expect(light.outputsWhileOff == 0)
     }
 

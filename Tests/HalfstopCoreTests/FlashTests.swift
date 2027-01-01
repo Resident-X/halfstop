@@ -47,9 +47,9 @@ import Testing
             #expect(light.isOn == isOn, "after \(moment) ms")
             #expect(light.isConnected == (ending == .adding), "after \(moment) ms")
             #expect(hasQuit == (ending == .quitting))
-            let commands = light.received.count
+            bench.forget()
             bench.wait(5000)
-            #expect(light.received.count == commands, "after \(moment) ms")
+            #expect(!bench.hasSentCommands, "after \(moment) ms")
         }
     }
 
@@ -115,6 +115,25 @@ import Testing
         bench.wait(1000)
         #expect(light.isOn == !isOn)
         #expect(bench.row(light)?.power.isOn == !isOn)
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: a switch while a slow light is still being put back goes out at once. The light is not first
+    // switched to how it was before the flash.
+    @Test(arguments: [true, false]) func aSwitchDoesNotWaitForPuttingBack(wasOn: Bool) throws {
+        let light = SimulatedLight("1", isOn: wasOn)
+        let bench = try Bench.adding([light])
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.radio.delays.answering = 0.5
+        bench.app.perform(.add(light.id))
+        bench.wait(200)
+        #expect(light.isOn == wasOn)
+        bench.forget()
+        bench.app.setSwitch(.light(light.id), on: !wasOn)
+        bench.wait(100)
+        #expect(light.isOn == !wasOn)
+        bench.wait(5000)
+        #expect(powers(bench).allSatisfy { $0.on == !wasOn } && light.isOn == !wasOn)
     }
 
     // DEC-LIGHTS-LEFT-AS-FOUND: a light lost in the middle is put back, and the user told unless it says so in time. It

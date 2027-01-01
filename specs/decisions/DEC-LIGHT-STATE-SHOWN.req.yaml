@@ -1,0 +1,42 @@
+id: DEC-LIGHT-STATE-SHOWN
+type: decision
+category: operational
+title: A light is shown as reachable only while it answers, and what it cannot confirm is said once
+status: active
+version: 1
+decided_by: delegate of the owner
+text: |
+  What the panel shows for a light tells the user how far it can be trusted.
+
+  - A light counts as reachable only while it answers. While the panel is open, and when the computer wakes, each light is asked regularly whether it is on. One that does not answer within the configured time is shown as out of reach, and its connection is made anew.
+  - A light that is out of reach says so, shows its last values greyed, and cannot be set by itself.
+  - Whether a light is on is confirmed by the light. After every switch the light is asked, and the switch is repeated until the light says the same. If that takes longer than a moment, the light says that it has not confirmed yet.
+  - Brightness, white and colour are never confirmed by the supported lights. One quiet line for the whole panel says so. The single controls carry no mark.
+  - The menu bar icon and notifications say nothing about lost lights.
+rationale: |
+  ## Context
+  The supported lights answer only the question whether they are on. Everything else is known from what was last sent. The published notes of the NeewerLite project also report lights of this maker that stay connected after long use and no longer react, until the connection is made anew. A light in that state looks fine and does nothing when the call starts.
+
+  ## Trade-offs
+  A mark on every brightness and colour control would be exact and always there, so nobody would read it. One line says the same once.
+
+  Nothing is asked regularly while the panel is closed, so a silent light is noticed only when the panel opens or something is sent to it. The user sees no state at that time, and the lights and the Mac are left in peace.
+
+  ## Reversibility
+  Cheap. The intervals are configuration and the words are text.
+
+  ## Consequences
+  No battery level is shown, as no supported light is known to report one: the published protocol notes name none. A light that does report one would show it beside its name.
+options_considered:
+  - option: Ask each light regularly while the panel is open, and say once that only on and off are confirmed
+    reason_rejected: ""
+  - option: Trust the connection as long as the computer reports it
+    reason_rejected: A light can stay connected and no longer react, and would be shown as working
+  - option: Mark every unconfirmed control
+    reason_rejected: The mark would never go away on the supported lights and crowds the panel
+chosen: Ask each light regularly while the panel is open, and say once that only on and off are confirmed
+links:
+  - target: REQ-LIGHT-STATUS.C1
+    type: addresses
+  - target: REQ-LIGHT-STATUS.C2
+    type: addresses

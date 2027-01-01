@@ -1,0 +1,21 @@
+id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C2
+type: criterion
+title: A light can be removed and is then left alone
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Offer one quiet action for each light that removes it, after a confirmation in the panel that names the light and says that it stays as it is. Use the existing step that lets go of a light. With simulated lights and injected time, tests show:
+  - nothing changed when the user does not confirm
+  - nothing more sent to a removed light from the confirmation on, whatever state it is in: for example reachable, away, being moved, lit for a call, owed its return, or with a switch not confirmed
+  - the connection to the light let go, so that another owner can use it, and not made again when the light comes back into reach
+  - the light still removed after a restart
+  - the other lights, the proportion between them and a running call unaffected
+  - a removed light found and added again like any new light, with nothing remembered of its name, values, proportion, switches or call
+  - the panel as before the first light was added once the last light is removed
+  - every new control, and the confirmation, naming its light for the screen reader in plain words
+  Out of scope: renaming a light, and another person adding a removed real light in their own copy, which needs people with real lights.
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED
+    type: criterion-of

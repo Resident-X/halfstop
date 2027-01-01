@@ -1,0 +1,20 @@
+id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
+type: criterion
+title: The panel says what a light has not confirmed
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Show the user which settings a light has confirmed and which were only sent. With simulated lights and injected time, tests show:
+  - every light that takes longer than a moment to confirm a switch saying that it has not confirmed yet, whether it was switched by itself or with all lights
+  - a light that confirms at once never saying so
+  - the words going as soon as the light confirms, or is shown as out of reach
+  - after a newer switch, the words standing for the newer one only, and an older answer not ending them
+  - one quiet line for the whole panel saying that brightness and colour are not confirmed by the lights, shown only while at least one light can be reached, and no mark on any single control
+  - nothing in the panel appearing, disappearing or shifting for this reason while the user is moving a control
+  - the words given to the screen reader with the name of their light
+  Out of scope: repeating a switch until it is confirmed, which the work on returning lights holds, and confirming brightness, white or colour, which the supported lights cannot report.
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED
+    type: criterion-of

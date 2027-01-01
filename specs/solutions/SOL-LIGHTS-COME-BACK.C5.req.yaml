@@ -1,0 +1,20 @@
+id: SOL-LIGHTS-COME-BACK.C5
+type: criterion
+title: The help says how lights come back
+status: active
+version: 1
+measurement_type: binary
+verification: inspection
+text: |-
+  Reading them in review shows that the README, the help and the picture of the panel say how lights come back, in the words shown on screen, so that someone on a call who knows nothing about lighting, Bluetooth or the source code can use it:
+  - what it means when a light is shown as out of reach, and what the user can check
+  - that lights come back by themselves, and what a light takes when it does
+  - that a light that is off stays off, unless it was switched in the application meanwhile or a call needs it
+  - that switching all lights also counts for a light that is away, until the application quits
+  - no sentence left that contradicts any of this
+  - what has not been tried on real lights, said as such
+  - the README still under 450 words, and the picture made with simulated lights
+  Out of scope: what a light has confirmed, how to remove one, and trying any of this on real lights, which the task's own criteria hold.
+links:
+  - target: SOL-LIGHTS-COME-BACK
+    type: criterion-of

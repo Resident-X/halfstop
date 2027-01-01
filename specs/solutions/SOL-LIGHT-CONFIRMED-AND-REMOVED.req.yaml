@@ -1,0 +1,67 @@
+id: SOL-LIGHT-CONFIRMED-AND-REMOVED
+type: deliverable
+category: solution
+title: The panel says what a light has confirmed, and a light can be removed
+status: active
+version: 1
+text: |-
+  The user can tell what a light has confirmed from what was only sent. A light the user no longer wants can be removed and is then left alone.
+
+  Placement: no second way to send is added. The panel shows what the one way of switching a light already knows about its confirmation. Letting go of a removed light is the existing step that lets go of a light nobody wants.
+links:
+  - target: TSK-FULL-LIGHT-CONTROL.C3
+    type: derives-from
+  - target: REQ-LIGHT-STATUS.C2
+    type: targets
+  - target: REQ-LIGHT-REMOVE.C1
+    type: targets
+  - target: DEC-LIGHT-STATE-SHOWN
+    type: justified-by
+  - target: DEC-LIGHTS-LEFT-AS-FOUND
+    type: justified-by
+  - target: DEC-WHITE-OR-COLOUR
+    type: justified-by
+  - target: DEC-FIRST-SUPPORTED-LIGHTS
+    type: justified-by
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: SOL-LIGHTS-COME-BACK
+    type: depends-on
+design_question_answers:
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
+    class: new-condition
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
+    class: whole-set
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C1
+    class: served-statement
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C2
+    class: existing-capability
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C3
+    class: consumer-intent
+  - answered_by: SOL-LIGHT-CONFIRMED-AND-REMOVED.C3
+    class: consumer-self-sufficiency
+interfaces: []
+locus:
+  - marking: existing
+    ref: Sources/HalfstopCore/LightLink.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/LightController.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/PanelState.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Limits.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Texts.swift
+  - marking: existing
+    ref: Sources/HalfstopCore/Simulation.swift
+  - marking: existing
+    ref: Sources/Halfstop/PanelView.swift
+  - marking: existing
+    ref: Sources/Halfstop/PanelPicture.swift
+  - marking: existing
+    ref: README.md
+  - marking: existing
+    ref: docs/HELP.md
+plan_provenance:
+  approved_plan_id: PLAN-TSK-FULL-LIGHT-CONTROL-2
+  target: TSK-FULL-LIGHT-CONTROL

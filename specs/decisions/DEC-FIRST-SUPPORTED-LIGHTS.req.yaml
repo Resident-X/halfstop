@@ -3,13 +3,15 @@ type: decision
 category: tactical
 title: The first supported lights are the Neewer TL97C family
 status: active
-version: 1
+version: 2
 decided_by: recorded from discussion with the owner
 text: |
   The application first supports the Neewer TL97C family of lights. Support for other lights may be added without changing any requirement.
 rationale: |
   ## Context
-  Two lights of the TL97C-2 model held simultaneous connections for eight minutes in a test. Changes of power, brightness, warmth, tint and colour were confirmed by camera. Only power and the model can be read back from the light. The lights' built-in effects have not been tested, and it is not known whether the lights report a battery level.
+  Two lights of the TL97C-2 model held simultaneous connections for eight minutes in a test. Changes of power, brightness, warmth, tint and colour were confirmed by camera, but not which way the tint went. Only power and the model can be read back from the light. The lights' built-in effects have not been tested, and it is not known whether the lights report a battery level.
+
+  Finding, on a real TL97C-2 on 2027-01-01: the light counts tint from 0 for the most magenta to 100 for the most green. The application had sent it the other way round, and the owner saw the light turn greener at the Magenta end and redder at the Green end. The notes of the NeewerLite project give 0 as green, for another model, and Neewer-Bridge names no direction. What the real light did counts, so the direction is not to be turned round on the strength of those notes.
 
   ## Trade-offs
   Starting with one tested family gives a working application sooner, at the cost of excluding other lights at first.
