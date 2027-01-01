@@ -33,6 +33,9 @@
         /// Not sent yet.
         var power: Bool?
         var white: White?
+        /// The light has been asked since the order was first sent in full. As trying again sends the same, whatever it
+        /// answers from then on may confirm the order.
+        var isAsked = false
 
         var isSent: Bool { power == nil && white == nil }
     }
@@ -204,7 +207,9 @@
     }
 
     func received(_ bytes: [UInt8]) {
-        guard phase == .joined, answerCounts, let on = LightProtocol.powerAnswer(bytes) else { return }
+        guard phase == .joined, let on = LightProtocol.powerAnswer(bytes) else { return }
+        let confirmsLate = order?.isAsked == true && order?.setting.isOn == on
+        guard answerCounts || confirmsLate else { return }
         // An order that the light contradicts is sent again in its time.
         if order == nil || order?.setting.isOn == on { askAgain?.cancel() }
         let wasReachable = isReachable
@@ -220,6 +225,7 @@
         case nil:
             if let order, order.setting.isOn == on {
                 self.order = nil
+                nextQuestion = false
                 order.done()
             }
             endFirstQuestion()
@@ -295,6 +301,7 @@
         } else if nextQuestion, order?.isSent != false {  // a light must not confirm what it was not sent
             nextQuestion = false
             answerCounts = true
+            order?.isAsked = true
             bytes = LightProtocol.askPower
             askAgain?.cancel()
             askAgain = scheduler.after(order == nil ? Limits.askingAgain : Limits.tryingAgain) { [weak self] in

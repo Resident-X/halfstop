@@ -402,6 +402,18 @@ import Testing
         #expect(light.brightness == 55 && light.kelvin == 3200)
     }
 
+    // REQ-CALL-LIGHTS-RETURN.C1: what the user sets just after a dark light was lit, which has not said yet that it is
+    // on, is sent, before the white of the call as after it.
+    @Test(arguments: [90, 130]) func whatTheUserSetsJustAfterALightIsLitIsSent(at: Int) throws {
+        let (bench, _, light) = try pair()
+        bench.cameras.use()
+        bench.wait(at)
+        #expect(bench.bytes(to: light).last == (at == 90 ? Wire.on : Self.callWhite))
+        bench.app.change(light.brightnessControl, to: 45)
+        bench.wait(1000)
+        #expect(light.isOn && light.brightness == 45)
+    }
+
     // REQ-CALL-LIGHTS-RETURN.C1: a light that the user sets while the command to switch it off still waits stays on.
     @Test func aLightSetJustBeforeItIsSwitchedOff() throws {
         let light = SimulatedLight("1")
@@ -610,6 +622,49 @@ import Testing
         bench.wait(100)
         bench.radio.move(light, inRange: true)
         bench.wait(3000)
+        #expect(light.brightness == 80 && light.kelvin == 3200)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1, .C5: lights that always answer later than they are tried again confirm all the same,
+    // whichever try the answer belongs to. Nothing more is sent to them then, and quitting does not wait its full time.
+    @Test(arguments: [0.45, 0.9], [true, false])
+    func lightsThatAnswerSlowlyAreDone(answering: Double, quits: Bool) throws {
+        let (bench, on, off) = try pair()
+        bench.radio.delays.answering = answering
+        bench.cameras.use()
+        bench.wait(3000)
+        #expect(on.brightness == 30 && off.isOn)
+        bench.forget()
+        bench.wait(5000)
+        #expect(bench.sent.isEmpty)
+        var isDone = false
+        if quits {
+            bench.app.prepareToQuit { isDone = true }
+            bench.wait(1200)
+        } else {
+            bench.cameras.use(false)
+            bench.wait(11_200)
+        }
+        #expect(isDone == quits)
+        #expect(on.isOn && on.brightness == 80 && !off.isOn)
+        #expect(bench.bytes(to: off).last == Wire.off)  // its answer came while it was being tried again
+        bench.forget()
+        bench.wait(5000)
+        #expect(bench.sent.isEmpty)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: an answer to a question from before the return, arriving while its commands still wait,
+    // does not confirm it.
+    @Test func anOlderAnswerConfirmsNoReturn() throws {
+        let (bench, light, _) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.cameras.use(false)
+        bench.app.panelClosed()
+        bench.radio.delays.answering = 0.03
+        bench.wait(9_980)
+        bench.app.panelOpened()
+        bench.wait(2000)
         #expect(light.brightness == 80 && light.kelvin == 3200)
     }
 
