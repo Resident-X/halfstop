@@ -12,7 +12,14 @@ code() {
     set -- "$@" -Xswiftc -F -Xswiftc "$tools/Frameworks" -Xlinker -F -Xlinker "$tools/Frameworks" \
       -Xlinker -rpath -Xlinker "$tools/Frameworks" -Xlinker -rpath -Xlinker "$tools/usr/lib"
   fi
-  swift test "$@"
+  # The application, and the trial that is deleted once its question is answered.
+  tested=1
+  for package in . trial; do
+    [ -e "$package/Package.swift" ] || continue
+    [ "$tested" = 2 ] || tested=0
+    swift test --package-path "$package" "$@" || tested=2
+  done
+  return "$tested"
 }
 [ "${1:-}" = test ] && { shift; code "$@"; exit; }
 
@@ -33,7 +40,7 @@ graph() { ./engine/staircase build ./specs && ./engine/staircase validate ./spec
 steps="privacy"
 step privacy scripts/public-clean tree &
 if [ -x engine/staircase ]; then steps="$steps graph"; step graph graph & fi
-if [ -e Package.swift ]; then steps="$steps code"; step code code & fi
+if [ -e Package.swift ] || [ -e trial/Package.swift ]; then steps="$steps code"; step code code & fi
 wait
 
 failed=0
