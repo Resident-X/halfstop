@@ -115,6 +115,26 @@ import Testing
         #expect(single.panel.all == nil)
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C1: lights that differ, and then a lit one that is lost: only those in reach count.
+    @Test func allLightsCountsThoseInReach() throws {
+        let lit = SimulatedLight("1", isOn: true), dark = SimulatedLight("2")
+        let bench = try Bench.controlling([lit, dark], white: [low, high])
+        let all = ControlID(.all, .brightness)
+        #expect(bench.slider(all)?.valueText == "Mixed, 41%")
+        #expect(bench.panel.all?.power.isOn == true)
+
+        bench.radio.move(lit, inRange: false)
+        bench.wait(0)
+        #expect(bench.slider(all)?.valueText == "61%")
+        #expect(bench.panel.all?.power.isOn == false && bench.panel.all?.power.isEnabled == true)
+        #expect(bench.row(lit)?.sliders.contains(where: \.isEnabled) == false)
+        #expect(bench.slider(all)?.isEnabled == true && bench.slider(dark.warmthControl)?.isEnabled == true)
+
+        bench.radio.move(dark, inRange: false)
+        bench.wait(0)
+        #expect(bench.panel.all?.power.isEnabled == false && bench.slider(all)?.isEnabled == false)
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C1: a drag keeps the spacing, and the value the user ends on always arrives.
     @Test func aDragKeepsTheSpacingAndSendsTheLastValue() throws {
         let light = SimulatedLight("1", isOn: true)
@@ -415,6 +435,7 @@ import Testing
         #expect(rows.map(\.power.spokenValue) == ["On", "On", "Off"])
         let sliders = rows.flatMap(\.sliders)
         #expect(sliders.map(\.spokenName) == ["All Lights, brightness", "A, brightness", "A, warmth", "B, brightness", "B, warmth"])
+        #expect(sliders[2].lowEnd == "Warm" && sliders[2].highEnd == "Cool")
         #expect(sliders.map(\.spokenValue) == ["Mixed, 20 percent on average", "20 percent", "4000 kelvin", "Not set", "Not set"])
 
         let adding = try Bench.adding([new])
