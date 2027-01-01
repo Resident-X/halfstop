@@ -3,15 +3,25 @@ type: deliverable
 category: solution
 title: The owner's findings settle how a camera is observed during a call
 status: active
-version: 1
+version: 2
 text: |
   What the owner found when they ran the guide on real calls is recorded, the decision on how a camera is observed is made from it, and the guide is deleted.
 
-  This waits for the owner and nobody else can do it: it needs their real calls, a second device, both cameras and a light in a dim room. The finished guide does not answer the questions of the task. Its tests are simulated.
+  The source is the owner's kept result, halfstop-call-trial.json in the shared git directory. It is finished. It stays outside the repository, is never changed or copied into it, and is named in the repository only as the owner's finished result. Nothing is recorded from an unfinished or a simulated result.
 
-  Start by reading halfstop-call-trial.json in the shared git directory. If the file is missing, or does not say that the result is finished, stop and ask the owner to run scripts/call-trial. Nothing is recorded from an unfinished result.
+  How it is recorded:
+  - The decision on camera observation is amended in place and holds the whole record: the findings for each camera, what was not shown, the option chosen by the rule, and what the later work that observes a camera has to respect. Its rule and its description of the test stay as they were fixed before the test.
+  - Evidence for the task points to that decision, by demonstration for the three findings and by inspection for the choice. Each demonstration is labelled hardware-tested.
+  - A time of 0.0 seconds is recorded as "already noticed when the owner said that they had left", because the guide never counts below zero. It is not a measured delay.
+  - A sign that the result does not list is recorded as not having shown the end, without a cause, because the result cannot tell why.
+  - The call application is recorded only for the steps where the result gives it.
+  - The owner's answer on colour is the finding. The measured numbers stand beside it as explanation, with what they do not show.
 
-  If the result is that the look cannot be held during a call, or that skin colour could not be held in a dim room, the requirement concerned is reconsidered in the same change, before any work that holds the look is sliced.
+  Every statement elsewhere that this makes untrue is corrected in the same change: that the question is open, that colour in a dim room is untested, that the work which holds the look waits for this trial, and that the owner has still to run the guide. The finished guide's own nodes stay as history. The work that holds the look is linked to the decision, so that whoever slices it meets the limits.
+
+  If the result is that the look cannot be held during a call, or that skin colour could not be held in a dim room, the requirement concerned is reconsidered in the same change, before any work that holds the look is sliced. Otherwise it is kept as it is.
+
+  Placement: graph changes and a deletion, in trial/, scripts/call-trial and scripts/check. Nothing of the guide is moved into the application, because the work that holds the look designs its own observing. The application, the README and the help page do not change, because nothing that a user sees changes.
 links:
   - target: TSK-CALL-OBSERVATION-TRIAL.C1
     type: derives-from
@@ -26,4 +36,8 @@ links:
   - target: DEC-CAMERA-OBSERVATION
     type: justified-by
   - target: DEF-CALL
+    type: uses-term
+  - target: DEC-NO-CAMERA-CONTROL-NEEDED
+    type: justified-by
+  - target: DEF-CAMERA-IN-USE
     type: uses-term
