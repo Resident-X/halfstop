@@ -11,9 +11,10 @@ can also set their brightness, white and colour by hand.
 
 Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
-Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
+Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26, colour included.
 
-**Not tried yet:** a call with real lights, tint and colour on real lights, the original TL97C, and macOS 14 and 15.
+**Not tried yet:** a call with real lights, tint since its direction was corrected, the original TL97C, and macOS 14
+and 15.
 
 Halfstop isn't connected with Neewer.
 

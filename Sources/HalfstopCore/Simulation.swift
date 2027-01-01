@@ -80,7 +80,7 @@
         case (0x81, [2]): isOn = false
         case (0x85, []): return answersPower ? LightProtocol.frame(0x02, [isOn ? 1 : 2]) : nil
         case (0x87, let white) where white.count == 4 && white[0] <= 100 && (25...85).contains(white[1]) && white[2] <= 100:
-            show(.white(brightness: Int(white[0]), kelvin: Int(white[1]) * 100, tint: Int(white[2]) - 50))
+            show(.white(brightness: Int(white[0]), kelvin: Int(white[1]) * 100, tint: 50 - Int(white[2])))
         case (0x86, let colour) where colour.count == 4 && colour[1] <= 1 && colour[2] <= 100 && colour[3] <= 100:
             let hue = Int(colour[0]) + Int(colour[1]) * 256
             guard hue <= 360 else { notUnderstood += 1; break }

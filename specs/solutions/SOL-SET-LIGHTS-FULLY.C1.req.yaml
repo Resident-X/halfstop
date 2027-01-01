@@ -2,7 +2,7 @@ id: SOL-SET-LIGHTS-FULLY.C1
 type: criterion
 title: Tint and colour reach the light
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |-
@@ -12,7 +12,7 @@ text: |-
   - the first change on a light the application has never set filling in the rest with the configured defaults, shown at once
   - a light that is off sent none of it, keeping every change, and taking what is shown when it is switched on
   - the last value of a drag always sent, also when the panel is closed or the application quits
-  Out of scope: effects, and how tint and colour look on a real light, which was confirmed by camera for this model before.
+  Out of scope: effects, and how tint and colour look on a real light, which needs a person with a real light.
 links:
   - target: SOL-SET-LIGHTS-FULLY
     type: criterion-of

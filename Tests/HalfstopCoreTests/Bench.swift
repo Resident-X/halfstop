@@ -89,14 +89,14 @@ extension SimulatedLight {
     }
 }
 
-/// What the lights were seen to accept in the owner's test, written out rather than taken from the code under test.
+/// What the lights were seen to accept in the owner's tests, tint from magenta at 0 to green at 100 included, written out rather than taken from the code under test.
 enum Wire {
     static let on: [UInt8] = [0x78, 0x81, 0x01, 0x01, 0xFB]
     static let off: [UInt8] = [0x78, 0x81, 0x01, 0x02, 0xFC]
     static let question: [UInt8] = [0x78, 0x85, 0x00, 0xFD]
     static func white(_ brightness: Int, _ kelvin: Int, tint: Int = 0) -> [UInt8] {
-        let sum = 0x78 + 0x87 + 4 + brightness + kelvin / 100 + tint + 50
-        return [0x78, 0x87, 4, UInt8(brightness), UInt8(kelvin / 100), UInt8(tint + 50), 0, UInt8(sum % 256)]
+        let sum = 0x78 + 0x87 + 4 + brightness + kelvin / 100 + 50 - tint
+        return [0x78, 0x87, 4, UInt8(brightness), UInt8(kelvin / 100), UInt8(50 - tint), 0, UInt8(sum % 256)]
     }
     static func colour(_ brightness: Int, _ hue: Int, _ strength: Int) -> [UInt8] {
         let sum = 0x78 + 0x86 + 4 + hue & 0xFF + hue >> 8 + strength + brightness

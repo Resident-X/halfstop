@@ -6,6 +6,23 @@ import Testing
     private let colour = LightSetting(brightness: 60, kelvin: 3000, tint: 5, hue: 120, strength: 80, mode: .colour)
     private func all(_ kind: ControlID.Kind) -> ControlID { ControlID(.all, kind) }
 
+    // DEC-FIRST-SUPPORTED-LIGHTS: the end of the tint that says Green makes the light greener, and the other more magenta.
+    // A real light takes 100 as its greenest and 0 as its most magenta.
+    @Test func theGreenEndOfTheTintIsGreenOnTheLight() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.controlling([light], settings: [LightSetting(brightness: 20, kelvin: 5600)])
+        let tint = try #require(bench.slider(light.tintControl))
+        #expect(tint.lowEnd == "Green" && tint.highEnd == "Magenta")
+        bench.app.change(light.tintControl, to: tint.range.lowerBound)
+        bench.wait(60)
+        #expect(bench.slider(light.tintControl)?.valueText == "50 green")
+        #expect(bench.bytes(to: light).last == [0x78, 0x87, 4, 20, 56, 100, 0, 0xB3])
+        bench.app.change(light.tintControl, to: tint.range.upperBound)
+        bench.wait(60)
+        #expect(bench.slider(light.tintControl)?.valueText == "50 magenta")
+        #expect(bench.bytes(to: light).last == [0x78, 0x87, 4, 20, 56, 0, 0, 0x4F])
+    }
+
     // REQ-LIGHT-MANUAL-CONTROL.C2: tint, colour and strength, across the whole range, reach the light as the bytes it
     // understands. 255 and 256 degrees show which of the two bytes of the colour comes first.
     @Test func everyTintAndColourIsSentExactly() throws {

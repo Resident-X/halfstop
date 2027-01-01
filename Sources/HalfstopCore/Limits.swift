@@ -23,7 +23,8 @@ public enum Limits {
     /// The warmth the lights offer, and its steps (Neewer-Bridge).
     public static let kelvin = 2500...8500
     public static let kelvinStep = 100
-    /// From green to magenta, with 0 for neither (NeewerLite and Neewer-Bridge).
+    /// From green to magenta, with 0 for neither (NeewerLite and Neewer-Bridge). `LightProtocol` says which way the light
+    /// counts.
     public static let tint = -50...50
     /// The colour in degrees around the rainbow. The lights also take 360, which is the same red as 0 (NeewerLite).
     public static let hue = 0...359
