@@ -106,8 +106,8 @@
 
     public func panelOpened() {
         guard !isPanelOpen, !isQuitting else { return }
+        readCameras()  // first, as a camera that is gone keeps its place only while the panel is open
         isPanelOpen = true
-        readCameras()
         radioChanged()
         for light in lights { links[light.id]?.askPower() }
         publish()
@@ -281,13 +281,16 @@
         }
     }
 
+    /// The lights that a change to a control acts on: those that can be reached, and one that was lost while its own
+    /// control is dragged, as its value is kept.
+    private func lights(under control: ControlID) -> [ManagedLight] {
+        if drags[control] != nil, case .light(let id) = control.target { return lights.filter { $0.id == id } }
+        return reachable(control.target)
+    }
+
     /// Keeps a value and hands it to the lights it is for, filling in the half that has never been set.
     private func set(_ control: ControlID, _ value: Double, send: (LightLink, White) -> Void) {
-        var targets = reachable(control.target)
-        if targets.isEmpty, drags[control] != nil, case .light(let id) = control.target {
-            targets = lights.filter { $0.id == id }  // lost in the middle of a drag: the value is kept
-        }
-        for target in targets {
+        for target in lights(under: control) {
             guard let index = lights.firstIndex(where: { $0.id == target.id }), let link = links[target.id] else { continue }
             let known = lights[index].white
             let white = switch control.kind {
@@ -393,8 +396,9 @@
         for light in lights where isHeld(light.id) { setByHand(light.id) }
     }
 
+    /// A control that is held holds the lights that a change to it would act on.
     private func isHeld(_ id: LightID) -> Bool {
-        drags.keys.contains { $0.target == .all || $0.target == .light(id) }
+        drags.keys.contains { lights(under: $0).contains { $0.id == id } }
     }
 
     /// Whatever changes is saved at once, which is before any light is commanded.

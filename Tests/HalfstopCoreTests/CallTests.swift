@@ -591,6 +591,57 @@ import Testing
         #expect(bench.bytes(to: light) == [Wire.question])
     }
 
+    enum Ending: CaseIterable { case holdPasses, sleep, quit }
+
+    // REQ-CALL-LIGHTS-RETURN.C1, .C5: the control for all lights, held when a call ends, or when the computer sleeps or the
+    // application quits after it, does not hold a light that is away. That one still returns when it is found.
+    @Test(arguments: Ending.allCases) func holdingAllLightsHoldsNoneThatIsAway(ending: Ending) throws {
+        let (bench, here, away) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.radio.move(away, inRange: false)
+        bench.cameras.use(false)
+        bench.wait(ending == .holdPasses ? 1000 : 11_000)
+        bench.app.beginDrag(ControlID(.all, .brightness))
+        switch ending {
+        case .holdPasses: bench.wait(10_000)
+        case .sleep: bench.app.prepareToSleep {}
+        case .quit: bench.app.prepareToQuit {}
+        }
+        bench.app.endDrag(ControlID(.all, .brightness))
+        #expect(here.brightness == (ending == .holdPasses ? 30 : 80))
+        let after = ending == .quit ? try reopen(bench, [here, away], [.builtIn]) : bench
+        if ending == .sleep { bench.app.woke() }
+        bench.radio.move(away, inRange: true)
+        after.wait(3000)
+        #expect(after.bytes(to: away).contains(Wire.off))
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: a light that is found again while the user holds its control, or the one for all lights,
+    // is neither lit again nor returned under their hand.
+    @Test(arguments: [(isOwn: true, isOwed: false), (false, false), (false, true)])
+    func aLightFoundUnderTheUsersHandIsTheirs(held: (isOwn: Bool, isOwed: Bool)) throws {
+        let (bench, _, light) = try pair()
+        let control = held.isOwn ? light.brightnessControl : ControlID(.all, .brightness)
+        bench.cameras.use()
+        bench.wait(1000)
+        if !held.isOwed { bench.app.beginDrag(control) }
+        bench.radio.move(light, inRange: false)
+        bench.wait(100)
+        if held.isOwed {
+            bench.cameras.use(false)
+            bench.wait(11_000)
+            bench.app.beginDrag(control)
+        }
+        bench.forget()
+        bench.radio.move(light, inRange: true)
+        bench.wait(2000)
+        bench.app.endDrag(control)
+        bench.wait(2000)
+        #expect(bench.row(light)?.power.isEnabled == true)
+        #expect(bench.bytes(to: light).allSatisfy { $0 == Wire.question })
+    }
+
     // REQ-CALL-LIGHTS-RETURN.C1: a call that starts while a light is still returning lights it, and keeps the older note.
     @Test func aCallThatStartsDuringAReturn() throws {
         let light = SimulatedLight("1")
@@ -765,6 +816,22 @@ import Testing
         #expect(count == 3)
         back.wait(1400)
         #expect(count == 4)
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C5: a light that is lost while it is waited for is not waited for any longer.
+    @Test(arguments: [Leaving.sleep, .quit]) func leavingDoesNotWaitForALightJustLost(leaving: Leaving) throws {
+        let light = SimulatedLight("1")
+        let bench = try Bench.controlling([light])
+        bench.cameras.use()
+        bench.wait(1000)
+        light.answersPower = false
+        var isDone = false
+        leave(bench, leaving) { isDone = true }
+        bench.wait(200)
+        #expect(!isDone)
+        bench.radio.move(light, inRange: false)
+        bench.wait(100)
+        #expect(isDone)
     }
 
     // REQ-CALL-LIGHTS-RETURN.C5: a control being held is let go first. During the call the light returns, in the hold it
@@ -958,6 +1025,17 @@ import Testing
         #expect(try calls().onForCall != nil)
         bench.app.setSwitch(.light(light.id), on: false)
         #expect(try calls().onForCall == nil)
+    }
+
+    // REQ-CALL-LIGHTS-ON.C2: a camera that went unnoticed while the panel was closed is not listed when it opens.
+    @Test func aCameraGoneUnnoticedIsNotListed() throws {
+        let bench = try Bench.controlling([SimulatedLight("1")])
+        bench.app.setAutomatic(false)
+        bench.app.panelClosed()
+        bench.cameras.announces = false
+        bench.cameras.list.removeFirst()
+        bench.app.panelOpened()
+        #expect(bench.panel.calls?.cameras.map(\.name) == ["External"])
     }
 
     // AGENTS.md, Public-clean: neither a camera's identity nor its name is in what a log or a message would print.
