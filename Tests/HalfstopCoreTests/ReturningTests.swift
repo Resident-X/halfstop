@@ -828,7 +828,8 @@ import Testing
         light.isOn = true
         bench.radio.move(light, inRange: true)
         bench.radio.delays.answering = 0.3
-        while light.isOn { bench.wait(1) }
+        for _ in 1...3000 where light.isOn { bench.wait(1) }
+        #expect(!light.isOn)
         bench.app.change(light.warmthControl, to: 3000)
         bench.wait(5000)
         #expect(!light.isOn && !bench.commands(to: light).contains(Wire.on))
