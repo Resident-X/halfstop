@@ -237,6 +237,22 @@ import Testing
         #expect(isInReach(bench, light) && !bench.hasSentCommands)
     }
 
+    // DEC-RETURNING-LIGHT: a light reached for the first time is sent only the question, also if Bluetooth went off and on
+    // again before that.
+    @Test func aLightNotReachedBeforeIsSentNothing() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench([light], added: [ManagedLight(id: light.id, name: "A", setting: low)],
+                              delays: .init(connecting: 0.5))
+        bench.app.panelOpened()
+        for access in [RadioAccess.off, .ready] {
+            bench.wait(100)
+            #expect(!isInReach(bench, light))
+            bench.radio.change(to: access)
+        }
+        bench.wait(3000)
+        #expect(isInReach(bench, light) && !bench.hasSentCommands)
+    }
+
     // DEC-RETURNING-LIGHT: a light found while the user moves the warmth for all lights takes the warmth they are at.
     @Test func aLightFoundDuringADragJoinsIt() throws {
         let (bench, light, _) = try pair(true, true)
@@ -325,7 +341,7 @@ import Testing
         #expect(bench.commands(to: light) == [Wire.on, lowWhite])
     }
 
-    enum Meanwhile: CaseIterable { case dimming, sleep, callNotReachingIt }
+    enum Meanwhile: CaseIterable { case dimming, sleep, callNotReachingIt, dimmingBeforeACallLightsIt }
 
     // DEC-RETURNING-LIGHT: nothing but its confirmation, a newer switch, a call that lights the light, or quitting ends a
     // switch.
@@ -347,6 +363,11 @@ import Testing
             bench.cameras.use(false)
             bench.wait(11_000)
             bench.radio.move(light, inRange: true)
+        case .dimmingBeforeACallLightsIt:
+            bench.radio.delays.answering = 0.3
+            bench.cameras.use()
+            bench.wait(100)
+            bench.app.change(light.brightnessControl, to: 45)
         }
         bench.wait(1000)
         #expect(light.isOn)
@@ -378,7 +399,7 @@ import Testing
     }
 
     // REQ-LIGHT-RECONNECT.C2: a value the user moves to while a switch is not confirmed reaches the light, and a repeated
-    // switch brings no older one back. Moving it without a rest does not hold up the switch.
+    // switch brings no older one back. Moving it without a rest holds up neither the switch nor the values.
     @Test func aValueChangedWhileASwitchIsNotConfirmed() throws {
         let (bench, light, _) = try pair(false, true)
         var misses = true
@@ -390,7 +411,7 @@ import Testing
             bench.wait(20)
             if value == 40 { misses = false }
         }
-        #expect(light.isOn)
+        #expect(light.isOn && light.brightness ?? 0 > 50)
         bench.app.endDrag(light.brightnessControl)
         bench.wait(2000)
         #expect(light.brightness == 60 && light.outputsWhileOff <= 20)
@@ -477,11 +498,8 @@ import Testing
 
     // MARK: Calls
 
-    enum Chosen: CaseIterable { case brightness, on, off }
-
-    // REQ-LIGHT-RECONNECT.C2, DEC-RETURNING-LIGHT: a light the user has set during the call, or added during it, takes what
-    // they chose: switched as they switched it, otherwise as it was when it was lost.
-    @Test(arguments: Chosen.allCases, [true, false]) func aLightSetDuringACallTakesTheUsersChoice(chosen: Chosen, isAdded: Bool) throws {
+    /// A light that is on, a second one, and a call that is running. The light is in it, or is added during it.
+    private func inCall(isAdded: Bool) throws -> (Bench, SimulatedLight) {
         let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2")
         let bench = try Bench([light, other], added: [ManagedLight(id: other.id, name: "B")]
             + (isAdded ? [] : [ManagedLight(id: light.id, name: "A", setting: low)]))
@@ -494,6 +512,15 @@ import Testing
             bench.app.perform(.add(light.id))
             bench.wait(500)
         }
+        return (bench, light)
+    }
+
+    enum Chosen: CaseIterable { case brightness, on, off }
+
+    // REQ-LIGHT-RECONNECT.C2, DEC-RETURNING-LIGHT: a light the user has set during the call, or added during it, takes what
+    // they chose: switched as they switched it, otherwise as it was when it was lost.
+    @Test(arguments: Chosen.allCases, [true, false]) func aLightSetDuringACallTakesTheUsersChoice(chosen: Chosen, isAdded: Bool) throws {
+        let (bench, light) = try inCall(isAdded: isAdded)
         bench.app.change(light.brightnessControl, to: 75)
         if chosen != .brightness { bench.app.setSwitch(.light(light.id), on: chosen == .on) }
         bench.wait(500)
@@ -504,23 +531,173 @@ import Testing
         #expect(bench.commands(to: light) == (chosen == .off ? [Wire.off] : [Wire.on, Wire.white(75, 5600)]))
     }
 
-    // DEC-RETURNING-LIGHT: this holds until the light confirms it, also if it is lost once more before that.
-    @Test func aLightSetDuringACallIsLostTwice() throws {
+    // DEC-RETURNING-LIGHT: this holds until the light confirms it, also if it is lost once more before that, and also for a
+    // light set after the camera stopped, until the call ends. The panel shows the light as it is to be.
+    @Test(arguments: [true, false]) func aLightSetDuringACallIsLostTwice(inHold: Bool) throws {
         let (bench, light, _) = try pair(true, true)
         bench.cameras.use()
         bench.wait(500)
+        if inHold { bench.cameras.use(false) }
         bench.app.change(light.brightnessControl, to: 75)
         bench.wait(100)
         light.loses = { $0 != Wire.question }
         for _ in 1...2 {
             lose(bench, light)
             bringBack(bench, light, isOn: false)
-            #expect(!light.isOn)
+            #expect(!light.isOn && bench.row(light)?.power.isOn == true)
         }
         lose(bench, light)
         light.loses = nil
         bringBack(bench, light, isOn: false)
         #expect(light.isOn && light.brightness == 75)
+    }
+
+    /// What ends the call for a light: the camera stops after the user set it in the call, or added it in the call, or
+    /// before they set it, or automatic lighting is switched off.
+    enum End: CaseIterable { case automaticOff, callOfAnAddedLight, hold }
+
+    // DEC-RETURNING-LIGHT: a light that is to be on again only because of the call is left as it is once the lights are no
+    // longer on for it, whether it is in reach by then or away. It is not switched by a later return either.
+    @Test(arguments: End.allCases, [true, false]) func whatWasToBeRestoredEndsWithTheCall(end: End, isAway: Bool) throws {
+        let (bench, light) = try inCall(isAdded: end == .callOfAnAddedLight)
+        if end == .hold { bench.cameras.use(false) }
+        bench.app.change(light.brightnessControl, to: 75)
+        bench.wait(200)
+        light.loses = { $0 == Wire.on }
+        lose(bench, light)
+        bench.forget()
+        bringBack(bench, light, isOn: false)
+        #expect(bench.commands(to: light).contains(Wire.on))
+        if isAway { lose(bench, light) }
+        switch end {
+        case .automaticOff: bench.app.setAutomatic(false)
+        case .callOfAnAddedLight, .hold:
+            bench.cameras.use(false)
+            bench.wait(11_000)
+        }
+        bench.wait(100)
+        light.loses = nil
+        bench.forget()
+        if isAway { bringBack(bench, light, isOn: false) }
+        bench.wait(3000)
+        #expect(isInReach(bench, light) && !light.isOn && bench.row(light)?.power.isOn == false)
+        lose(bench, light)
+        bringBack(bench, light, isOn: false)
+        #expect(!light.isOn && bench.commands(to: light).isEmpty)
+    }
+
+    // DEC-RETURNING-LIGHT: a light the call had lit comes back switched off, and the user dims it before it has confirmed
+    // that it is on again, at once or after it has missed that for a while, also if it is lost once more before. It comes
+    // on, as it was when it was first lost.
+    @Test(arguments: [0, 500], [true, false]) func aLitLightIsDimmedBeforeItIsBackOn(missing: Int, isLostAgain: Bool) throws {
+        let (bench, light, _) = try pair(true, true)
+        bench.cameras.use()
+        bench.wait(500)
+        lose(bench, light)
+        light.loses = { $0 == Wire.on }
+        if isLostAgain {
+            bringBack(bench, light, isOn: false)
+            bench.wait(200)  // it has just said once more that it is off
+            lose(bench, light)
+        }
+        if missing == 0 { light.loses = nil }
+        bench.forget()
+        light.isOn = false
+        bench.radio.move(light, inRange: true)
+        while !isInReach(bench, light) { bench.wait(1) }
+        bench.wait(missing)
+        bench.app.change(light.brightnessControl, to: 75)
+        light.loses = nil
+        bench.wait(1000)
+        #expect(light.isOn && light.brightness == 75 && !bench.commands(to: light).contains(Wire.off))
+        if missing == 0 { #expect(bench.commands(to: light) == [Wire.on, Wire.white(75, 5600)]) }
+        bench.forget()
+        bench.wait(10_000)
+        #expect(!bench.hasSentCommands)
+    }
+
+    // REQ-CALL-LIGHTS-ON.C5, DEC-RETURNING-LIGHT: a dark light misses that the call switches it on, and the user dims it. It
+    // comes on all the same, also if it was lost while it was off, and is off again after the call.
+    @Test(arguments: [true, false]) func aDarkLightIsDimmedBeforeItIsOn(wasLost: Bool) throws {
+        let (bench, light, _) = try pair(false, true)
+        if wasLost { lose(bench, light) }
+        light.loses = { $0 == Wire.on }
+        bench.cameras.use()
+        bench.wait(500)
+        if wasLost { bringBack(bench, light, isOn: false) }
+        bench.app.change(light.brightnessControl, to: 75)
+        light.loses = nil
+        bench.wait(1000)
+        #expect(light.isOn && light.brightness == 75 && !bench.commands(to: light).contains(Wire.off))
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(!light.isOn)
+    }
+
+    // DEC-RETURNING-LIGHT: moving a control without a rest holds up neither the light coming on again nor the values.
+    @Test func draggingWhileALightIsToComeOnAgain() throws {
+        let (bench, light, _) = try pair(true, true)
+        bench.cameras.use()
+        bench.wait(500)
+        bench.app.change(light.brightnessControl, to: 75)
+        bench.wait(200)
+        lose(bench, light)
+        light.loses = { $0 == Wire.on }
+        bringBack(bench, light, isOn: false)
+        bench.app.beginDrag(light.brightnessControl)
+        for value in stride(from: 74, through: 20, by: -1) {
+            if value == 50 { light.loses = nil }
+            bench.app.change(light.brightnessControl, to: Double(value))
+            bench.wait(20)
+        }
+        #expect(light.isOn && light.brightness ?? 100 < 30)
+        bench.app.endDrag(light.brightnessControl)
+        bench.wait(500)
+        #expect(light.isOn && light.brightness == 20)
+    }
+
+    // DEC-RETURNING-LIGHT: the user switches a light off that is to come on again and has not confirmed it. That counts.
+    @Test func aSwitchReplacesWhatWasToBeRestored() throws {
+        let (bench, light, _) = try pair(true, true)
+        bench.cameras.use()
+        bench.wait(500)
+        bench.app.change(light.brightnessControl, to: 75)
+        bench.wait(200)
+        light.loses = { $0 == Wire.on }
+        lose(bench, light)
+        bringBack(bench, light, isOn: false)
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.forget()
+        light.loses = nil
+        bench.wait(1000)
+        #expect(!light.isOn)
+        lose(bench, light)
+        bringBack(bench, light, isOn: true)
+        #expect(!light.isOn && !bench.commands(to: light).contains(Wire.on))
+    }
+
+    // DEC-RETURNING-LIGHT: a light missed first that it was to be off again in a call, and then its return. In the next call
+    // the user takes it while it is still being asked. Nothing from the earlier call switches it.
+    @Test func whatWasToBeRestoredDoesNotReachANewCall() throws {
+        let (bench, light, _) = try pair(false, true)
+        bench.cameras.use()
+        bench.wait(500)
+        bench.app.setSwitch(.light(light.id), on: false)
+        bench.wait(500)
+        lose(bench, light)
+        light.loses = { $0 == Wire.off }
+        bringBack(bench, light, isOn: true)
+        #expect(light.isOn)
+        bench.cameras.use(false)
+        bench.wait(11_000)
+        bench.radio.delays.answering = 0.3
+        bench.cameras.use()
+        bench.forget()
+        bench.wait(100)
+        bench.app.change(light.brightnessControl, to: 75)
+        light.loses = nil
+        bench.wait(3000)
+        #expect(light.isOn && !bench.commands(to: light).contains(Wire.off))
     }
 
     // DEC-RETURNING-LIGHT: switching all lights during a call sets by hand also a light that is away, lit before or not. It
@@ -557,7 +734,7 @@ import Testing
             #expect(bench.commands(to: light) == [Wire.on, callWhite])
         }
         bench.wait(3000)
-        #expect(light.isOn && light.brightness == 30)
+        #expect(light.isOn && light.brightness == 30 && bench.row(light)?.power.isOn == true)
         bench.cameras.use(false)
         bench.wait(12_000)
         #expect(light.isOn == on && bench.slider(light.brightnessControl)?.valueText == "20%")
@@ -601,7 +778,8 @@ import Testing
     }
 
     // DEC-RETURNING-LIGHT: a switch during the call that the light in reach never confirmed gives way to its return as soon
-    // as that is due. One made after the camera stopped is the user's last word and goes on.
+    // as that is due. One made after the camera stopped is the user's last word and goes on. Neither is left over for the
+    // next time the light comes back.
     @Test(arguments: [true, false]) func anUnconfirmedSwitchWhenTheCallEnds(inHold: Bool) throws {
         let (bench, light, _) = try pair(true, true)
         bench.cameras.use()
@@ -619,6 +797,11 @@ import Testing
         #expect(light.isOn == !inHold)
         #expect(bench.commands(to: light).contains(Wire.off) == inHold)
         #expect(bench.commands(to: light).contains(Wire.on) == !inHold)
+        #expect(bench.row(light)?.power.isOn == light.isOn)
+        lose(bench, light)
+        bench.forget()
+        bringBack(bench, light, isOn: true)
+        #expect(light.isOn && bench.commands(to: light) == [inHold ? callWhite : lowWhite])
     }
 
     enum Turn: CaseIterable { case starts, ends }

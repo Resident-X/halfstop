@@ -1,15 +1,17 @@
 /// One light as the radio sees it: its connection, its power, the commands waiting for it, and its flashing.
 ///
-/// Five things have one place each, whatever asks for them:
+/// Six things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
 ///   holds brightness, white and colour back from a light that is off.
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
 ///   when the light itself says that it is as it was, as a command sent may never have arrived.
-/// - `sendOrder` is the only way a call changes a light or gives it back, and the only way the user's switch reaches it.
-///   An order lasts until the light itself confirms it, is dropped or the light is lost. Its commands wait in the order
+/// - `sendOrder` is the only way a call changes a light or gives it back, and the only way a switch reaches it. An
+///   order lasts until the light itself confirms it, is dropped or the light is lost. Its commands wait in the order
 ///   itself, so that dropping it takes them along and nothing else.
 /// - `unconfirmedSwitch` is the user's switch until the light has confirmed it, also while the light is away. As long as
 ///   there is one, the light is shown as switched so, whatever it answers.
+/// - `powerToRestore` is what a light set by hand during a call is switched to if the user has not switched it. It is
+///   kept apart from the user's switch, as it ends with the call. While it is carried out, the light is shown so.
 /// - `settleConnection` is the only place that connects and lets go. A light is let go as soon as nobody wants it, and
 ///   one that stays connected but does not answer is let go to be connected anew.
 @MainActor final class LightLink {
@@ -30,8 +32,8 @@
     /// How the light is to be, and what to do once it says that it is on or off accordingly.
     private struct Order {
         let state: LightState
-        /// It carries out the user's switch, and not what a call asks for.
-        var isUsers = false
+        /// It carries out the user's switch or restores the power, and goes on while the user sets something else.
+        var isSwitch = false
         /// Called before each command goes out, with the white or colour if it is one.
         var sending: (Output?) -> Void = { _ in }
         var done: () -> Void = {}
@@ -75,8 +77,9 @@
 
     private(set) var isOn = false
     private(set) var unconfirmedSwitch: Bool?
-    /// Whether the light was on when it was lost, until `takeLost`. Nothing if it has not been reached before.
-    private var wasOnWhenLost: Bool?
+    /// Whether the light was on when it was lost, or true once it was sent "on". Kept until the light confirms an order,
+    /// also if it is lost again, or until `forgetPowerToRestore`.
+    private(set) var powerToRestore: Bool?
     private(set) var isReachable = false
     private(set) var isNotFound = false
     /// False from the moment the user switches the light, so that an older answer on its way changes nothing.
@@ -122,26 +125,35 @@
         unconfirmedSwitch = on
         isOn = on
         flash?.wasOn = on
-        if flash == nil { carryOutSwitch() } else { sendPutBack() }
+        if flash == nil { sendSwitch() } else { sendPutBack() }
     }
 
-    /// Sends the user's switch, and repeats it until the light confirms it, unless that is already so or there is none.
-    func carryOutSwitch() {
-        guard let on = unconfirmedSwitch, isReachable, flash == nil, order?.isUsers != true else { return }
-        order = Order(state: LightState(isOn: on), isUsers: true)
+    /// Sends the user's switch, otherwise the power to restore if that is still wanted, and repeats it until the light
+    /// confirms it. While the light is away both are kept: what is wanted is judged on its return.
+    func carryOutSwitch(restoring: Bool) {
+        guard isReachable, flash == nil else { return }
+        if !restoring { forgetPowerToRestore() }
+        sendSwitch()
+    }
+
+    private func sendSwitch() {
+        guard isReachable, flash == nil, order?.isSwitch != true,
+              let on = unconfirmedSwitch ?? powerToRestore else { return }
+        isOn = on
+        order = Order(state: LightState(isOn: on), isSwitch: true)
         sendOrder()
     }
 
     /// Something else decides from now on whether the light is on.
     func forgetSwitch() {
         unconfirmedSwitch = nil
-        if order?.isUsers == true { order = nil }
+        if order?.isSwitch == true { order = nil }
     }
 
-    /// Whether the light was on when it was lost, if it has been reached again since. Says so once.
-    func takeLost() -> Bool? {
-        defer { wasOnWhenLost = nil }
-        return wasOnWhenLost
+    /// The light stays as it is, unless the user has switched it.
+    func forgetPowerToRestore() {
+        powerToRestore = nil
+        if order?.isSwitch == true, unconfirmedSwitch == nil { order = nil }
     }
 
     func take(_ output: Output) {
@@ -187,7 +199,7 @@
 
     /// Stops asking and trying for a call. What was sent stays sent.
     func dropOrder() {
-        if order?.isUsers != true { order = nil }
+        if order?.isSwitch != true { order = nil }
         firstQuestion?.timer.cancel()
         firstQuestion = nil
     }
@@ -196,7 +208,7 @@
         guard let order else { return }
         let state = order.state
         self.order?.power = state.isOn
-        if order.isUsers {
+        if order.isSwitch {
             nextOutput = shown()  // each time anew, as the user may have changed it since
         } else {
             self.order?.output = state.isOn ? state.setting?.output : nil
@@ -263,7 +275,7 @@
         // An order that the light contradicts is sent again in its time.
         if order == nil || order?.state.isOn == on { askRegularly() }
         let wasReachable = isReachable
-        isOn = unconfirmedSwitch ?? on
+        isOn = unconfirmedSwitch ?? (order?.isSwitch == true ? order?.state.isOn : nil) ?? on
         isReachable = true
         isNotFound = false
         looking?.cancel(); looking = nil
@@ -276,7 +288,8 @@
             if let order, order.state.isOn == on {
                 self.order = nil
                 nextQuestion = false
-                if order.isUsers { unconfirmedSwitch = nil }
+                powerToRestore = nil
+                if order.isSwitch { unconfirmedSwitch = nil }
                 order.done()
             }
             endFirstQuestion()
@@ -285,7 +298,7 @@
     }
 
     private func lostContact() {
-        if isReachable { wasOnWhenLost = flash?.wasOn ?? isOn }
+        if isReachable, powerToRestore == nil { powerToRestore = flash?.wasOn ?? isOn }
         isReachable = false
         stopAsking()
         stopListening()
@@ -395,6 +408,7 @@
         } else if let on = order?.power {
             order?.power = nil
             isOn = on
+            if on { powerToRestore = true }
             bytes = LightProtocol.power(on)
         } else if let output = nextOutput {
             nextOutput = nil

@@ -447,17 +447,18 @@
     }
 
     /// The only place that says what a light is due without the user touching it now: a call's setting or its return,
-    /// otherwise the user's switch, and after it was lost also what is shown for it. It does so now, if the light can be
+    /// otherwise its switch, and after it was lost also what is shown for it. It does so now, if the light can be
     /// reached; `LightLink.ready` leads here again when it is. What a call was due before and is not done yet ends here.
     private func serve(_ id: LightID, hasAnswered: Bool = false) {
         guard let link = links[id] else { return }
         link.dropOrder()
         guard link.isReachable, !link.isFlashing else { return }
-        let wasOnWhenLost = link.takeLost()
+        let isBack = hasAnswered && link.powerToRestore != nil
         if let note = calls.note(id), isDue(note) {
             if isHeld(id) {
-                setByHand(id)
+                updateCalls { $0.setByHand(id) }
             } else if note.stand == .owed, let before = note.before {
+                link.forgetPowerToRestore()
                 return link.take(before, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
             } else if note.stand == .waiting, !hasAnswered {
                 return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
@@ -466,13 +467,15 @@
                                  sending: { [weak self] in self?.lighting(id, $0) })
             }
         }
-        if let wasOnWhenLost, wasOnWhenLost != link.isOn, calls.isLighting, calls.isSetByHand(id),
-           link.unconfirmedSwitch == nil {
-            link.switchPower(wasOnWhenLost)
-        } else {
-            link.carryOutSwitch()
-        }
-        if wasOnWhenLost != nil { takeShown(id) }
+        if isBack, link.powerToRestore == link.isOn { link.forgetPowerToRestore() }
+        carryOutSwitch(id)
+        if isBack { takeShown(id) }
+    }
+
+    /// The user's switch is always carried out. Without one, only a light that the user has set by hand is switched as it
+    /// was, and only while the lights are on for a call (DEC-RETURNING-LIGHT).
+    private func carryOutSwitch(_ id: LightID) {
+        links[id]?.carryOutSwitch(restoring: calls.isLighting && calls.isSetByHand(id))
     }
 
     private func isDue(_ note: CallNote) -> Bool {
@@ -508,11 +511,12 @@
         }
     }
 
-    /// The only place that hands a light over to the user, whichever control they use.
+    /// The only place that hands a light over to the user, whichever control they use. A light that is found while a
+    /// control for it is held is handed over by `serve`, which first sees whether it needs switching.
     private func setByHand(_ id: LightID, switching on: Bool? = nil) {
         links[id]?.dropOrder()
         updateCalls { $0.setByHand(id) }
-        if let on { links[id]?.switchPower(on) } else { links[id]?.carryOutSwitch() }
+        if let on { links[id]?.switchPower(on) } else { carryOutSwitch(id) }
     }
 
     /// A control still held when the lights return counts as being set.
