@@ -41,3 +41,5 @@ links:
     type: targets
   - target: REQ-PERMISSION-DECLINED.C4
     type: targets
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by

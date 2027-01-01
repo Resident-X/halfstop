@@ -3,7 +3,7 @@ type: decision
 category: risk
 title: A camera is observed during another application's call by brief repeated looks
 status: active
-version: 3
+version: 4
 decided_by: the rule fixed before the test, applied to the owner's findings
 decided_on: "2027-01-01"
 text: |
@@ -33,9 +33,9 @@ text: |
   7. Dim room, built-in camera: the new colour stayed visible.
   8. Dim room, external camera: the new colour stayed visible.
 
-  In each of the six tries that counted, pictures reached the guide: it never waited 5 seconds for one while it needed them. The rule therefore gives its first option.
+  In each of the six tries that counted, pictures reached the guide: it never waited 5 seconds for one while it needed them. In the end-of-call tries it needed them only until the owner was asked to leave. The rule therefore gives its first option.
 
-  - The time of 0.0 seconds is not a measured delay. The guide never counted below zero, so it means that the end was already noticed when the owner said that they had left.
+  - The time of 0.0 seconds is not a measured delay. The guide never counted below zero, so it means that the end was already noticed when the owner said that they had left and, if needed, closed the window.
   - The other sign, "in use by another application", did not show the end on either camera. The result does not say why.
   - The kind of call application is not recorded for the two end-of-call tries.
   - Continuous sharing during a call and calibrating before the call only were not tried, because the first option passed.
@@ -58,7 +58,7 @@ text: |
     - "In use by another application" is isInUseByAnotherApplication of AVCaptureDevice. It was read during looks as well.
   - Way of looking, in the call and end-of-call tries: about 1 second of pictures, every 10 seconds from start to start, with the camera released in between.
   - Call: the owner confirmed that they really use this application for calls, that a second device had joined, and that the call looked normal on both screens. They then watched both screens for 1 minute and were asked whether the call was disturbed on either, for example froze, went dark, flickered or lost the picture. Afterwards the camera was still in use by the other application.
-  - End of the call: the guide looked for 20 seconds, the owner confirmed that they were still in the call, and only then were they asked to leave and to say when they had. Looks went on until 10 seconds after that, the time allowed for noticing. A sign counted only if it had not reported an end before the owner was asked to leave, and then reported one and did not take it back. Once the guide had stopped, the camera was released within the 5 seconds allowed.
+  - End of the call: the guide looked for 20 seconds, the owner confirmed that they were still in the call, and only then were they asked to leave, to close the call's window too if it still showed their camera, and to say when they had done so. The result does not record whether a window had to be closed, so leaving the call without closing it may not always be enough. Looks went on until 10 seconds after they had said so, the time allowed for noticing. A sign counted only if it had not reported an end before the owner was asked to leave, and then reported one and did not take it back. Once the guide had stopped, the camera was released within the 5 seconds allowed. In this step the guide did not ask again about a second device or whether the owner really uses the application.
   - Dim room: this step had no call, and the guide observed the camera all the time, which is not the way chosen. The guide asked the owner to dim the room, open Photo Booth on that camera and change one light to a clearly different colour. Of this it checked only that another application was using the camera. It then asked whether the new colour stayed visible or faded as the camera adjusted.
     - "Before" is the average over the second before the owner was asked to change the light.
     - "Settled" is the average over the second that ended 15 seconds after the owner said that it was changed.
@@ -75,7 +75,7 @@ text: |
   - Use of the camera by others is read between looks, from "running at all". The other sign is not relied on to show the end of a call.
   - "Running at all" says nothing about others during the application's own look, nor until that use has cleared from the sign. Waiting 2 seconds worked, but was never measured as the shortest wait that does.
   - Just before each look, the camera has to be still in use by another application. If it is not, no look is taken, because a look would start an idle camera, against OBL-CAMERA-PRIVACY.C3.
-  - An end that falls inside a look is seen only after it, about 3 seconds later at the pace tried. That has to be allowed for against the configured hold.
+  - An end that falls inside a look, or before the sign has cleared after it, is seen only once the sign has cleared. At the pace tried that is up to about 3 seconds later, plus the time that the camera takes to start, which was not measured. That has to be allowed for against the configured hold.
   - While the application observes a camera outside a call, as in calibration, "running at all" cannot show that another application has started to use it.
   - Skin colour is judged from settled pictures, because part of a colour change can go as the picture settles. How well skin colour itself is held was not tested.
   - DEC-SANDBOX found that a sandboxed program that took no pictures could read "running at all" for a built-in camera. Reading it inside the sandbox between the application's own looks, and for an external camera, is still to be shown.
