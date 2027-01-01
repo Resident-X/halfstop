@@ -75,3 +75,7 @@ links:
     type: depends-on
   - target: SOL-LIGHTS-COME-BACK
     type: depends-on
+brief_confirmation:
+  confirmer: claude-opus-5-6, independent brief reviewer
+  fingerprint: b0131f0aec25a0d48e39dde55ae9e10e4615e4aa674af2e65ab926a0add6e51c
+  gating_profile: ""
