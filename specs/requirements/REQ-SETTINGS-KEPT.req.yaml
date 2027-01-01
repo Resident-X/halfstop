@@ -4,9 +4,9 @@ category: functional
 title: Keep the user's settings
 status: active
 priority: must
-version: 1
+version: 2
 text: |
-  The application shall keep the user's managed lights, comfort limits, calibrations, scenes and preferences across a restart and an upgrade of the application.
+  The application shall keep the user's managed lights, comfort limits, calibrations, saved looks, scenes and preferences across a restart and an upgrade of the application.
 rationale: |
   Setup costs the user time, and losing it would mean a call without the approved look. This requirement is the only place where persistence is stated.
 links:
@@ -23,4 +23,6 @@ links:
   - target: JRN-INSTALL-AND-UPDATE.C2
     type: derives-from
   - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: DEF-SAVED-LOOK
     type: uses-term

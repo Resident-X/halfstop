@@ -1,0 +1,18 @@
+id: REQ-ASSISTANT-HELP
+type: requirement
+category: functional
+title: Let an assistant help find a look
+status: active
+priority: should
+version: 1
+text: |
+  The application shall let an allowed assistant help the user find a look.
+rationale: |-
+  To advise on a look, an assistant has to know what the lights can do and see what they did, and has to be able to try something. What it finds is a suggestion: only the user can say that they like how they look.
+links:
+  - target: JRN-ASSISTED-LOOK.C1
+    type: derives-from
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

@@ -1,0 +1,14 @@
+id: OBL-ASSISTANT-ACCESS.C2
+type: criterion
+title: Only an allowed assistant is served
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a program that the user has not allowed as an assistant makes a request, the application gives it nothing and changes nothing.
+links:
+  - target: OBL-ASSISTANT-ACCESS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term

@@ -1,0 +1,13 @@
+id: TSK-ASSISTED-LOOK.C3
+type: criterion
+title: Pictures go only where the user sent them
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  An assistant gets pictures in a session in which the user shared them and in no other, and the user was told beforehand where they may go.
+links:
+  - target: TSK-ASSISTED-LOOK
+    type: criterion-of

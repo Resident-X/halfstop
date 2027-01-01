@@ -1,0 +1,13 @@
+id: TSK-ASSISTED-LOOK.C4
+type: criterion
+title: The owner finds a look with a real assistant
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  With their own lights and camera and an assistant they use, the owner describes a look, approves the one that was found, and has it on a real call.
+links:
+  - target: TSK-ASSISTED-LOOK
+    type: criterion-of

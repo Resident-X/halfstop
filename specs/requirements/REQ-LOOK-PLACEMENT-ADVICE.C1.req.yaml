@@ -2,13 +2,15 @@ id: REQ-LOOK-PLACEMENT-ADVICE.C1
 type: criterion
 title: Poor placement is recognised
 status: active
-version: 1
+version: 2
 measurement_type: threshold
 verification: test
 text: |
-  When the light response shows that a light lights the face more from below than from above, has less than the configured effect on the face, or does the same as another light to within the configured amount, the application advises the user how to move it.
+  When the light response shows that a light lights the face more from below than from above, has less than the configured effect on the face, or does the same as another light to within the configured amount, the application advises the user how to move it, unless the saved look in use leaves that light at a setting of its own.
 links:
   - target: REQ-LOOK-PLACEMENT-ADVICE
     type: criterion-of
   - target: DEF-LIGHT-RESPONSE
+    type: uses-term
+  - target: DEF-SAVED-LOOK
     type: uses-term

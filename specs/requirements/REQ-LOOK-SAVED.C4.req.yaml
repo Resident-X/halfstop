@@ -1,0 +1,16 @@
+id: REQ-LOOK-SAVED.C4
+type: criterion
+title: A look is chosen without leaving what is on screen
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While another application is in the foreground, the user can choose a saved look, and the other application stays as the user left it, with its windows, its contents and any call in progress unchanged.
+links:
+  - target: REQ-LOOK-SAVED
+    type: criterion-of
+  - target: DEF-SAVED-LOOK
+    type: uses-term
+  - target: DEF-CALL
+    type: uses-term

@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-HELP.C5
+type: criterion
+title: The assistant can see a shared picture
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  During an assisted session in which the user shares pictures, the assistant of that session can obtain a present picture from the camera of that session.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

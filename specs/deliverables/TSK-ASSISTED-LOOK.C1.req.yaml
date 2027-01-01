@@ -1,0 +1,13 @@
+id: TSK-ASSISTED-LOOK.C1
+type: criterion
+title: Asking leads to a look
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The user says how they want to appear, sees the lights being tried, gets advice on moving or colouring a light, and approves and names the look that the assistant offers.
+links:
+  - target: TSK-ASSISTED-LOOK
+    type: criterion-of

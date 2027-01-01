@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-HELP.C4
+type: criterion
+title: The assistant can learn what the application would advise
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  During an assisted session, the assistant of that session can obtain the advice on placing the lights that the application would give the user.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

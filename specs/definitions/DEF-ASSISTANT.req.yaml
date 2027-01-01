@@ -1,0 +1,7 @@
+id: DEF-ASSISTANT
+type: definition
+title: assistant
+status: active
+version: 1
+text: |
+  An assistant is a program, separate from this application, that the user talks to in their own words and that can use this application on their behalf. What an assistant is given may leave the user's computer, because many assistants do their reasoning elsewhere.

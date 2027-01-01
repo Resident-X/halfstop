@@ -1,0 +1,18 @@
+id: REQ-LOOK-SAVED.C5
+type: criterion
+title: A light can be left at a setting of its own
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When a saved look leaves a managed light at a setting of its own, that light has that setting while the look is applied, within its comfort limit.
+links:
+  - target: REQ-LOOK-SAVED
+    type: criterion-of
+  - target: DEF-SAVED-LOOK
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

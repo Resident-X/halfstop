@@ -1,0 +1,14 @@
+id: REQ-SETTINGS-KEPT.C5
+type: criterion
+title: Saved looks survive a restart and an upgrade
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  After the application is restarted or upgraded, the user's saved looks are as they were before.
+links:
+  - target: REQ-SETTINGS-KEPT
+    type: criterion-of
+  - target: DEF-SAVED-LOOK
+    type: uses-term

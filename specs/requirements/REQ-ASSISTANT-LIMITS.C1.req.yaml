@@ -1,0 +1,18 @@
+id: REQ-ASSISTANT-LIMITS.C1
+type: criterion
+title: The comfort limit holds
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  No request from an assistant takes a managed light above its comfort limit.
+links:
+  - target: REQ-ASSISTANT-LIMITS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term

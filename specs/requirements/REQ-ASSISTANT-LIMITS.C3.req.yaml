@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-LIMITS.C3
+type: criterion
+title: Nothing flashes
+status: active
+version: 1
+measurement_type: threshold
+verification: test
+text: |
+  No request or series of requests from an assistant makes a managed light change more often than the configured safe rate.
+links:
+  - target: REQ-ASSISTANT-LIMITS
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
