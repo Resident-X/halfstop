@@ -1,0 +1,16 @@
+id: OBL-CAMERA-PRIVACY.C8
+type: criterion
+title: No picture of a call is shared
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  While a camera is in use, the application gives no camera picture to an assistant.
+links:
+  - target: OBL-CAMERA-PRIVACY
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term

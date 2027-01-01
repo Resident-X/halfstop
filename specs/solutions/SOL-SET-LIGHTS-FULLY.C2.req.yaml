@@ -1,0 +1,21 @@
+id: SOL-SET-LIGHTS-FULLY.C2
+type: criterion
+title: Every setting works for one light or for all
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Build the same choice and the same controls for all lights together as for one light. With simulated lights, tests show:
+  - a setting of one light changing no other light
+  - a change of warmth, tint, colour or strength for all lights giving every light that can be reached that same value, as white or as colour according to the control
+  - the choice for all lights bringing back each light's own last white or colour, and changing nothing else
+  - "Mixed" shown while the lights differ in a value or it is known for some only, with the control at the value of the first light in the list for which it is known, and nothing sent until the user moves it
+  - "Not set" shown, with White chosen, until the application has set a light
+  - neither White nor Colour chosen while some lights are white and others coloured, and only the brightness offered with the choice
+  - each of these ending as soon as the lights agree or the value is known
+  - a control that the user is moving staying where it is and working, with nothing around it appearing, disappearing or shifting, whatever happens to the lights meanwhile: one lost, returned, switched or changed
+  Brightness for all lights is not applicable here; the next criterion holds it. Out of scope: renaming a light.
+links:
+  - target: SOL-SET-LIGHTS-FULLY
+    type: criterion-of

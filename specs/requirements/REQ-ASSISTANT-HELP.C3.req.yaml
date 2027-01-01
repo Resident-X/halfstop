@@ -1,0 +1,20 @@
+id: REQ-ASSISTANT-HELP.C3
+type: criterion
+title: The assistant can learn what the lights do to the face
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  During an assisted session, the assistant of that session can obtain the face brightness, shadow ratio and skin colour measured on the camera, and the known light responses for that camera, as figures from which no picture can be made out.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term
+  - target: DEF-SHADOW-RATIO
+    type: uses-term
+  - target: DEF-LIGHT-RESPONSE
+    type: uses-term

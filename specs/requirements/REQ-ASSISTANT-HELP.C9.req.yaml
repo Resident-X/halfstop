@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-HELP.C9
+type: criterion
+title: The assistant can offer a look
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  During an assisted session, the assistant of that session can offer the user a look and a name for it.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term

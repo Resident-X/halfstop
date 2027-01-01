@@ -8,7 +8,8 @@ import Testing
     /// Two lights, one on and one off, each with a white of its own, and the panel open.
     private func pair(delays: SimulatedRadio.Delays = .init()) throws -> (Bench, on: SimulatedLight, off: SimulatedLight) {
         let on = SimulatedLight("1", isOn: true), off = SimulatedLight("2")
-        let bench = try Bench.controlling([on, off], white: [White(brightness: 80, kelvin: 3200), White(brightness: 10, kelvin: 4400)])
+        let bench = try Bench.controlling([on, off], settings: [LightSetting(brightness: 80, kelvin: 3200),
+                                                                    LightSetting(brightness: 10, kelvin: 4400)])
         bench.radio.delays = delays
         return (bench, on, off)
     }
@@ -33,9 +34,9 @@ import Testing
         bench.wait(2000)
         for light in [on, off] {
             #expect(light.isOn)
-            #expect(light.brightness == 30 && light.kelvin == 5600)
+            #expect(light.output == .white(brightness: 30, kelvin: 5600, tint: 0))
             #expect(bench.bytes(to: light) == [Wire.question, Wire.on, Self.callWhite, Wire.question])
-            #expect(light.whitesWhileOff == 0)
+            #expect(light.outputsWhileOff == 0)
             #expect(bench.slider(light.brightnessControl)?.valueText == "30%")
         }
         bench.forget()
@@ -286,7 +287,7 @@ import Testing
         #expect(bench.bytes(to: touched).isEmpty)
         bench.cameras.use(false)
         bench.wait(12_000)
-        #expect(touched.isOn && touched.brightness == 80 && touched.kelvin == 3200)
+        #expect(touched.isOn && touched.output == .white(brightness: 80, kelvin: 3200, tint: 0))
         #expect(!untouched.isOn)
     }
 
@@ -399,7 +400,7 @@ import Testing
         #expect(light.brightness == (goesOn ? 30 : 55))
         bench.cameras.use(false)
         bench.wait(12_000)
-        #expect(light.brightness == 55 && light.kelvin == 3200)
+        #expect(light.output == .white(brightness: 55, kelvin: 3200, tint: 0))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: what the user sets just after a dark light was lit, which has not said yet that it is
@@ -458,7 +459,7 @@ import Testing
         if backAfter != nil {
             #expect(bench.sent.isEmpty)
         } else {
-            #expect(on.isOn && on.brightness == 80 && on.kelvin == 3200)
+            #expect(on.isOn && on.output == .white(brightness: 80, kelvin: 3200, tint: 0))
             #expect(!off.isOn)
         }
     }
@@ -467,24 +468,157 @@ import Testing
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C2: what was on gets its values back before it is asked, what was off is switched off
     // and shows its old values, which it takes when next switched on. Values that were never known stay.
-    @Test(arguments: [true, false], [White(brightness: 80, kelvin: 3200), nil])
-    func aLightReturnsToWhatItWas(wasOn: Bool, white: White?) throws {
+    @Test(arguments: [true, false], [LightSetting(brightness: 80, kelvin: 3200), nil])
+    func aLightReturnsToWhatItWas(wasOn: Bool, setting: LightSetting?) throws {
         let light = SimulatedLight("1", isOn: wasOn)
-        let bench = try Bench.controlling([light], white: [white])
+        let bench = try Bench.controlling([light], settings: [setting])
         bench.cameras.use()
         bench.wait(1000)
         bench.cameras.use(false)
         bench.forget()
         bench.wait(12_000)
-        let values = white.map { [Wire.white($0.brightness, $0.kelvin)] } ?? []
+        let values = setting.map { [Wire.white($0.brightness, $0.kelvin)] } ?? []
         #expect(bench.bytes(to: light) == (wasOn ? [Wire.on] + values : [Wire.off]) + [Wire.question])
         #expect(light.isOn == wasOn)
-        #expect(bench.row(light)?.sliders.map(\.valueText) == (white == nil ? ["30%", "5600 K"] : ["80%", "3200 K"]))
+        #expect(bench.row(light)?.sliders.map(\.valueText) == (setting == nil ? ["30%", "5600 K", "Neutral"] : ["80%", "3200 K", "Neutral"]))
         if !wasOn {
             bench.app.setSwitch(.light(light.id), on: true)
             bench.wait(200)
-            #expect(light.brightness == white?.brightness ?? 30)
+            #expect(light.brightness == setting?.brightness ?? 30)
         }
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1, DEC-LIGHTS-BORROWED-FOR-CALL: white with its tint, and colour, come back whole, with the
+    // other of the two that the light remembers, whatever the user chose during the call, also if the application was
+    // opened again meanwhile. The colour that they find during the call is the light's own.
+    @Test(arguments: [true, false], [true, false]) func whiteAndColourComeBackWhole(wasOn: Bool, restarts: Bool) throws {
+        let white = LightSetting(brightness: 20, kelvin: 4000, tint: -10, hue: 240, strength: 90)
+        let colour = LightSetting(brightness: 60, kelvin: 3000, tint: 5, hue: 120, strength: 80, mode: .colour)
+        var lights = [SimulatedLight("1", isOn: wasOn), SimulatedLight("2", isOn: wasOn)]
+        var bench = try Bench.controlling(lights, settings: [white, colour])
+        let before = bench.panel.lights
+        bench.cameras.use()
+        bench.wait(1000)
+        for light in lights {
+            #expect(light.output == .white(brightness: 30, kelvin: 5600, tint: 0))
+            #expect(bench.row(light)?.choice.chosen == .white)
+            #expect(bench.row(light)?.sliders.map(\.valueText) == ["30%", "5600 K", "Neutral"])
+        }
+        bench.app.choose(.light(lights[1].id), .colour)
+        bench.wait(100)
+        #expect(lights[1].output == .colour(brightness: 30, hue: 120, strength: 80))
+        bench.app.change(lights[1].hueControl, to: 300)
+        bench.wait(100)
+        if restarts {
+            lights = lights.map { SimulatedLight($0.id.value, isOn: $0.isOn) }
+            bench = try Bench(lights, store: MemoryStore(bench.store.bytes), cameras: SimulatedCameras([inUse(.builtIn)]))
+            bench.app.panelOpened()
+            bench.wait(1000)
+        }
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(bench.panel.lights == before)
+        #expect(lights.map(\.isOn) == [wasOn, wasOn])
+        bench.app.setSwitch(.all, on: true)
+        bench.wait(200)
+        #expect(lights[0].output == .white(brightness: 20, kelvin: 4000, tint: -10))
+        #expect(lights[1].output == .colour(brightness: 60, hue: 120, strength: 80))
+        bench.app.choose(.light(lights[0].id), .colour)
+        bench.app.choose(.light(lights[1].id), .white)
+        bench.wait(200)
+        #expect(lights[0].output == .colour(brightness: 20, hue: 240, strength: 90))
+        #expect(lights[1].output == .white(brightness: 60, kelvin: 3000, tint: 5))
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1, REQ-LIGHT-MANUAL-CONTROL.C4: lights dimmed together, also to nothing, keep their exact
+    // proportion across a call, whatever the user did to all of them during it, and across a restart.
+    @Test(arguments: [50, 7, 0], [true, false]) func theProportionSurvivesACall(dimmedTo: Int, restarts: Bool) throws {
+        let all = ControlID(.all, .brightness)
+        var lights = ["1", "2", "3"].map { SimulatedLight($0, isOn: true) }
+        var bench = try Bench.controlling(lights, settings: [83, 37, 1].map { LightSetting(brightness: $0) })
+        bench.app.change(all, to: Double(dimmedTo))
+        bench.wait(200)
+        let before = bench.levels
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(bench.levels == ["30%", "30%", "30%"])
+        bench.app.change(lights[1].brightnessControl, to: 90)
+        bench.app.change(all, to: 45)
+        bench.wait(200)
+        if restarts {
+            lights = lights.map { SimulatedLight($0.id.value, isOn: true) }
+            bench = try Bench(lights, store: MemoryStore(bench.store.bytes), cameras: SimulatedCameras([inUse(.builtIn)]))
+            bench.app.panelOpened()
+            bench.wait(1000)
+        }
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        #expect(bench.levels == before)
+        #expect(lights.map(\.brightness).first == dimmedTo)
+        bench.app.change(all, to: 83)
+        bench.wait(200)
+        #expect(lights.map(\.brightness) == [83, 37, 1])
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C4: one light returns to 0 while the other stays as the user set it after the camera
+    // stopped. As the panel shows one at 0 and one not, the one at 0 stays there.
+    @Test func aLightThatReturnsToNothingStaysThere() throws {
+        let all = ControlID(.all, .brightness)
+        let kept = SimulatedLight("1", isOn: true), dark = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([kept, dark], settings: [LightSetting(brightness: 80), LightSetting(brightness: 40)])
+        bench.app.change(all, to: 0)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.change(all, to: 50)  // so that an exact level is known for the one that stays
+        bench.wait(100)
+        bench.cameras.use(false)
+        bench.app.change(kept.hueControl, to: 200)
+        bench.app.change(kept.warmthControl, to: 5000)
+        bench.wait(12_000)
+        #expect(bench.levels == ["50%", "0%"])
+        bench.app.change(all, to: 100)
+        bench.wait(200)
+        #expect(bench.levels == ["100%", "0%"])
+        #expect(kept.brightness == 100 && dark.brightness == 0)
+    }
+
+    enum Together: CaseIterable { case choosing, matching, dimming }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: white or colour, Match and the brightness for all count as set by hand like any other
+    // control, also for a light that they leave as it was.
+    @Test(arguments: Together.allCases) func settingLightsTogetherIsSettingThemByHand(together: Together) throws {
+        let (bench, on, off) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.change(on.brightnessControl, to: 60)
+        bench.cameras.use(false)
+        bench.wait(1000)
+        switch together {
+        case .choosing: bench.app.choose(.all, .colour)
+        case .matching: bench.app.perform(.match)
+        case .dimming: bench.app.change(ControlID(.all, .brightness), to: 20)
+        }
+        bench.wait(200)
+        bench.forget()
+        bench.wait(15_000)
+        #expect(bench.sent.isEmpty)
+        #expect(on.isOn && off.isOn)
+        #expect(bench.levels == (together == .choosing ? ["60%", "30%"] : together == .matching ? ["60%", "60%"] : ["20%", "10%"]))
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C1: a choice that cuts a return short hands the light what the panel shows, also where that
+    // is what the light was to get back.
+    @Test func aChoiceThatCutsAReturnShort() throws {
+        let (bench, light, _) = try pair()
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.cameras.use(false)
+        bench.wait(10_030)
+        #expect(light.brightness == 30)
+        bench.app.choose(.light(light.id), .white)
+        bench.wait(2000)
+        #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
+        #expect(bench.slider(light.brightnessControl)?.valueText == "80%")
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: a light set after the camera stopped stays so. If the camera comes back it returns.
@@ -515,7 +649,7 @@ import Testing
         bench.wait(1000)
         #expect(!other.isOn)
         if cameraComesBack {
-            #expect(light.isOn && light.brightness == 80 && light.kelvin == 3200)
+            #expect(light.isOn && light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
         } else {
             #expect(bench.bytes(to: light).isEmpty)
             #expect(bench.slider(light.warmthControl)?.valueText == "5000 K")
@@ -525,7 +659,7 @@ import Testing
     // REQ-CALL-LIGHTS-RETURN.C1: a return is tried again until the light says it is done, and is made only once.
     @Test(arguments: [true, false]) func aReturnIsMadeOnceAndConfirmed(wasOn: Bool) throws {
         let light = SimulatedLight("1", isOn: wasOn)
-        let bench = try Bench.controlling([light], white: [White(brightness: 80, kelvin: 3200)])
+        let bench = try Bench.controlling([light], settings: [LightSetting(brightness: 80, kelvin: 3200)])
         bench.cameras.use()
         bench.wait(1000)
         bench.app.setSwitch(.light(light.id), on: !wasOn)
@@ -552,7 +686,7 @@ import Testing
     // older note, and the user's own hand cancels what is owed.
     @Test(arguments: Meanwhile.allCases) func aLightThatIsAwayIsOwedItsReturn(meanwhile: Meanwhile) throws {
         let light = SimulatedLight("1")
-        var bench = try Bench.controlling([light], white: [White(brightness: 10, kelvin: 4400)])
+        var bench = try Bench.controlling([light], settings: [LightSetting(brightness: 10, kelvin: 4400)])
         bench.cameras.use()
         bench.wait(1000)
         bench.radio.move(light, inRange: false)
@@ -617,12 +751,14 @@ import Testing
         #expect(after.bytes(to: away).contains(Wire.off))
     }
 
-    // REQ-CALL-LIGHTS-RETURN.C1: a light that is found again while the user holds its control, or the one for all lights,
-    // is neither lit again nor returned under their hand.
-    @Test(arguments: [(isOwn: true, isOwed: false), (false, false), (false, true)])
-    func aLightFoundUnderTheUsersHandIsTheirs(held: (isOwn: Bool, isOwed: Bool)) throws {
+    // REQ-CALL-LIGHTS-RETURN.C1: a light that is found again while the user holds its control, or one for all lights that
+    // then sets it too, is neither lit again nor returned under their hand. The brightness for all does not set a light
+    // found meanwhile (DEC-ALL-LIGHTS-PROPORTION), so that one is.
+    @Test(arguments: [(isOwn: true, kind: ControlID.Kind.brightness, isOwed: false), (false, .warmth, false),
+                      (false, .warmth, true), (false, .brightness, false), (false, .brightness, true)])
+    func aLightFoundUnderTheUsersHandIsTheirs(held: (isOwn: Bool, kind: ControlID.Kind, isOwed: Bool)) throws {
         let (bench, _, light) = try pair()
-        let control = held.isOwn ? light.brightnessControl : ControlID(.all, .brightness)
+        let control = ControlID(held.isOwn ? .light(light.id) : .all, held.kind)
         bench.cameras.use()
         bench.wait(1000)
         if !held.isOwed { bench.app.beginDrag(control) }
@@ -639,7 +775,9 @@ import Testing
         bench.app.endDrag(control)
         bench.wait(2000)
         #expect(bench.row(light)?.power.isEnabled == true)
-        #expect(bench.bytes(to: light).allSatisfy { $0 == Wire.question })
+        let commands = bench.bytes(to: light).filter { $0 != Wire.question }
+        let isTheirs = held.isOwn || held.kind == .warmth
+        #expect(commands == (isTheirs ? [] : held.isOwed ? [Wire.off] : [Wire.on, Self.callWhite]))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1: a call that starts while a light is still returning lights it, and keeps the older note.
@@ -663,7 +801,7 @@ import Testing
     // REQ-CALL-LIGHTS-RETURN.C1: a light lost between the two commands of its return still gets its values back.
     @Test func aLightLostDuringItsReturn() throws {
         let light = SimulatedLight("1", isOn: true)
-        let bench = try Bench.controlling([light], white: [White(brightness: 80, kelvin: 3200)])
+        let bench = try Bench.controlling([light], settings: [LightSetting(brightness: 80, kelvin: 3200)])
         bench.cameras.use()
         bench.wait(1000)
         bench.cameras.use(false)
@@ -673,7 +811,7 @@ import Testing
         bench.wait(100)
         bench.radio.move(light, inRange: true)
         bench.wait(3000)
-        #expect(light.brightness == 80 && light.kelvin == 3200)
+        #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C5: lights that always answer later than they are tried again confirm all the same,
@@ -716,7 +854,7 @@ import Testing
         bench.wait(9_980)
         bench.app.panelOpened()
         bench.wait(2000)
-        #expect(light.brightness == 80 && light.kelvin == 3200)
+        #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
     }
 
     // REQ-CALL-LIGHTS-RETURN.C2: a call so short that the cameras are not read during it still ends after its own hold.
@@ -922,7 +1060,7 @@ import Testing
         light.loses = { bytes in
             if bytes == Wire.on {
                 let kept = try? Settings(bytes: bench.store.bytes ?? [])
-                noted.append(kept?.calls?.notes.first?.before == LightSetting(isOn: false, white: nil))
+                noted.append(kept?.calls?.notes.first?.before == LightState(isOn: false, setting: nil))
             }
             return false
         }

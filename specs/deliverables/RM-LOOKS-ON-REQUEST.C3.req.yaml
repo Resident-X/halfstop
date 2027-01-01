@@ -1,0 +1,13 @@
+id: RM-LOOKS-ON-REQUEST.C3
+type: criterion
+title: The user sets the lights by asking
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner asks an assistant they already use for a light, in their own words, and their lights take it.
+links:
+  - target: RM-LOOKS-ON-REQUEST
+    type: criterion-of

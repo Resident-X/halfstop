@@ -1,0 +1,18 @@
+id: OBL-ASSISTANT-ACCESS
+type: requirement
+category: obligation
+title: An assistant has only the access that the user gives it
+status: active
+priority: must
+version: 1
+text: |
+  The application shall give an assistant no access beyond what the user has allowed.
+rationale: |-
+  An assistant acts without the user seeing each step, and it can be mistaken or misled by something it has read. The user therefore decides whether it has access at all, can see that it has, and can end that at once. Most users will never connect one, and the application has to be complete for them.
+links:
+  - target: PER-CALLER.C5
+    type: derives-from
+  - target: PER-CALLER.C3
+    type: derives-from
+  - target: DEF-ASSISTANT
+    type: uses-term

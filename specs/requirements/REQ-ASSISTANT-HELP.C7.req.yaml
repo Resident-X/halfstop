@@ -1,0 +1,22 @@
+id: REQ-ASSISTANT-HELP.C7
+type: criterion
+title: The lights go back after a session
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When an assisted session ends, each managed light that the assistant set during it returns to the setting it had before the session, unless the user has chosen to keep the new setting or has set the light since. This also holds when a camera that comes into use ends the session, whether or not that camera is selected or automatic lighting is on.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTED-SESSION
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term

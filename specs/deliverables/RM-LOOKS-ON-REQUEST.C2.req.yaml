@@ -1,0 +1,13 @@
+id: RM-LOOKS-ON-REQUEST.C2
+type: criterion
+title: The user finds a look by asking for it
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: cascade
+text: |
+  The owner describes to an assistant how they want to appear, and approves a look that it found with their own lights.
+links:
+  - target: RM-LOOKS-ON-REQUEST
+    type: criterion-of

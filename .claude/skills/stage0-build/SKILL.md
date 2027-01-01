@@ -123,6 +123,7 @@ Compute and wall-clock time are the scarce resources: spend them only where they
 3. **The round gate runs once per submission** (Step 3). Its own selection of checks is the contract: it runs what it selects and nothing else is added.
 4. **Simulated is not hardware.** Tests run against simulated lights and cameras and synthetic images. A run on the real lights or a real camera needs the operator present and their confirmation first, whichever step or agent wants it; its result is labelled hardware-tested, with what was run and seen, and a simulated pass is never reported as one (AGENTS.md, "Proof").
 5. **On a gate failure,** reproduce the single failing test alone first and decide whether it is real or transient. Re-run only the failed check and the ones after it; a check that passed at the same commit is carried forward. Let a running gate finish unless every remaining check is certain to be wasted.
+6. When another worktree is compiling, wait with `pgrep -x swift-build` and `pgrep -x swift-test`, never `pgrep -f`: that also matches the shells that wait, so two waiting agents block each other for good.
 
 ## Step 0 — Slicing homework (before slicing a task)
 

@@ -1,7 +1,7 @@
 /// Everything a person reads or hears in the panel.
 enum Texts {
     static let simulated = "Simulated lights. No real light is controlled."
-    static let welcome = "Add your light to switch, dim and warm it from here."
+    static let welcome = "Add your light to switch it, dim it and give it white or colour from here."
     static let addFirst = "Add a Light"
     static let addAnother = "Add Another Light"
     static let done = "Done"
@@ -87,18 +87,63 @@ enum Texts {
         Not found. Check that it's switched on and near this Mac, and that the Neewer app on your phone isn't using it.
         """
     static let waitingForBluetooth = "Waiting for Bluetooth"
-    static let brightness = "Brightness"
-    static let warmth = "Warmth"
-    static let warm = "Warm"
-    static let cool = "Cool"
+    static let match = "Match"
+    static let spokenMatch = "Match the brightness of all lights"
+    static let whiteOrColour = "White or colour"
     static let switchedOn = "On"
     static let switchedOff = "Off"
     static let notSet = "Not set"
+    static let mixed = "Mixed"
     static func control(_ light: String, _ control: String) -> String { "\(light), \(control.lowercased())" }
-    static func percent(_ value: Int) -> String { "\(value)%" }
-    static func mixed(_ value: Int) -> String { "Mixed, \(value)%" }
-    static func kelvin(_ value: Int) -> String { "\(value) K" }
-    static func spokenPercent(_ value: Int) -> String { "\(value) percent" }
-    static func spokenMixed(_ value: Int) -> String { "Mixed, \(value) percent on average" }
-    static func spokenKelvin(_ value: Int) -> String { "\(value) kelvin" }
+
+    static func title(_ kind: ControlID.Kind) -> String {
+        switch kind {
+        case .brightness: "Brightness"
+        case .warmth: "Warmth"
+        case .tint: "Tint"
+        case .hue: "Colour"
+        case .strength: "Strength"
+        }
+    }
+
+    static func ends(_ kind: ControlID.Kind) -> (low: String, high: String)? {
+        switch kind {
+        case .warmth: ("Warm", "Cool")
+        case .tint: ("Green", "Magenta")
+        case .brightness, .hue, .strength: nil
+        }
+    }
+
+    static func value(_ kind: ControlID.Kind, _ value: Int) -> String {
+        switch kind {
+        case .brightness, .strength: "\(value)%"
+        case .warmth: "\(value) K"
+        case .tint: value == 0 ? "Neutral" : "\(abs(value)) \(value < 0 ? "green" : "magenta")"
+        case .hue: colour(value)
+        }
+    }
+
+    static func spokenValue(_ kind: ControlID.Kind, _ value: Int) -> String {
+        switch kind {
+        case .brightness, .strength: "\(value) percent"
+        case .warmth: "\(value) kelvin"
+        case .tint, .hue: Self.value(kind, value)
+        }
+    }
+
+    /// Each name covers a twelfth of the rainbow, with its own colour in the middle.
+    private static func colour(_ hue: Int) -> String {
+        let names = ["Red", "Orange", "Yellow", "Lime", "Green", "Mint", "Turquoise", "Sky blue", "Blue", "Violet",
+                     "Magenta", "Pink"]
+        return names[(hue + 15) / 30 % names.count]
+    }
+}
+
+extension LightSetting.Mode {
+    public var title: String {
+        switch self {
+        case .white: "White"
+        case .colour: "Colour"
+        }
+    }
 }

@@ -1,0 +1,37 @@
+id: TSK-SAVED-LOOKS
+type: deliverable
+category: task
+title: The user keeps several looks and chooses between them
+status: active
+priority: should
+level: task
+version: 1
+text: |
+  Let the user approve further looks for a camera, name them, choose one, correct or delete one, and leave a light at a setting of its own in a look, for example to colour the background. A call then starts with the chosen look and holds it. No assistant is involved.
+links:
+  - target: RM-LOOKS-ON-REQUEST.C1
+    type: derives-from
+  - target: TSK-CORRECT-LOOK
+    type: depends-on
+  - target: DEC-LOOK-APART-FROM-RESPONSE
+    type: justified-by
+  - target: REQ-LOOK-SAVED.C1
+    type: targets
+  - target: REQ-LOOK-SAVED.C2
+    type: targets
+  - target: REQ-LOOK-SAVED.C3
+    type: targets
+  - target: REQ-LOOK-SAVED.C4
+    type: targets
+  - target: REQ-LOOK-SAVED.C5
+    type: targets
+  - target: REQ-LOOK-SAVED.C6
+    type: targets
+  - target: REQ-SETTINGS-KEPT.C5
+    type: targets
+  - target: TSK-USER-DOCS
+    type: depends-on
+  - target: REQ-LOOK-CALIBRATION.C2
+    type: targets
+  - target: REQ-LOOK-PLACEMENT-ADVICE.C1
+    type: targets

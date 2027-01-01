@@ -2,7 +2,7 @@
 ///
 /// Four things have one place each, whatever asks for them:
 /// - `sendNext` is the only way to a light. It keeps the spacing, sends the newest value and always the last one, and
-///   holds brightness and warmth back from a light that is off.
+///   holds brightness, white and colour back from a light that is off.
 /// - `putBack` is the only end of a flash, whether it finishes, is cut short or the light is lost. The flash is over
 ///   when the light itself says that it is as it was, as a command sent may never have arrived.
 /// - `sendOrder` is the only way a call changes a light or gives it back. An order lasts until the light itself confirms
@@ -24,20 +24,20 @@
         var timer: (any Cancellable)?
     }
 
-    /// A setting for the whole light, and what to do once the light says that it is on or off accordingly.
+    /// How the light is to be, and what to do once it says that it is on or off accordingly.
     private struct Order {
-        let setting: LightSetting
-        /// Called before each command goes out, with the white if it is one.
-        let sending: (White?) -> Void
+        let state: LightState
+        /// Called before each command goes out, with the white or colour if it is one.
+        let sending: (Output?) -> Void
         let done: () -> Void
         /// Not sent yet.
         var power: Bool?
-        var white: White?
+        var output: Output?
         /// The light has been asked since the order was first sent in full. As trying again sends the same, whatever it
         /// answers from then on may confirm the order.
         var isAsked = false
 
-        var isSent: Bool { power == nil && white == nil }
+        var isSent: Bool { power == nil && output == nil }
     }
 
     private struct FirstQuestion {
@@ -70,10 +70,10 @@
     private var askAgain: (any Cancellable)?
 
     private var nextPower: Bool?
-    private var nextWhite: White?
+    private var nextOutput: Output?
     private var nextQuestion = false
     private var pause: (any Cancellable)?
-    private var lastWhite: White?
+    private var lastOutput: Output?
 
     private var flash: Flash?
     private var order: Order?
@@ -93,30 +93,30 @@
     /// Connected, and about to say whether it is on.
     var isAnswering: Bool { phase == .joined && !isReachable }
     /// Nothing waits to be sent or confirmed, and the last command has had its time.
-    var isSettled: Bool { flash == nil && order == nil && nextPower == nil && nextWhite == nil && pause == nil }
+    var isSettled: Bool { flash == nil && order == nil && nextPower == nil && nextOutput == nil && pause == nil }
     /// Nothing holds on to this light any more.
     var isIdle: Bool { !isManaged && flash == nil && phase == .apart }
 
     // MARK: What the user asks for
 
     /// Switches a reachable light. One that is switched on takes the values shown, if there are any.
-    func switchPower(_ on: Bool, white: White?) {
+    func switchPower(_ on: Bool, output: Output?) {
         guard isReachable else { return }
         requestPower(on)
-        nextWhite = on ? white : nil
+        nextOutput = on ? output : nil
         flash?.wasOn = on
         sendNext()
     }
 
-    func take(_ white: White) {
+    func take(_ output: Output) {
         guard isReachable else { return }
-        nextWhite = white
+        nextOutput = output
         sendNext()
     }
 
     /// The end of a drag: sends its last value, unless that is what the light has or is about to get.
-    func takeLast(_ white: White) {
-        if (nextWhite ?? lastWhite) != white { take(white) }
+    func takeLast(_ output: Output) {
+        if (nextOutput ?? lastOutput) != output { take(output) }
     }
 
     func askPower() {
@@ -135,9 +135,9 @@
         askPower()
     }
 
-    /// Gives a reachable light a setting, and tries again until the light confirms it.
-    func take(_ setting: LightSetting, sending: @escaping (White?) -> Void = { _ in }, done: @escaping () -> Void = {}) {
-        order = Order(setting: setting, sending: sending, done: done)
+    /// Brings a reachable light into a state, and tries again until the light confirms it.
+    func take(_ state: LightState, sending: @escaping (Output?) -> Void = { _ in }, done: @escaping () -> Void = {}) {
+        order = Order(state: state, sending: sending, done: done)
         sendOrder()
     }
 
@@ -149,9 +149,9 @@
     }
 
     private func sendOrder() {
-        guard let setting = order?.setting else { return }
-        order?.power = setting.isOn
-        order?.white = setting.isOn ? setting.white : nil
+        guard let state = order?.state else { return }
+        order?.power = state.isOn
+        order?.output = state.isOn ? state.setting?.output : nil
         stopAsking()
         nextQuestion = true
         sendNext()
@@ -208,10 +208,10 @@
 
     func received(_ bytes: [UInt8]) {
         guard phase == .joined, let on = LightProtocol.powerAnswer(bytes) else { return }
-        let confirmsLate = order?.isAsked == true && order?.setting.isOn == on
+        let confirmsLate = order?.isAsked == true && order?.state.isOn == on
         guard answerCounts || confirmsLate else { return }
         // An order that the light contradicts is sent again in its time.
-        if order == nil || order?.setting.isOn == on { askAgain?.cancel() }
+        if order == nil || order?.state.isOn == on { askAgain?.cancel() }
         let wasReachable = isReachable
         isOn = on
         isReachable = true
@@ -223,7 +223,7 @@
         case .puttingBack: sendPutBack()
         case .flashing: break
         case nil:
-            if let order, order.setting.isOn == on {
+            if let order, order.state.isOn == on {
                 self.order = nil
                 nextQuestion = false
                 order.done()
@@ -236,9 +236,9 @@
     private func lostContact() {
         isReachable = false
         nextPower = nil
-        nextWhite = nil
+        nextOutput = nil
         nextQuestion = false
-        lastWhite = nil
+        lastOutput = nil
         dropOrder()
         if flash?.stage == .flashing { putBack() }
     }
@@ -289,10 +289,10 @@
 
     private func sendNext() {
         guard phase == .joined, pause == nil else { return }
-        if !isOn { nextWhite = nil }
+        if !isOn { nextOutput = nil }
         // This may drop the order, if the user is holding the light by now.
-        if nextPower == nil, nextWhite == nil, let order, !order.isSent {
-            order.sending(order.power == nil ? order.white : nil)
+        if nextPower == nil, nextOutput == nil, let order, !order.isSent {
+            order.sending(order.power == nil ? order.output : nil)
         }
         let bytes: [UInt8]
         if let on = nextPower {
@@ -308,18 +308,18 @@
                 guard let self else { return }
                 if order == nil { askPower() } else { sendOrder() }
             }
-        } else if let white = nextWhite {
-            nextWhite = nil
-            lastWhite = white
-            bytes = LightProtocol.white(white)
+        } else if let output = nextOutput {
+            nextOutput = nil
+            lastOutput = output
+            bytes = LightProtocol.output(output)
         } else if let on = order?.power {
             order?.power = nil
             isOn = on
             bytes = LightProtocol.power(on)
-        } else if let white = order?.white {
-            order?.white = nil
-            lastWhite = white
-            bytes = LightProtocol.white(white)
+        } else if let output = order?.output {
+            order?.output = nil
+            lastOutput = output
+            bytes = LightProtocol.output(output)
         } else {
             return
         }

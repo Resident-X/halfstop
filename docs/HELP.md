@@ -55,7 +55,7 @@ Halfstop also leaves a light alone for the rest of the call in two cases:
 - A light that you set after the camera stopped stays as you set it.
 - If Halfstop stopped unexpectedly during the call, open it again. The lights then go back.
 
-A light that you set during a call also goes back to how it was before the call.
+A light that you set during a call also goes back to how it was before the call, in white or colour.
 
 ## One of my cameras shouldn't turn on the lights
 
@@ -90,15 +90,39 @@ names to the Trash and build again. macOS then asks for Bluetooth once more.
 
 ## What hasn't been tried with calls
 
-So far, calls have been tried only with simulated lights and a simulated camera. These haven't been tried yet:
+So far, calls have been tried only with simulated lights. The part of Halfstop that watches cameras has seen a built-in
+and an external camera start and stop. These haven't been tried yet:
 
-- a call with a real light, and a built-in or external camera
+- a call with a real light
 - sleep, quitting or shutting down during a real call
 - an iPhone used as a camera, and cameras that are made by an app
 
 ## A slider says "Not set"
 
-Halfstop doesn't know the light's brightness or warmth until you set it once. Move the slider to set it.
+Halfstop can't ask a light what it is set to, so it doesn't know until you set it once. Move any slider of that light,
+or choose **White** or **Colour**. Halfstop fills in the rest, and you can change it.
+
+## A slider for All Lights says "Mixed"
+
+Your lights differ in that value, or Halfstop doesn't know it for one of them. Nothing changes until you move the
+slider. Then all lights get the same value.
+
+## All Lights shows only the brightness
+
+Some of your lights give white and others colour. Choose **White** or **Colour** under **All Lights** to see the other
+sliders. Each light goes back to the white or colour it had last.
+
+## My lights aren't equally bright when I dim them together
+
+The brightness of **All Lights** keeps the difference you set. Lights at 80% and 40% go to 50% and 25%. The slider shows
+the brightest light.
+
+To make them equal, click **Match** beside **Brightness**. All lights then get as bright as the brightest. You see
+**Match** only while your lights differ, or while one of them still says "Not set".
+
+## One light stays dark when I raise All Lights
+
+That light is at 0%, and the others aren't. Raise it by itself, or click **Match**.
 
 ## I moved a slider and nothing happened
 

@@ -1,0 +1,16 @@
+id: REQ-ASSISTANT-HELP.C1
+type: criterion
+title: The assistant can learn what the lights are doing
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  An allowed assistant can obtain, for each managed light, its present setting and the settings it supports.
+links:
+  - target: REQ-ASSISTANT-HELP
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term

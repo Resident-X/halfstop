@@ -1,0 +1,14 @@
+id: REQ-LOOK-SAVED.C1
+type: criterion
+title: The chosen look is the one calls use
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  When the user chooses a saved look, it is the saved look in use on its camera until the user chooses another.
+links:
+  - target: REQ-LOOK-SAVED
+    type: criterion-of
+  - target: DEF-SAVED-LOOK
+    type: uses-term

@@ -14,9 +14,13 @@ public enum LightProtocol {
 
     static let askPower = frame(0x85, [])
 
-    static func white(_ white: White) -> [UInt8] {
-        let neutralTint: UInt8 = 50
-        return frame(0x87, [UInt8(white.brightness), UInt8(white.kelvin / 100), neutralTint, 0])
+    static func output(_ output: Output) -> [UInt8] {
+        switch output {
+        case .white(let brightness, let kelvin, let tint):
+            frame(0x87, [UInt8(brightness), UInt8(kelvin / 100), UInt8(tint - Limits.tint.lowerBound), 0])
+        case .colour(let brightness, let hue, let strength):
+            frame(0x86, [UInt8(hue % 256), UInt8(hue / 256), UInt8(strength), UInt8(brightness)])
+        }
     }
 
     /// Whether the light says it is on, or nothing if this is not an answer about power.

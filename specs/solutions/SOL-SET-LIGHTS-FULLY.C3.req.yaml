@@ -1,0 +1,24 @@
+id: SOL-SET-LIGHTS-FULLY.C3
+type: criterion
+title: Dimming all lights keeps their proportion, and Match makes them equal
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  Build the brightness for all lights so that every light that counts keeps its proportion to the others, in place of the average and the one value for all. With simulated lights, tests show:
+  - the level of the brightest light shown and the others following, 80 and 40 percent becoming 50 and 25, and the control ending where the brightest reaches full output
+  - a dimmer light kept at 1 percent or more until the brightness for all reaches 0, unless it was at 0 itself
+  - the exact proportion back after all lights were dimmed to nothing and raised again, also with a restart in between, or a light lost and back with no brightness changed meanwhile
+  - a change to one light setting a new proportion from the values then shown; after all were dimmed to nothing, the others staying at 0 until the user raises or matches them
+  - all lights raised equally when all are at 0 and the last change was to one light by itself
+  - "Match" offered only while the lights that can be reached differ or the brightness is known for some of them only, its place kept free otherwise, and setting all to the level of the brightest
+  - a light that is off counting like the others, and taking its shown brightness when switched on, so that switching never changes the proportion
+  - a light out of reach not counting and keeping its value, and on its return, if a brightness was changed meanwhile, the proportion being the one between the values then shown
+  - a light lost or returning while the brightness for all is being moved keeping its value, also when the user lets go, and taking part again from the next change, with no other light jumping
+  - a light whose brightness is not known not counting until the first change for all, or Match, gives it the level of the brightest; with none known, "Not set" shown and the first change setting all alike
+  - a change of warmth, tint, colour or strength, or a choice of White or Colour, for all lights filling in the level of the brightest for a light never set, if one is known
+  Out of scope: proportion in any setting other than brightness.
+links:
+  - target: SOL-SET-LIGHTS-FULLY
+    type: criterion-of

@@ -1,0 +1,18 @@
+id: REQ-LOOK-SAVED
+type: requirement
+category: functional
+title: Keep several looks for a camera
+status: active
+priority: should
+version: 1
+text: |
+  The application shall let the user keep several saved looks for a camera.
+rationale: |-
+  One person can want different looks on the same camera, for example a plain one for work and a coloured background for a stream. Without saved looks, trying another look costs the user the one they have. A scene does not serve here: it repeats light settings, while a look is held as daylight changes. A light that only colours the background has no part in the face, so the user says what it does.
+links:
+  - target: JRN-ASSISTED-LOOK.C1
+    type: derives-from
+  - target: PER-CALLER.C1
+    type: derives-from
+  - target: DEF-SAVED-LOOK
+    type: uses-term

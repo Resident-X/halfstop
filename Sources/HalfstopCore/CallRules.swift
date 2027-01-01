@@ -1,10 +1,18 @@
 // When a call runs, and what it does to each light. No input, output or clock: what happens is passed in.
 
-/// A light's whole setting, as one value.
-struct LightSetting: Equatable, Sendable, Codable {
+/// How a light is: on or off, and everything it is set to.
+struct LightState: Equatable, Sendable, Codable {
     var isOn: Bool
     /// Nothing if it was never known.
-    var white: White?
+    var setting: LightSetting?
+}
+
+extension LightSetting {
+    /// What every light takes for a call (DEC-LIGHTS-BORROWED-FOR-CALL). The colour that the light had last stays known,
+    /// so that the user finds it if they choose colour during the call.
+    static func forCall(after last: LightSetting?) -> LightSetting {
+        last.map { LightSetting(hue: Double($0.hue), strength: Double($0.strength)) } ?? LightSetting()
+    }
 }
 
 /// What is kept for one light from the start of a call until the light is given back.
@@ -27,7 +35,7 @@ struct CallNote: Equatable, Sendable, Codable {
     let light: LightID
     var stand: Stand
     /// How the light was before the call, from when it is lit.
-    var before: LightSetting?
+    var before: LightState?
 }
 
 /// What is kept between runs about calls.
@@ -90,7 +98,7 @@ struct CallRules {
         kept.notes.append(CallNote(light: light, stand: .leftToUser))
     }
 
-    mutating func lit(_ light: LightID, before: LightSetting) {
+    mutating func lit(_ light: LightID, before: LightState) {
         set(CallNote(light: light, stand: .lit, before: note(light)?.before ?? before))
     }
 

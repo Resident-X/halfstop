@@ -1,0 +1,13 @@
+id: TSK-ASSISTANT-CONNECTS.C3
+type: criterion
+title: The owner does it with a real assistant
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+closes_by: direct_evidence
+text: |
+  With their own lights and an assistant they use, the owner has the lights set by asking, then switches access off and finds that asking no longer works.
+links:
+  - target: TSK-ASSISTANT-CONNECTS
+    type: criterion-of

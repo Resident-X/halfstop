@@ -1,4 +1,4 @@
-import HalfstopCore
+@testable import HalfstopCore
 
 /// The application with simulated lights, a simulated radio, and a clock that the test moves.
 @MainActor final class Bench {
@@ -31,10 +31,10 @@ import HalfstopCore
     }
 
     /// Added lights with names "A", "B" and so on, connected, and the panel open.
-    static func controlling(_ lights: [SimulatedLight], white: [White?] = []) throws -> Bench {
+    static func controlling(_ lights: [SimulatedLight], settings: [LightSetting?] = []) throws -> Bench {
         let added = lights.enumerated().map { index, light in
             ManagedLight(id: light.id, name: String(UnicodeScalar(UInt8(65 + index))),
-                         white: index < white.count ? white[index] : nil)
+                         setting: index < settings.count ? settings[index] : nil)
         }
         let bench = try Bench(lights, added: added)
         bench.app.panelOpened()
@@ -62,8 +62,10 @@ import HalfstopCore
 
     func row(_ light: SimulatedLight) -> LightRow? { panel.lights.first { $0.id == .light(light.id) } }
     func slider(_ control: ControlID) -> SliderState? {
-        ([panel.all].compactMap { $0 } + panel.lights).flatMap(\.sliders).first { $0.control == control }
+        panel.rows.flatMap(\.sliders).first { $0.control == control }
     }
+    /// The brightness shown for each light, in the order of the panel.
+    var levels: [String] { panel.lights.map(\.brightness.valueText) }
 }
 
 extension Camera {
@@ -74,6 +76,17 @@ extension Camera {
 extension SimulatedLight {
     var brightnessControl: ControlID { ControlID(.light(id), .brightness) }
     var warmthControl: ControlID { ControlID(.light(id), .warmth) }
+    var tintControl: ControlID { ControlID(.light(id), .tint) }
+    var hueControl: ControlID { ControlID(.light(id), .hue) }
+    var strengthControl: ControlID { ControlID(.light(id), .strength) }
+
+    /// The brightness it was sent last.
+    var brightness: Int? {
+        switch output {
+        case .white(let brightness, _, _), .colour(let brightness, _, _): brightness
+        case nil: nil
+        }
+    }
 }
 
 /// What the lights were seen to accept in the owner's test, written out rather than taken from the code under test.
@@ -81,8 +94,12 @@ enum Wire {
     static let on: [UInt8] = [0x78, 0x81, 0x01, 0x01, 0xFB]
     static let off: [UInt8] = [0x78, 0x81, 0x01, 0x02, 0xFC]
     static let question: [UInt8] = [0x78, 0x85, 0x00, 0xFD]
-    static func white(_ brightness: Int, _ kelvin: Int) -> [UInt8] {
-        let sum = 0x78 + 0x87 + 4 + brightness + kelvin / 100 + 50
-        return [0x78, 0x87, 4, UInt8(brightness), UInt8(kelvin / 100), 50, 0, UInt8(sum % 256)]
+    static func white(_ brightness: Int, _ kelvin: Int, tint: Int = 0) -> [UInt8] {
+        let sum = 0x78 + 0x87 + 4 + brightness + kelvin / 100 + tint + 50
+        return [0x78, 0x87, 4, UInt8(brightness), UInt8(kelvin / 100), UInt8(tint + 50), 0, UInt8(sum % 256)]
+    }
+    static func colour(_ brightness: Int, _ hue: Int, _ strength: Int) -> [UInt8] {
+        let sum = 0x78 + 0x86 + 4 + hue & 0xFF + hue >> 8 + strength + brightness
+        return [0x78, 0x86, 4, UInt8(hue & 0xFF), UInt8(hue >> 8), UInt8(strength), UInt8(brightness), UInt8(sum % 256)]
     }
 }

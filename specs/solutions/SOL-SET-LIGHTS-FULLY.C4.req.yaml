@@ -1,0 +1,16 @@
+id: SOL-SET-LIGHTS-FULLY.C4
+type: criterion
+title: White, colour, choice and proportion are kept
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Keep the white, the colour, the choice and the proportion of the lights with the saved lights. With simulated lights, tests show:
+  - all of them as before after a restart, with nothing but a request for power state sent to any light
+  - lights, names and values saved by the present version read unchanged, and shown as white without a tint
+  - no damaged saved value ever leading to a value shown or sent outside the range the light offers
+  Out of scope: an older version reading what this one has saved.
+links:
+  - target: SOL-SET-LIGHTS-FULLY
+    type: criterion-of

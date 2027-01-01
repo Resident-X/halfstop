@@ -1,0 +1,16 @@
+id: JRN-ASSISTED-LOOK.C1
+type: criterion
+title: A description leads to an approved look
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  A user who describes in their own words how they want to appear reaches a look that they approve, with an assistant choosing the light settings.
+links:
+  - target: JRN-ASSISTED-LOOK
+    type: criterion-of
+  - target: DEF-ASSISTANT
+    type: uses-term
+  - target: DEF-APPROVED-LOOK
+    type: uses-term

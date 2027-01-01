@@ -1,0 +1,51 @@
+id: DEC-ASSISTANT-CONNECTION
+type: decision
+category: tactical
+title: An assistant connects with the Model Context Protocol, from the same computer
+status: active
+version: 1
+decided_by: the owner for the protocol, a delegate of the owner for the rest
+text: |
+  The application serves assistants with the Model Context Protocol (MCP), on the user's own computer only. The assistant is a program that the user already has; the application contains no model, no account and no key. The protocol is an outer layer over the operations that the panel uses, so there is no second way to set a light.
+rationale: |
+  ## Context
+  The owner asked for an MCP server that can be switched on and off. Checked against the specification of 2026-07-28 (modelcontextprotocol.io):
+  - It defines two ways to connect: the assistant starts a helper program and talks over its input and output, or the assistant makes HTTP requests. Other ways are allowed.
+  - A tool can return a picture.
+  - Over HTTP there are no lasting connections, so the application cannot be told that an assistant has gone. An assisted session therefore also ends after a time without requests.
+  - An HTTP server has to check where a request comes from, because a web page in the user's browser could otherwise reach it.
+  - The name that an assistant gives for itself is its own claim and proves nothing.
+
+  ## Still to be tried
+  Nothing here has been tried on a Mac. The first work on the connection settles:
+  - Whether the sandboxed application can be reached. A helper that needs no network access is tried first. HTTP requests would need DEC-SANDBOX amended, and a check against OBL-LEAST-ACCESS.C2.
+  - Whether the helper and the application can share a channel without a paid Apple membership (DEC-RELEASE-WITHOUT-MEMBERSHIP).
+  - How the application recognises an assistant that the user has allowed, so that another program cannot pass itself off as that one. A secret that the user hands to the assistant is one way. If none holds up, OBL-ASSISTANT-ACCESS.C2 is put to the owner again, before pictures are shared with anything.
+
+  ## Trade-offs
+  Only an assistant that runs on the user's computer and supports the protocol can be used. An assistant in a web page cannot.
+
+  ## Reversibility
+  Cheap. The requirements name no protocol, and the layer can be replaced without touching what it calls.
+
+  ## Consequences
+  The connection is its own first piece of work, useful by itself for setting the lights, and nothing about pictures is built before it stands.
+options_considered:
+  - option: MCP, offered on the same computer only
+    reason_rejected: ""
+  - option: Build a model or a provider's service into the application
+    reason_rejected: It would need an account or a key, tie the application to one provider and add a large dependency
+  - option: MCP offered to other devices as well
+    reason_rejected: It would open a way in from the network for a need that nobody has stated
+  - option: A scripting interface of our own
+    reason_rejected: Each assistant would have to be taught it, while many already support MCP
+chosen: MCP, offered on the same computer only
+links:
+  - target: OBL-LEAST-ACCESS.C3
+    type: addresses
+  - target: REQ-ASSISTANT-HELP.C2
+    type: addresses
+  - target: OBL-ASSISTANT-ACCESS.C2
+    type: addresses
+  - target: DEF-ASSISTANT
+    type: uses-term
