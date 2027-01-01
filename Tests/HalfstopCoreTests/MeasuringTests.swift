@@ -534,9 +534,13 @@ import Testing
         let bench = try Bench.controlling([light])
         bench.cameras.use()
         bench.wait(3000)
+        light.isOn = false  // switched off at the light, which then does not hear that it is to go on
+        light.loses = { $0 == Wire.on }
         bench.cameras.use(false)
         bench.wait(10_000)
         start(bench)
+        try waitForPicture(1, bench)
+        light.loses = nil
         try waitForPicture(2, bench)
         bench.wait(1000)
         #expect(light.brightness == 15)
@@ -552,13 +556,14 @@ import Testing
         var levels = 0
         one.loses = { bytes in
             levels += bytes[1] == 0x87 ? 1 : 0
-            return bytes[1] == 0x87 && levels == 1
+            return bytes == Wire.off || bytes[1] == 0x87 && levels == 1
         }
         bench.app.perform(.openMeasuring)
         bench.app.setSwitch(.light(one.id), on: false)
         bench.app.perform(.startMeasuring)
         try waitForPicture(1, bench)
         bench.wait(1000)
+        one.loses = nil
         #expect(one.isOn && one.brightness == 30)
         bench.app.perform(.cancelMeasuring)
         bench.wait(3000)
@@ -768,13 +773,15 @@ import Testing
             bench.app.perform(.startMeasuring)
             #expect(bench.pictures.starts == 1 && !isMeasuring(bench))
             #expect(try window(bench).obstacle?.text == Texts.cameraJustUsed && window(bench).start?.isEnabled == false)
+            #expect(try window(bench).spoken == Texts.cameraJustUsed)
         }
         bench.wait(1)
         #expect(try window(bench).obstacle == nil && window(bench).start?.isEnabled == true && !isMeasuring(bench))
         bench.app.perform(.startMeasuring)
+        bench.app.perform(.startMeasuring)  // a double click
         #expect(bench.pictures.starts == 2)
         bench.wait(Self.long)
-        #expect(try window(bench).results.count == 2)
+        #expect(try window(bench).results.count == 2 && window(bench).spoken?.hasPrefix(Texts.measured) == true)
         expectAsBefore(one, two)
     }
 
@@ -787,12 +794,11 @@ import Testing
         bench.cameras.use()
         bench.wait(500)
         bench.app.perform(.cancelMeasuring)
-        for pause in [1000, 2500] {
-            bench.wait(pause)
-            bench.app.perform(.startMeasuring)
-            #expect(bench.pictures.starts == 1 && !isMeasuring(bench))
-        }
+        bench.app.perform(.startMeasuring)
+        for _ in 0..<300 where try window(bench).obstacle?.text == Texts.cameraJustUsed { bench.wait(10) }
         #expect(try window(bench).obstacle?.text == (isAutomatic ? Texts.inCall : Texts.cameraInUse("Built-in")))
+        bench.app.perform(.startMeasuring)
+        #expect(bench.pictures.starts == 1 && !isMeasuring(bench))
         bench.wait(3000)
         if isAutomatic { #expect(one.isOn && two.isOn && one.brightness == 30) } else { expectAsBefore(one, two) }
     }
