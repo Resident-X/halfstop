@@ -3,7 +3,7 @@ type: decision
 category: tactical
 title: What a light does is found by explaining all pictures with one steady room
 status: active
-version: 7
+version: 8
 decided_by: delegate of the owner
 text: |
   What a light does is worked out from ordinary camera pictures, without setting anything on the camera. The application takes a picture with each light on by itself at two levels, with all lights on together at the start and the end, and with all lights off. It then looks for one steady room, and one contribution of each light, that together explain all the pictures. How much the camera brightened or darkened each picture by itself is found along with them.
@@ -11,7 +11,7 @@ text: |
   - Brightness is compared in linear light, in the upper and lower part of each side of the face and in parts of the background. The background takes part because it shows what the camera did by itself.
   - The parts of the face are placed by the eyes, which stay where they are in the picture when the light changes. The outline of a face does not: it changed by up to a fifth with the side the light came from.
   - The result of a light is its share of the light on each side of the user's own face, with all lights on at the measuring level. The side is the user's own left or right, not the picture's.
-  - Pictures that one steady room cannot explain are refused, as are a face that is gone or has moved. What the pictures explain but cannot settle is said to be unknown and is not guessed.
+  - Pictures that one steady room cannot explain are refused, as are a face that is gone or has moved. The first and the last picture, which have the same lights on, also have to agree apart from the exposure, as otherwise the light in the room has changed. Even so, a change of the room's light by a fifth to a third during the measurement gave a figure that was wrong by more than 0.1 in about 2 of 100 such changes on made-up rooms. What the pictures explain but cannot settle is said to be unknown and is not guessed.
   - How strong a light is counts as settled only if the answer stays within the tolerance when the lights' half level is taken to be somewhat less or more than half, because lights do not dim exactly as told. The answer also has to stay within it when the camera is taken to have changed its exposure much less or much more than it seems. With three or more lights, two that fall on the picture almost alike have an unknown strength, as their pictures cannot tell them apart; the other lights keep theirs. One light by itself often stays unsettled. Which side it favours is then still said.
   - Each part of a picture counts by how well it can be read. A part too dark to read does not count against the room having stayed the same. A strength also has to hold with the noise expected at that brightness, or it is unknown. Otherwise people with dark skin, and people in dark rooms, would be given wrong figures or be refused.
   - A face that one picture cannot show, because too little light falls on it, is not taken for an absent one. Whether the user is there and has stayed still is judged in the pictures that light the face, at the latest in the last one, with all lights on.
