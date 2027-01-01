@@ -271,6 +271,8 @@
     public var canRead = true
     public var canSetAside = true
     public var canWrite = true
+    /// Called with what is written.
+    public var onWrite: (([UInt8]) -> Void)?
     private struct Refused: Error {}
 
     public init(_ bytes: [UInt8]? = nil) { self.bytes = bytes }
@@ -281,6 +283,7 @@
     public func write(_ bytes: [UInt8]) throws {
         guard canWrite else { throw Refused() }
         self.bytes = bytes
+        onWrite?(bytes)
     }
     public func setAside() throws {
         guard canSetAside else { throw Refused() }

@@ -29,11 +29,13 @@ import Testing
         /// light confirms one.
         var missed: Set<LightID> = []
         var lastEvent = 0
-        var wasOnCall = false
+        /// What the application has noted of a call for each light. From it the test learns when a call switches a light, also
+        /// where the panel shows no difference.
+        var stands: [LightID: CallNote.Stand] = [:]
         var lastAtTheLight = -10_000
         /// When a light last missed a question. Its next answers may be taken for late ones for a while.
         var lastUnanswered: [LightID: Int] = [:]
-        /// Since when each light has been in reach with its switch as it is shown.
+        /// Since when each light has been in reach with its switch as it is shown, and not switched to the same anew.
         var shown: [LightID: (isOn: Bool, since: Int)] = [:]
         var problems: [String] = []
         var (words, removals) = (0, 0)
@@ -45,6 +47,7 @@ import Testing
                 ManagedLight(id: light.id, name: "Light \(index + 1)", setting: LightSetting(brightness: 20 * Double(index + 1)))
             }, delays: delays)
             bench.app.onChange = { [weak self] in self?.judge($0) }
+            bench.store.onWrite = { [weak self] in self?.follow($0) }
             bench.app.panelOpened()
             bench.wait(3000)
         }
@@ -52,12 +55,18 @@ import Testing
         var now: Int { bench.clock.milliseconds }
         func isOneIn(_ count: Int) -> Bool { Int.random(in: 0..<count, using: &numbers) == 0 }
 
-        /// At every change of the panel: the words come only when the switch has shown the same for 1.5 seconds. It shows a
-        /// call's switch when the command goes out, which is up to 60 ms after the time has begun. While a control is held,
-        /// the words stay as they are.
+        /// A light that a call lights, or that is to return now that it has ended, is switched anew.
+        func follow(_ bytes: [UInt8]) {
+            guard let notes = try? Settings(bytes: bytes).calls?.notes else { return problems.append("\(now): unreadable") }
+            let old = stands
+            stands = Dictionary(uniqueKeysWithValues: notes.map { ($0.light, $0.stand) })
+            for (id, stand) in stands where stand != old[id] && (stand == .lit || stand == .owed) { shown[id]?.since = now }
+        }
+
+        /// At every change of the panel: the words come only when the light was last switched 1.5 seconds ago. A call's switch
+        /// is noted when the command goes out, which is up to 60 ms after the time has begun. While a control is held, the
+        /// words stay as they are.
         func judge(_ panel: PanelState) {
-            let isOnCall = panel.calls?.onForCall != nil
-            if isOnCall != wasOnCall { (wasOnCall, lastEvent) = (isOnCall, now) }  // it switches the lights anew
             for row in panel.lights {
                 guard case .light(let id) = row.id else { continue }
                 guard row.power.isEnabled else { shown[id] = nil; continue }

@@ -354,6 +354,27 @@ import Testing
         #expect(!bench.hasSentCommands && light.isConnected)
     }
 
+    // REQ-LIGHT-REMOVE.C1, DEC-REMOVED-LIGHT: a light that was on is removed during a call, switched off at the light, and
+    // added again while its connection is still being let go. That it was on is forgotten: it is not switched on again.
+    @Test func aRemovedLightIsNotSwitchedOnAgain() throws {
+        let light = SimulatedLight("1", isOn: true), other = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([light, other], settings: settings)
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isOn == true)
+        bench.radio.delays.leaving = 3
+        remove(light, from: bench)
+        light.isOn = false
+        bench.forget()
+        bench.app.perform(.addLight)
+        bench.wait(0)
+        bench.app.perform(.add(light.id))
+        #expect(!light.isConnected)
+        bench.wait(20_000)
+        #expect(bench.row(light)?.power.isEnabled == true && bench.row(light)?.power.isOn == false)
+        #expect(!light.isOn && bench.commands(to: light).isEmpty)
+    }
+
     // REQ-LIGHT-REMOVE.C1: how long a light was out of reach before it was removed does not count once it is added again,
     // and nothing is shown of how it was.
     @Test(arguments: [8000, 12_000]) func aLightAddedAgainIsLookedForAnew(away: Int) throws {
