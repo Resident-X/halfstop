@@ -3,7 +3,7 @@ type: deliverable
 category: solution
 title: The owner's findings settle how a camera is observed during a call
 status: active
-version: 2
+version: 3
 text: |
   What the owner found when they ran the guide on real calls is recorded, the decision on how a camera is observed is made from it, and the guide is deleted.
 
@@ -11,6 +11,7 @@ text: |
 
   How it is recorded:
   - The decision on camera observation is amended in place and holds the whole record: the findings for each camera, what was not shown, the option chosen by the rule, and what the later work that observes a camera has to respect. Its rule and its description of the test stay as they were fixed before the test.
+  - The conditions that were tried are recorded with the findings. The result does not hold them, so they come from the guide's configured values before it is deleted. Whoever builds on the decision must be able to follow it without the guide.
   - Evidence for the task points to that decision, by demonstration for the three findings and by inspection for the choice. Each demonstration is labelled hardware-tested.
   - A time of 0.0 seconds is recorded as "already noticed when the owner said that they had left", because the guide never counts below zero. It is not a measured delay.
   - A sign that the result does not list is recorded as not having shown the end, without a cause, because the result cannot tell why.
