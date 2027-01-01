@@ -7,7 +7,22 @@ enum FacePart: Int, CaseIterable { case upperLeft, upperRight, lowerLeft, lowerR
 
 /// What one light does, with all lights on at the measuring level.
 struct LightEffect: Equatable, Sendable {
-    enum Lights: Equatable, Sendable { case mostlyLeft, mostlyRight, bothSides, behind, hardlyAnything }
+    enum Lights: Equatable, Sendable {
+        case mostlyLeft, mostlyRight, bothSides, behind, hardlyAnything
+
+        /// From its larger share of the light on a side of the face, how bright it makes each side, and its share of the
+        /// light on the background. Without much on the face, only known figures say anything.
+        init?(onFace: Double, left: Double, right: Double, behind: Double, isKnown: Bool) {
+            if onFace >= Limits.noticeableShare {
+                self = left >= right * Limits.favouredSide ? .mostlyLeft
+                    : right >= left * Limits.favouredSide ? .mostlyRight : .bothSides
+            } else if isKnown {
+                self = behind >= Limits.noticeableShare ? .behind : .hardlyAnything
+            } else {
+                return nil
+            }
+        }
+    }
 
     /// Its share of the light on the left and on the right side of the face. Nothing where the pictures cannot settle it.
     var left: Double?
@@ -113,16 +128,10 @@ struct MeasuredPictures {
 
         func lights(_ group: Set<Int>, isKnown: Bool) -> LightEffect.Lights? {
             func sum(_ value: (Int) -> Double) -> Double { group.map { value($0 + 1) }.reduce(0, +) }
-            let (left, right) = (sum { onSide($0, 0) }, sum { onSide($0, 1) })
-            let isOnFace = group.contains { shares[$0].contains { $0 >= Limits.noticeableShare } }
-            guard isOnFace else {
-                guard isKnown else { return nil }
-                func behind(_ source: Int) -> Double { glow[source].dropFirst(FacePart.allCases.count).map { max(0, $0) }.reduce(0, +) }
-                let share = sum(behind) / max(1e-9, glow.indices.map(behind).reduce(0, +))
-                return share >= Limits.noticeableShare ? .behind : .hardlyAnything
-            }
-            if left >= right * Limits.favouredSide { return .mostlyLeft }
-            return right >= left * Limits.favouredSide ? .mostlyRight : .bothSides
+            func behind(_ source: Int) -> Double { glow[source].dropFirst(FacePart.allCases.count).map { max(0, $0) }.reduce(0, +) }
+            return LightEffect.Lights(onFace: group.flatMap { shares[$0] }.max() ?? 0,
+                                      left: sum { onSide($0, 0) }, right: sum { onSide($0, 1) },
+                                      behind: sum(behind) / max(1e-9, glow.indices.map(behind).reduce(0, +)), isKnown: isKnown)
         }
     }
 

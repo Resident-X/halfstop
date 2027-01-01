@@ -7,18 +7,13 @@ import Foundation
 public struct Eyes: Equatable, Sendable {
     struct Point: Equatable { var x, y: Double }
 
-    /// By their place in the picture, which is not mirrored: the user's right eye is on its left.
-    var onPictureLeft, onPictureRight: Point
+    var middle: Point
+    var distance: Double
 
+    /// In either order.
     public init(_ one: (x: Double, y: Double), _ other: (x: Double, y: Double)) {
-        let (left, right) = one.x <= other.x ? (one, other) : (other, one)
-        onPictureLeft = Point(x: left.x, y: left.y)
-        onPictureRight = Point(x: right.x, y: right.y)
-    }
-
-    var distance: Double { hypot(onPictureRight.x - onPictureLeft.x, onPictureRight.y - onPictureLeft.y) }
-    var middle: Point {
-        Point(x: (onPictureLeft.x + onPictureRight.x) / 2, y: (onPictureLeft.y + onPictureRight.y) / 2)
+        middle = Point(x: (one.x + other.x) / 2, y: (one.y + other.y) / 2)
+        distance = hypot(one.x - other.x, one.y - other.y)
     }
 
     /// Small movements do not count, as nobody sits quite still and the eyes are not found to the point.

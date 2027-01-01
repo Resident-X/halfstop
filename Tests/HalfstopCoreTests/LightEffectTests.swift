@@ -170,8 +170,8 @@ struct LightEffectTests {
     }
 
     // REQ-LOOK-LIGHT-RESPONSE.C2, DEC-STARTING-LIMITS: nothing is shown when the room light changed for good, as the last
-    // picture shows, or for a while, as with a cloud.
-    @Test(arguments: [(6, 0.127, true), (6, 0.128, false), (3, 0.3, true), (3, 0.5, false)])
+    // picture shows, or for a while, as with a cloud. Each pair is just below and just above 0.06 left unexplained.
+    @Test(arguments: [(6, 0.127, true), (6, 0.128, false), (3, 0.428, true), (3, 0.429, false)])
     func aChangeOfTheRoomLightIsNoticed(picture: Int, change: Double, isShown: Bool) {
         var pictures = Self.exact(MadeUpRoom.daylight, [Self.left, Self.right])
         for part in [0, 2, 4, 6] { pictures.parts[picture][part] *= 1 + change }
@@ -207,6 +207,36 @@ struct LightEffectTests {
         let front = Self.left.indices.map { $0 < 4 ? 0.1 : 0.01 + 0.002 * Double($0) }
         let back = Self.left.indices.map { $0 < 4 ? 0.1 * share / (1 - share) : 0.1 }
         #expect(Self.exact(Self.noRoomLight, [front, back]).effects()?.last?.lights == lights)
+    }
+
+    // DEC-STARTING-LIMITS: just below, at and just above a tenth of the light on the face, a tenth of that on the background, and
+    // 1.25 times as much on one side as on the other.
+    @Test(arguments: [
+        (0.1, 1.24, 1.0, 1.0, true, LightEffect.Lights.bothSides), (0.1, 1.25, 1, 1, false, .mostlyLeft),
+        (0.101, 1.26, 1, 1, true, .mostlyLeft), (0.1, 1, 1.24, 1, true, .bothSides), (0.1, 1, 1.25, 1, true, .mostlyRight),
+        (0.1, 1, 1.26, 1, false, .mostlyRight), (0.099, 2, 1, 0.099, true, .hardlyAnything), (0.099, 2, 1, 0.1, true, .behind),
+        (0.099, 2, 1, 0.101, true, .behind), (0.099, 2, 1, 0.101, false, nil),
+    ])
+    func inWordsFromTheLimitsOn(onFace: Double, left: Double, right: Double, behind: Double, isKnown: Bool,
+                                lights: LightEffect.Lights?) {
+        #expect(LightEffect.Lights(onFace: onFace, left: left, right: right, behind: behind, isKnown: isKnown) == lights)
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C1: two lights in the same place behind the user cannot be told apart, and next to nothing of them
+    // reaches the face. No guess is given for them.
+    @Test func whereNothingIsKnownNoGuessIsGiven() {
+        let back = Self.behind.enumerated().map { $0 < 4 ? 0 : $1 }
+        let effects = Self.exact(MadeUpRoom.daylight, [back, back, Self.left]).effects() ?? []
+        #expect(effects.map(\.lights) == [nil, nil, .mostlyLeft])
+        #expect(effects.map { $0.left == nil } == [true, true, false])
+    }
+
+    // REQ-LOOK-LIGHT-RESPONSE.C2: a part that is as good as black, where the camera shows only its own noise, is no change of the
+    // room.
+    @Test func whatIsTooDarkToReadIsNoChange() {
+        var pictures = Self.exact(MadeUpRoom.daylight, [Self.left, Self.right])
+        for picture in pictures.parts.indices { pictures.parts[picture].append(picture == 0 ? 0.0001 : 0.0012) }
+        #expect(pictures.effects() != nil)
     }
 
     @Test func aLightThatNobodySeesDoesHardlyAnything() {
