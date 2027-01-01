@@ -1,0 +1,17 @@
+id: SOL-LIGHT-SCENES.C6
+type: criterion
+title: The owner uses a scene from within another application
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Shown on the built application with the owner's real lights, and recorded as hardware-tested with what was run and seen, without device names or identifiers:
+  - the owner saves the present light as a scene, changes the lights, and quits and opens the application again
+  - with another application in the foreground and a call in progress in it, the owner chooses the scene, and the lights look as they did when it was saved
+  - the other application stays as the owner left it, with its windows, its contents and the call unchanged
+  - after the call the lights return to how they were before it
+  Out of scope: effects, and lights and macOS versions other than those it is shown on.
+links:
+  - target: SOL-LIGHT-SCENES
+    type: criterion-of
