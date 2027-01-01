@@ -1,5 +1,6 @@
 @preconcurrency import AVFoundation
 import HalfstopCore
+import os
 import Vision
 
 /// The only place that receives pictures. Each is read in memory, on the camera's own queue, and thrown away there. Only
@@ -27,7 +28,6 @@ import Vision
     func start(_ camera: CameraID, _ take: @escaping @MainActor (PictureReading) -> Void) {
         // Without the permission, macOS would ask for it here.
         guard access == .allowed, let device = device(camera) else { return }
-        run?.stop {}
         run = CameraRun(device) { [weak self] run, reading in
             if self?.run === run { take(reading) }
         }
@@ -47,20 +47,21 @@ import Vision
     }
 }
 
-/// The camera from its start until it is let go. Everything here happens on one queue.
+/// The camera from its start until it is let go. Everything here happens on one queue, except that it is told at once to
+/// stop, so that a camera which is not on by then stays off.
 private final class CameraRun: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     private let queue = DispatchQueue(label: "pictures", qos: .userInitiated)
     private let session = AVCaptureSession()
     private let take: @MainActor (CameraRun, PictureReading) -> Void
     private var reader = PictureReader()
     private var last: Double?
-    private var isStopped = false
+    private let isStopped = OSAllocatedUnfairLock(initialState: false)
 
     init(_ device: AVCaptureDevice, _ take: @escaping @MainActor (CameraRun, PictureReading) -> Void) {
         self.take = take
         super.init()
         queue.async { [self] in
-            guard !isStopped, let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input) else { return }
+            guard !hasToStop, let input = try? AVCaptureDeviceInput(device: device), session.canAddInput(input) else { return }
             let output = AVCaptureVideoDataOutput()
             output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
             output.setSampleBufferDelegate(self, queue: queue)
@@ -71,13 +72,15 @@ private final class CameraRun: NSObject, AVCaptureVideoDataOutputSampleBufferDel
                 connection.automaticallyAdjustsVideoMirroring = false
                 connection.isVideoMirrored = false
             }
-            session.startRunning()
+            if !hasToStop { session.startRunning() }
         }
     }
 
+    private var hasToStop: Bool { isStopped.withLock { $0 } }
+
     func stop(_ stopped: @escaping @MainActor () -> Void) {
+        isStopped.withLock { $0 = true }
         queue.async { [self] in
-            isStopped = true
             session.stopRunning()
             for input in session.inputs { session.removeInput(input) }
             for output in session.outputs { session.removeOutput(output) }
@@ -89,7 +92,7 @@ private final class CameraRun: NSObject, AVCaptureVideoDataOutputSampleBufferDel
         let time = CMSampleBufferGetPresentationTimeStamp(picture).seconds
         // A little early counts, as the pictures do not come at just this interval.
         if let last, time >= last, time - last < 0.9 * Limits.readingPictures { return }
-        guard !isStopped, let points = CMSampleBufferGetImageBuffer(picture),
+        guard !hasToStop, let points = CMSampleBufferGetImageBuffer(picture),
               let reading = FaceFinder.read(points, with: &reader) else { return }
         last = time
         DispatchQueue.main.async { [self] in take(self, reading) }

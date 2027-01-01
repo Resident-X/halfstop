@@ -647,7 +647,7 @@
     /// Reads the cameras again at the interval, for as long as a call could start or end.
     private func settleReading() {
         let isWanted = !lights.isEmpty && calls.mayStart
-            && (calls.kept.isAutomatic || calls.isRunning || measuring.watchesCameras)
+            && (calls.kept.isAutomatic || calls.isRunning || measuring.isOpen)
         if cameras.isWatched != isWanted { cameras.isWatched = isWanted }
         if !isWanted {
             nextReading?.cancel(); nextReading = nil
@@ -943,7 +943,7 @@
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
         panel.measure = lights.isEmpty ? nil
-            : ButtonState(measuring.isRunning ? Texts.measuringNow : Texts.measure, .openMeasuring)
+            : ButtonState(measuring.isCameraOn ? Texts.measuringNow : Texts.measure, .openMeasuring)
         let canSearch = switch radio.access {
         case .allowed, .starting, .ready: true
         case .notAsked, .declined, .off: false

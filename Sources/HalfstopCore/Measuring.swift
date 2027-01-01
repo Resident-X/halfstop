@@ -1,11 +1,12 @@
 /// The application's own use of a camera, from starting it until the configured time after letting go of it. It is never
-/// taken for a call (DEC-MEASURING-GIVES-WAY).
+/// taken for a call, and no measurement starts before it is over (DEC-MEASURING-GIVES-WAY).
 private struct OwnUse {
+    let camera: CameraID
     /// As macOS said last. It can go on saying yes from before, so only a change to yes counts.
     var said: Bool
     var isShared = false
-    /// Runs once the camera is let go.
-    var timer: (any Cancellable)?
+    /// The camera is off again, and only what macOS says about it may still be late.
+    var isLetGo = false
 
     mutating func hear(_ isUsedByAnother: Bool) {
         if isUsedByAnother != said { isShared = isUsedByAnother }
@@ -48,15 +49,18 @@ private struct OwnUse {
     private let giveBack: () -> Void
     private let changed: () -> Void
 
-    private var isOpen = false
+    private(set) var isOpen = false
     private var isAsking = false
+    /// The camera that the window opened with, or the user's choice since then.
     private var chosen: CameraID?
     private var run: Run?
     /// Whether the lights follow the measurement now, and nothing else may command them.
     private(set) var hasLights = false
-    private var ownUse: [CameraID: OwnUse] = [:]
+    private var ownUse: OwnUse?
     private var results: [EffectRow] = []
     private var problem: MeasuringProblem?
+    /// What the last start ended on, as the screen reader says it.
+    private var refusal: String?
 
     /// `borrow` notes how the lights are, and `giveBack` lets them return to that. `set` gives a light a part of the
     /// measuring level.
@@ -74,16 +78,15 @@ private struct OwnUse {
         self.changed = changed
     }
 
-    var isRunning: Bool { run != nil }
-    /// Whether another application's use of a camera matters here, also while automatic lighting is off.
-    var watchesCameras: Bool { isOpen || isRunning || !ownUse.isEmpty }
+    /// From the start of a measurement until the camera is let go, which can take a moment after its end.
+    var isCameraOn: Bool { ownUse?.isLetGo == false }
 
     // MARK: What the user does
 
     func open() {
         guard !isOpen else { return }
         isOpen = true
-        problem = nil
+        (problem, refusal, chosen) = (nil, nil, nil)
         readCameras()
         chosen = camera(situation())?.id  // it stays, also when another camera is connected
     }
@@ -94,35 +97,36 @@ private struct OwnUse {
         stop(nil)
     }
 
-    func choose(_ camera: CameraID) {
-        if !isRunning { chosen = camera }
-    }
+    func choose(_ camera: CameraID) { chosen = camera }
 
     /// macOS asks for the permission here and nowhere else.
     func start() {
-        guard isOpen, !isRunning, !isAsking else { return }
-        readCameras()
-        guard obstacle(situation()) == nil else { return }
+        guard isOpen, run == nil, !isAsking, isFree() else { return }
         guard pictures.access == .notAsked else { return begin() }
         isAsking = true
         pictures.ask { [weak self] in
             guard let self, isAsking else { return }  // the window was closed meanwhile, or the computer slept
             isAsking = false
-            readCameras()
-            if obstacle(situation()) == nil, pictures.access == .allowed { begin() }
+            if isFree(), pictures.access == .allowed { begin() }
             changed()
         }
+    }
+
+    /// Whether a start finds nothing in its way. Otherwise the screen reader says what, but not that the camera was just
+    /// used in place of a result or a reason.
+    private func isFree() -> Bool {
+        readCameras()
+        guard let obstacle = obstacle(situation()) else { return true }
+        if obstacle.text != Texts.cameraJustUsed || (results.isEmpty && problem == nil) { refusal = obstacle.text }
+        return false
     }
 
     private func begin() {
         let now = situation()
         guard let camera = camera(now)?.id else { return }
         let lights = now.lights.filter(\.isReachable)
-        (results, problem) = ([], nil)
-        var use = ownUse[camera] ?? OwnUse(said: pictures.isUsedByAnother(camera))
-        use.timer?.cancel()
-        use.timer = nil
-        ownUse[camera] = use
+        (results, problem, refusal) = ([], nil, nil)
+        ownUse = OwnUse(camera: camera, said: pictures.isUsedByAnother(camera))
         let measurement = Measurement(
             lights: lights.map(\.name), scheduler: scheduler,
             borrow: { [weak self] in
@@ -165,20 +169,20 @@ private struct OwnUse {
 
     private func letGo(_ run: Run) {
         self.run = nil
-        pictures.stop { [weak self] in self?.hasLetGo(run.camera) }
+        pictures.stop { [weak self] in self?.hasLetGo() }
         guard hasLights else { return }
         hasLights = false
         giveBack()
     }
 
-    private func hasLetGo(_ camera: CameraID) {
-        guard run?.camera != camera else { return }
-        ownUse[camera]?.timer?.cancel()
-        ownUse[camera]?.timer = scheduler.after(Limits.ownUse) { [weak self] in
-            self?.ownUse[camera] = nil
+    private func hasLetGo() {
+        ownUse?.isLetGo = true
+        _ = scheduler.after(Limits.ownUse) { [weak self] in
+            self?.ownUse = nil
             self?.readCameras()
             self?.changed()
         }
+        changed()
     }
 
     // MARK: What goes on around it
@@ -186,10 +190,10 @@ private struct OwnUse {
     /// The cameras without the application's own use. Any other use that matters ends the measurement, before a call that
     /// may begin with it takes the lights.
     func withoutOwnUse(_ cameras: [Camera], isSelected: (CameraID) -> Bool) -> [Camera] {
-        for id in Array(ownUse.keys) { ownUse[id]?.hear(pictures.isUsedByAnother(id)) }
+        if let camera = ownUse?.camera { ownUse?.hear(pictures.isUsedByAnother(camera)) }
         let others = cameras.map { camera in
             var camera = camera
-            if let use = ownUse[camera.id], !use.isShared { camera.isInUse = false }
+            if let ownUse, ownUse.camera == camera.id, !ownUse.isShared { camera.isInUse = false }
             return camera
         }
         if let run {
@@ -216,7 +220,7 @@ private struct OwnUse {
     }
 
     private func obstacle(_ now: Situation) -> Notice? {
-        guard now.isAwake, !now.lights.isEmpty else { return Notice(text: Texts.noLightToMeasure) }
+        guard now.isAwake else { return Notice(text: Texts.noLightToMeasure) }
         if now.isHolding { return Notice(text: Texts.callJustOver) }
         if now.isInCall { return Notice(text: Texts.inCall) }
         guard let camera = camera(now) else { return Notice(text: Texts.noCameraToMeasure) }
@@ -226,7 +230,8 @@ private struct OwnUse {
         if pictures.access == .declined {
             return Notice(text: Texts.cameraDeclined, button: ButtonState(Texts.openSettings, .openCameraPrivacy))
         }
-        return now.lights.contains(where: \.isReachable) ? nil : Notice(text: Texts.noLightToMeasure)
+        guard now.lights.contains(where: \.isReachable) else { return Notice(text: Texts.noLightToMeasure) }
+        return ownUse == nil ? nil : Notice(text: Texts.cameraJustUsed)  // last, as everything else lasts longer
     }
 
     /// Nothing while the window is closed.
@@ -234,9 +239,9 @@ private struct OwnUse {
         guard isOpen else { return nil }
         let now = situation()
         var state = MeasuringState(title: Texts.measure)
+        state.cameraNote = isCameraOn ? Texts.cameraRuns : nil
         if let measurement = run?.measurement {
             let seconds = Texts.seconds(pictures: measurement.picturesNeeded)
-            state.cameraNote = Texts.cameraRuns
             state.cancel = ButtonState(Texts.cancel, .cancelMeasuring)
             if let done = measurement.picturesDone {
                 state.progress = MeasuringProgress(text: Texts.progress(done + 1, of: measurement.picturesNeeded),
@@ -265,7 +270,8 @@ private struct OwnUse {
         }
         let title = problem != nil ? Texts.tryAgain : results.isEmpty ? Texts.startMeasuring : Texts.measureAgain
         state.start = ButtonState(title, .startMeasuring, isEnabled: state.obstacle == nil && !isAsking)
-        state.spoken = state.problem ?? (results.isEmpty ? nil : ([Texts.measured] + results.map(\.spoken)).joined(separator: " "))
+        state.spoken = refusal ?? state.problem
+            ?? (results.isEmpty ? nil : ([Texts.measured] + results.map(\.spoken)).joined(separator: " "))
         return state
     }
 }

@@ -287,7 +287,6 @@
     private let cameras: SimulatedCameras
     private let scheduler: any Scheduler
     private var reader = PictureReader()
-    private var run = 0
     private var next: (any Cancellable)?
 
     public init(_ lights: [SimulatedLight], room: MadeUpRoom? = nil, cameras: SimulatedCameras, scheduler: any Scheduler,
@@ -312,7 +311,6 @@
 
     public func start(_ camera: CameraID, _ take: @escaping @MainActor (PictureReading) -> Void) {
         starts += 1
-        run += 1
         reader = PictureReader()
         cameras.inOwnUse = camera
         cameras.onChange?()
@@ -330,13 +328,9 @@
 
     public func stop(_ stopped: @escaping @MainActor () -> Void) {
         next?.cancel()
-        let run = run
         _ = scheduler.after(leaving) { [weak self] in
-            guard let self else { return }
-            if run == self.run {
-                cameras.inOwnUse = nil
-                cameras.onChange?()
-            }
+            self?.cameras.inOwnUse = nil
+            self?.cameras.onChange?()
             stopped()
         }
     }

@@ -145,6 +145,7 @@ enum Texts {
     static func cameraInUse(_ camera: String) -> String {
         "Another app is using \(camera). You can start when it has stopped."
     }
+    static let cameraJustUsed = "Halfstop has just used the camera. You can start again in a moment."
     static let cameraRuns = "Halfstop is using the camera."
     static let lookingForFace = "Looking for your face…"
     static func progress(_ picture: Int, of pictures: Int) -> String { "Keep still. Picture \(picture) of \(pictures)" }
