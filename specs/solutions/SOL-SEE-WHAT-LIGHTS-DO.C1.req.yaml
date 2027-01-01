@@ -2,16 +2,17 @@ id: SOL-SEE-WHAT-LIGHTS-DO.C1
 type: criterion
 title: The user sees what each light does
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
   The user presses one button, sits still, and sees for each managed light how much of the light on the left and on the right side of their own face comes from it, and the same in words: mostly the left or the right side, both sides about evenly, what is behind them and not their face, or hardly anything. The application never asks where a light is or where it points.
-  - What is shown agrees with a simulated room to within the configured tolerance, for one, two and three lights, also two in the same place, in a lit, a dark and a brightly backlit room, with a camera that adjusts its exposure fully, partly or not at all, and with skin of all ten tones of the scale in use.
-  - Where the pictures cannot settle how strong a light is, that is said instead of a figure.
+  - What is shown agrees with a simulated room to within the configured tolerance, for one, two and three lights, also two in the same place, in a lit, a dark and a brightly backlit room, with a camera that adjusts its exposure fully, partly or not at all, and with skin of all ten tones of the scale in use, or the strength is said to be unknown.
+  - A light on the left and one on the right, also with a third one behind, get figures and not "unknown", also when the lights dim somewhat unevenly.
+  - Where the pictures cannot settle how strong a light is, that is said instead of a figure, and the side it favours is still said.
   - A light that cannot be reached is named and left out.
-  - With more than one camera the user chooses which one, and it starts as the first one that is selected for calls.
-  - The result stays until the next measurement or until the application ends, also when the window is closed and opened again. A light that is removed leaves it.
+  - With more than one camera the user chooses which one, and it starts as the first one that is selected for calls, or else the first one connected.
+  - The result stays until the next measurement starts or until the application ends, also when the window is closed and opened again. It shows only lights that Halfstop still manages.
   Out of scope: keeping a result after the application ends, and advice on where to put a light.
 links:
   - target: SOL-SEE-WHAT-LIGHTS-DO

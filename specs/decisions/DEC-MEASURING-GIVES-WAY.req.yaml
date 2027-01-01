@@ -3,15 +3,18 @@ type: decision
 category: tactical
 title: A measurement borrows the lights and gives way to a call, in a window of its own
 status: active
-version: 1
+version: 2
 decided_by: delegate of the owner
 text: |
   The user measures the lights in a window of its own, which they open from the panel. The measurement borrows the lights as a call does, and gives way to everything else.
 
   - Each light is noted as it was, and the note is kept before the first command. However the measurement ends, also by a crash, sleep, quitting or the loss of a light, the light goes back to that as after a call. A light that the user sets by hand meanwhile is theirs, and ends the measurement.
-  - A light that is on with a setting that is not known cannot be put back. The window says so beforehand. It is left at the default light setting.
+  - A light whose setting is not known cannot be put back to it, on or off. The window says so beforehand, and the default light setting becomes its setting.
+  - No light changes until the first picture has shown a face or has been too dark to show one, so a declined permission or a covered camera never disturbs the room.
+  - While it runs, the panel shows each light as it was noted, not as the measurement switches it. A light set by hand is also switched back to on or off as it was noted, unless the user switched it.
+  - A light that is added or flashed also ends the measurement.
   - A measurement cannot be started while a selected camera or the camera to be measured is in use, nor during a call. If one of them comes into use by another application, the measurement ends at once and lets go of the camera. If a call begins, the lights go straight to the call setting, and after the call to what they were before the measurement.
-  - The camera's being in use is not taken for a call while the application itself uses it, nor for 2 seconds afterwards, unless the system says that another application uses it too.
+  - The camera's being in use is not taken for a call while the application itself uses it, nor for 2 seconds afterwards, unless the system says that another application uses it too. During the measurement only a change of that sign from no to yes counts, because it can stay at yes after another application has stopped. The cameras are watched during a measurement also when automatic lighting is off.
   - Closing the window ends the measurement. Closing the panel does not.
   - The camera permission is asked for only when the user presses the button that starts the measurement, below the text that says why. The camera runs only from then until the measurement ends, and the window and the panel say so meanwhile.
 rationale: |

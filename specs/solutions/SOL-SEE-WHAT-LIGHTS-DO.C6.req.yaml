@@ -2,12 +2,12 @@ id: SOL-SEE-WHAT-LIGHTS-DO.C6
 type: criterion
 title: No picture leaves the memory
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Pictures are read in memory and thrown away. Nothing of a picture is written to storage, to a log or to the settings, or sent anywhere. What passes to the rest of the application is the brightness of parts of the picture and where the eyes are, and neither is kept or logged. A check of the built application fails if it has access to the network, or uses what macOS offers for taking photos, recording or writing pictures. It also fails if the application changes a setting of the camera.
-  Out of scope: pictures given to a connected assistant, which are later work.
+  Pictures are read in memory and thrown away. Nothing of a picture is written to storage, to a log or to the settings, or sent anywhere. What passes to the rest of the application is the brightness of parts of the picture and where the eyes are, and neither is kept or logged. A check of the built application fails if it has access to the network, or names what macOS offers for taking photos, recording video or sound, writing picture or video files, adding to the photo library, or changing a setting of the camera. It also fails if it does not find the one way of reading pictures that is used.
+  Out of scope: a name put together while the application runs, or bytes written as an ordinary file, which a check of the built application cannot see and the review looks for; pictures given to a connected assistant, which are later work.
 links:
   - target: SOL-SEE-WHAT-LIGHTS-DO
     type: criterion-of

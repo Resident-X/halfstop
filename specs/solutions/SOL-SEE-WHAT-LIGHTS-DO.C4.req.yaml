@@ -2,11 +2,11 @@ id: SOL-SEE-WHAT-LIGHTS-DO.C4
 type: criterion
 title: A call always comes first
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  While a selected camera or the camera to be measured is in use by another application, and during a call, a measurement cannot be started and the window says why. If such use begins during a measurement, it ends at once, with no result, and lets go of the camera. If that starts a call, the lights go straight to the call setting and return after the call to what they were before the measurement. The application's own use of the camera never starts a call, neither during a measurement nor just after it, and a call that begins just after it is noticed.
+  While a selected camera or the camera to be measured is in use by another application, and during a call, a measurement cannot be started and the window says why. If such use begins during a measurement, it ends at once, with no result, and lets go of the camera, also when automatic lighting is off. If that starts a call, the lights go straight to the call setting and return after the call to what they were before the measurement. The application's own use of the camera never starts a call, neither during a measurement nor just after it, and a call that begins just after it is noticed, where macOS does not tell sooner at the latest about 3 seconds after the measurement has ended.
   Out of scope: measuring during a call.
 links:
   - target: SOL-SEE-WHAT-LIGHTS-DO
