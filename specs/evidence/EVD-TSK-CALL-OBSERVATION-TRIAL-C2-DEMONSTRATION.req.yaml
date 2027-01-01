@@ -9,9 +9,9 @@ observed_at: "2027-01-01T05:37:17Z"
 artifact:
   kind: external
   reference: specs/decisions/DEC-CAMERA-OBSERVATION.req.yaml
-  artifact_version: e18f43cf1fe11825557bc368250ddf4e707a9cb8
+  artifact_version: c984712deff905a9e846e616b6f7b9970d5d8c7e
 text: |-
-  Hardware-tested. The owner left a call while the guide took short looks at the built-in camera, and then did the same with the external one. Both times the end was already noticed when they said that they had left, by the sign "running at all" only. DEC-CAMERA-OBSERVATION holds what each sign showed and how it was read.
+  Hardware-tested. The owner was asked to leave a call, and to close its window too if it still showed their camera, while the guide took short looks at the built-in camera, and then did the same with the external one. Both times the end was already noticed when they said that they had left, by the sign "running at all" only. DEC-CAMERA-OBSERVATION holds what each sign showed and how it was read.
 links:
   - target: TSK-CALL-OBSERVATION-TRIAL.C2
     type: satisfies
