@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
-    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search }
+    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call }
 
     static func writeIfAsked() -> Bool {
         let arguments = CommandLine.arguments
@@ -37,13 +37,15 @@ import SwiftUI
         let lights = Simulation.lights()
         let radio = SimulatedRadio(scene == .search ? [] : lights, scheduler: clock,
                                    access: scene == .declined ? .declined : .allowed)
-        let controller = LightController(radio: radio, scheduler: clock, store: MemoryStore())
+        let cameras = SimulatedCameras([Camera(id: CameraID("1"), name: "FaceTime HD Camera"),
+                                        Camera(id: CameraID("2"), name: "Desk camera")])
+        let controller = LightController(radio: radio, cameras: cameras, scheduler: clock, store: MemoryStore())
         controller.hasShortcut = true
         controller.panelOpened()
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)
         if scene == .search { clock.advance(milliseconds: 10_000) }
-        if [.lights, .white, .colour, .lost].contains(scene) {
+        if [.lights, .white, .colour, .lost, .call].contains(scene) {
             for (light, name) in zip(lights, ["Left", "Right"]) {
                 controller.rename(light.id, to: name)
                 controller.perform(.add(light.id))
@@ -61,6 +63,10 @@ import SwiftUI
         if scene == .lost {
             radio.move(lights[1], inRange: false)
             clock.advance(milliseconds: 10_000)
+        }
+        if scene == .call {
+            cameras.use()
+            clock.advance(milliseconds: 1000)
         }
         return try draw(PanelModel(controller))
     }

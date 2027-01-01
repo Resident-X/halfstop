@@ -1,9 +1,9 @@
 # Halfstop
 
-Halfstop is a Mac menu bar app for your video lights. It will run them for you on calls. This first version lets you
-switch and dim them by hand, and choose their white or colour.
+Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. You
+can also set their brightness, white and colour by hand.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with two lights. Left gives white, with warmth and tint. Right gives orange, with colour and strength. Each has a switch and a brightness, and so do all lights together.">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white light, an orange light, controls for both together, and a switch for calls.">
 
 *The panel with two simulated lights.*
 
@@ -13,7 +13,7 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights from a Mac with macOS 26.
 
-**Not tried yet:** tint and colour set from Halfstop on real lights, the original TL97C, and macOS 14 and 15.
+**Not tried yet:** a call with real lights, tint and colour on real lights, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -28,43 +28,47 @@ scripts/build-app
 open dist/Halfstop.app
 ```
 
-A light bulb appears in the menu bar.
-
 ## Add your light
 
 1. Switch the light on, and close the Neewer app on your phone.
 2. Click the light bulb in the menu bar, then **Add a Light**.
-3. Click **Continue**, and allow Bluetooth when macOS asks. If the panel closes, click the light bulb again.
+3. Click **Continue**, and allow Bluetooth. If the panel closes, click the light bulb again.
 4. Click **Flash** to see which light is which, and type a name.
 5. Click **Add**, then **Done**.
 
+## On a call
+
+When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K, like daylight. Ten seconds after the
+camera stops, or when your Mac sleeps or you quit, they go back to how they were.
+
+To stop this, switch off **Turn on lights for calls**. To ignore a camera, deselect it under **Cameras**.
+
 ## Set your lights
 
-- Choose **White** to set the warmth and the tint, from green to magenta. Choose **Colour** to set the colour and its
-  strength.
-- **All Lights** sets them together. Its brightness keeps one light dimmer than the other, as you set them.
+- Choose **White** for warmth and tint, or **Colour** for colour and strength.
+- **All Lights** sets them together, and dims them in proportion.
 - Click **Match** to make all lights as bright as the brightest.
 
 ## Open it from the keyboard
 
-Press Control-Shift-Command-L in any application to open the panel. Press it again, or press Escape, to close it.
+Press Control-Shift-Command-L in any application to open or close the panel.
 
 If something doesn't work, see [Help](docs/HELP.md).
 
 ## Limits
 
 - The Neewer app on your phone can't use a light while Halfstop is running.
-- You can't remove or rename a light yet, or change the keyboard shortcut.
-- Halfstop doesn't react to your camera yet, and has no effects.
+- You can't remove or rename a light yet, or change the keyboard shortcut or the light for calls. There are no effects.
 
 ## Privacy
 
-Halfstop uses Bluetooth and nothing else. It doesn't use your camera or the internet.
+Halfstop sees which cameras you have and whether one is in use. It takes no pictures, never asks for the camera
+permission, and doesn't use the internet.
 
 ## Development
 
-`scripts/check` runs every check. `scripts/build-app` lists, in its first lines, how to run Halfstop with simulated
-lights. `specs/` holds the requirements and the plan, and [AGENTS.md](AGENTS.md) explains how changes are made.
+`scripts/check` runs every check, and `scripts/build-app` says how to run Halfstop with simulated lights. `specs/` holds
+the plan, and [AGENTS.md](AGENTS.md) explains how changes are made.
 
 Halfstop builds on what [NeewerLite](https://github.com/keefo/NeewerLite) and
 [Neewer-Bridge](https://github.com/Fohdeesha/Neewer-Bridge) learned about these lights.

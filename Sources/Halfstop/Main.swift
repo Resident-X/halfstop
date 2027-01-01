@@ -40,17 +40,23 @@ struct HalfstopApp: App {
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     let model: PanelModel
+    private let isSimulated: Bool
+    private var sleepWatch: SleepWatch?
 
     override init() {
         let scheduler = MainScheduler()
         let simulation = Simulation.fromCommandLine()
+        let pretended = simulation.map { _ in Simulation.cameras() }
+        isSimulated = simulation != nil
         model = PanelModel(LightController(
             radio: simulation?.radio(scheduler) ?? BluetoothRadio(),
+            cameras: pretended ?? CameraWatch(),
             scheduler: scheduler,
             store: simulation?.store() ?? SettingsFile(),
             isSimulated: simulation != nil,
             openPage: SystemSettings.open,
-            quit: { NSApplication.shared.terminate(nil) }))
+            quit: { NSApplication.shared.terminate(nil) },
+            pretendCall: pretended.map { cameras in { cameras.use(!cameras.list[0].isInUse) } }))
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -60,6 +66,7 @@ struct HalfstopApp: App {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let controller = model.controller
+        if !isSimulated { sleepWatch = SleepWatch(controller) }
         controller.hasShortcut = PanelShortcut.register {
             if !controller.isQuitting { MenuBarPanel.toggle() }
         }

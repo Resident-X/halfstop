@@ -1,0 +1,18 @@
+id: EVD-SOL-CALL-LIGHTS-FOLLOW-C6-TEST
+type: evidence
+title: test evidence for SOL-CALL-LIGHTS-FOLLOW.C6
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T12:55:56Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/CallTests.swift::whenTheCamerasAreRead,aCameraIsNotNamedInText
+    - scripts/test-app::access_is_bluetooth_and_cameras_only,no_camera_is_started
+  artifact_version: 4a14b939c65c2b4f820886b60c96669d65615614
+attested_by: crun-d77789b5b6b58f3b
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW.C6
+    type: satisfies

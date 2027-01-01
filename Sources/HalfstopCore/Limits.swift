@@ -6,9 +6,11 @@ public enum Limits {
     /// whether it is on before a flash, and, from the start of putting it back, that it is as it was, however often it is
     /// lost meanwhile (DEC-STARTING-LIMITS).
     public static let reaching: Double = 10
-    /// The brightness filled in when only another value has been chosen: the default comfort limit (DEC-STARTING-LIMITS).
+    /// The default comfort limit (DEC-STARTING-LIMITS): the brightness for a call, and what is filled in when only another
+    /// value has been chosen.
     public static let defaultBrightness = 30
-    /// The white filled in when none has been chosen: daylight without a tint (DEC-WHITE-OR-COLOUR).
+    /// Daylight without a tint: the white for a call (DEC-LIGHTS-BORROWED-FOR-CALL), and what is filled in when none has
+    /// been chosen (DEC-WHITE-OR-COLOUR).
     public static let defaultKelvin = 5600
     public static let defaultTint = 0
     /// The colour filled in when none has been chosen: a soft orange, as it may come on in the middle of a call
@@ -44,4 +46,16 @@ public enum Limits {
     public static let retryPause: Double = 1
     /// The longest that quitting waits for the last commands: long enough to be sent, short enough not to be noticed.
     public static let quitting: Double = 1.5
+    /// The longest that sleep is held back for the lights (DEC-STARTING-LIMITS).
+    public static let sleeping: Double = 1.5
+
+    /// How long no selected camera has to be in use for a call to end (DEC-STARTING-LIMITS).
+    public static let hold: Double = 10
+    /// The cameras are read again at this interval, in case a notice was missed (DEC-STARTING-LIMITS).
+    public static let readingCameras: Double = 1
+    /// How long a light may take to say whether it is on before it is lit for a call (DEC-STARTING-LIMITS).
+    public static let askingFirst: Double = 0.5
+    /// A light that has not confirmed what a call or its end asked of it is sent it again after this time: a judged value,
+    /// longer than an answer takes, and short enough for three tries while sleep or quitting waits.
+    public static let tryingAgain: Double = 0.4
 }

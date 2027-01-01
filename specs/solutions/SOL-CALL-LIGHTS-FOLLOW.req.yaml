@@ -1,0 +1,136 @@
+id: SOL-CALL-LIGHTS-FOLLOW
+type: deliverable
+category: solution
+title: The lights come on with the camera and go back after the call
+status: active
+version: 2
+text: |
+  When a selected camera comes into use, the lights take the default light setting. When the call ends they go back once, also at sleep, on quitting and after a crash. The panel has a switch for automatic lighting and the choice of cameras.
+
+  It serves the person who joins a call and wants to be lit without thinking of it, and who wants the room as it was afterwards.
+
+  What the user meets:
+  - The lights come on within two seconds of the camera, and go back ten seconds after it stops. Nothing has to be set up: it is on from the start and every camera counts.
+  - Once a light has been added, the panel has a part for calls: a switch named "Turn on lights for calls", one quiet line saying that Halfstop sees only that a camera is in use and takes no pictures, and the list of cameras, folded away until opened. A user with no light does not see this part, because there is nothing to light.
+  - While the lights are on for a call, one line says so.
+
+  What is settled:
+  - A call is tracked from four things passed in: the cameras with whether each is in use, the user's choices, sleep and waking, and time. A camera whose state cannot be read counts as not in use.
+  - A call that lights anything starts only while automatic lighting is on. It ends when the hold has passed, or at once at sleep and on quitting. Once the computer is going to sleep nothing starts until it has woken.
+  - What is noted for each light is kept in the settings file before the light is commanded, with whether the user has since set it by hand. New parts of that file are optional when read, so a file from the earlier version is still accepted, and the version number stays.
+  - On opening with such notes kept: if a selected camera is in use, that call goes on, also with automatic lighting switched off, and a light set by hand stays as the user set it. Otherwise each light goes back when it is reached. A call that has ended forgets what was set by hand, so a later call lights that light again.
+  - A light that the user sets by hand in the moment before the call would have lit it is left to the user, and owes nothing at the end.
+  - The values that a light had before the call may lie above the default comfort limit. Going back to them is the user's own setting and is not limited.
+  - Switching and setting a light for a call go through the same path to a light as the panel's controls. A light that is being flashed is lit once the flash has ended.
+  - Sleep is announced by the system before it happens and waits for the answer. Idle sleep that is only asked about is never refused.
+  - Camera changes are notified by the system, and the state is also read at the configured interval while automatic lighting is on or a call is running, once a light has been added. Reading the same state again changes nothing.
+  - What is noted for a light is its whole setting as one value, and the call setting is given at one point, so that the user's own call setting can join there.
+  - A return sends the setting before it asks the light, so that a lost one is not taken for done. Tries are spaced.
+  - Cameras are kept by the identity the system gives them, which like a light's is never logged.
+  - A simulated run has a simulated camera and a button in the panel that starts and ends a pretended call. It never reads the real cameras and never holds back the real computer's sleep.
+
+  Placement: new rules for when a call runs, and a small port for cameras beside the one for the radio, in the library. The existing path to one light is extended with asking before lighting and with a confirmed return. The existing controller keeps the notes, and the settings file gains one optional part. Rejected: a second sender for calls, which would break spacing and flashing; the way a flash puts a light back, which gives up and restores only on or off; and rules inside the camera watch, which could not be tested.
+
+  Documents: the README and the help no longer say that the application does not react to the camera, and say what it does, how to leave a camera out, how to switch it off, and why a light may stay on or not come on, also one added during a call. A camera that macOS lists as a new one, for example after a change of port, has to be left out again, and the help says so. The picture shows the panel as it then is. The guide for agents no longer says that nothing follows the camera.
+links:
+  - target: TSK-CALL-SWITCHING.C1
+    type: derives-from
+  - target: TSK-CALL-SWITCHING.C2
+    type: derives-from
+  - target: TSK-CALL-SWITCHING.C4
+    type: derives-from
+  - target: REQ-CALL-LIGHTS-ON.C5
+    type: targets
+  - target: DEC-LIGHTS-BORROWED-FOR-CALL
+    type: justified-by
+  - target: DEC-STARTING-LIMITS
+    type: justified-by
+  - target: DEC-SANDBOX
+    type: justified-by
+  - target: DEC-LIGHTS-LEFT-AS-FOUND
+    type: justified-by
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by
+  - target: DEC-NATIVE-SWIFT
+    type: justified-by
+  - target: DEC-CAMERA-OBSERVATION
+    type: justified-by
+  - target: DEF-CALL
+    type: uses-term
+  - target: DEF-CAMERA-IN-USE
+    type: uses-term
+  - target: DEF-AUTOMATIC-LIGHTING
+    type: uses-term
+  - target: DEF-MANAGED-LIGHT
+    type: uses-term
+  - target: DEF-COMFORT-LIMIT
+    type: uses-term
+  - target: REQ-CALL-LIGHTS-ON.C2
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C3
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C4
+    type: targets
+  - target: REQ-CALL-LIGHTS-ON.C7
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C1
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C2
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C4
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C5
+    type: targets
+  - target: REQ-CALL-LIGHTS-RETURN.C6
+    type: targets
+  - target: REQ-LIGHT-QUICK-ACCESS.C3
+    type: targets
+  - target: REQ-LOOK-COMFORT.C6
+    type: targets
+  - target: OBL-LEAST-ACCESS.C3
+    type: targets
+  - target: DEC-LOCAL-SIGNING-IDENTITY
+    type: justified-by
+brief_confirmation:
+  confirmer: claude-opus-5-6, dispatched brief reviewer
+  fingerprint: af5103d52a324751f74707c368d15746441514081e205527021a1a307a672fd3
+  gating_profile: ""
+design_question_answers:
+  - answered_by: DEC-LIGHTS-BORROWED-FOR-CALL
+    class: new-condition
+  - answered_by: SOL-CALL-LIGHTS-FOLLOW.C1
+    class: whole-set
+  - answered_by: SOL-CALL-LIGHTS-FOLLOW.C5
+    class: served-statement
+  - answered_by: SOL-CALL-LIGHTS-FOLLOW.C7
+    class: existing-capability
+  - answered_by: SOL-CALL-LIGHTS-FOLLOW.C5
+    class: consumer-intent
+  - answered_by: SOL-CALL-LIGHTS-FOLLOW.C5
+    class: consumer-self-sufficiency
+interfaces:
+  - the light controller and the single path by which each light is commanded
+  - the kept settings file
+  - the panel and its texts
+  - the steps taken on quitting
+  - the simulation and its launch options
+locus:
+  - marking: existing
+    ref: Sources/HalfstopCore
+  - marking: existing
+    ref: Sources/Halfstop
+  - marking: existing
+    ref: Tests/HalfstopCoreTests
+  - marking: existing
+    ref: App/Halfstop.entitlements
+  - marking: existing
+    ref: README.md
+  - marking: existing
+    ref: docs/HELP.md
+  - marking: created
+    ref: the rules for a call, in the library
+  - marking: created
+    ref: the watch on cameras and on sleep, in the application
+plan_provenance:
+  approved_plan_id: PLAN-TSK-CALL-SWITCHING-1
+  target: TSK-CALL-SWITCHING

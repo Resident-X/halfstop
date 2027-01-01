@@ -1,0 +1,13 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C8
+type: criterion
+title: A real call lights the owner and lets go
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Shown on the built application with a real light, in a call application that the owner uses, once with a built-in camera and once with an external one: the lights come on when the camera comes into use and return when the call ends, with no action by the owner. Putting the computer to sleep and quitting during a call are each shown to return the lights. The runs are made with the camera permission never asked for. During the call the owner opens the panel over the call application, switches automatic lighting off and on and leaves a camera out, by keyboard only, and the call stays as it was. What was run and seen is recorded as hardware-tested, with the version of macOS and without device names or identifiers.
+  Out of scope: shutting down and logging out, which take the same steps as quitting, virtual cameras, phones used as cameras, and older versions of macOS.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of

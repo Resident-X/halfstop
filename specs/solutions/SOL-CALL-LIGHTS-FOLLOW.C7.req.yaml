@@ -1,0 +1,13 @@
+id: SOL-CALL-LIGHTS-FOLLOW.C7
+type: criterion
+title: The rules are proved without a camera or a light, on the one path to the lights
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The rules for a call stand in the library, which has no input, output or clock. Whether a camera is in use, sleep and time are passed in, as the radio and the storage already are, and a simulation can stand in for each. Lights are switched and set through the path that the panel's own controls use, and not through a second one, so that spacing, lights that are off, lost lights and flashing are handled in one place. Every rule in the first four criteria has a test there, and a simulated run lets a person start and end a call without a camera or a light.
+  Out of scope: proof that real cameras and lights behave like the simulated ones.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW
+    type: criterion-of

@@ -1,0 +1,16 @@
+id: EVD-SOL-CALL-LIGHTS-FOLLOW-C3-TEST
+type: evidence
+title: test evidence for SOL-CALL-LIGHTS-FOLLOW.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T12:55:56Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/CallTests.swift::theHold,aLightReturnsToWhatItWas,aLightSetAfterTheCameraStopped,aReturnIsMadeOnceAndConfirmed,aLightThatIsAwayIsOwedItsReturn,aCallThatStartsDuringAReturn,aLightLostDuringItsReturn,aLightSetJustBeforeItIsSwitchedOff,aShortCallAfterAnotherEndsToo,lightsThatAnswerSlowlyAreDone,anOlderAnswerConfirmsNoReturn,holdingAllLightsHoldsNoneThatIsAway,aLightFoundUnderTheUsersHandIsTheirs,whiteAndColourComeBackWhole,theProportionSurvivesACall,aLightThatReturnsToNothingStaysThere,settingLightsTogetherIsSettingThemByHand,aChoiceThatCutsAReturnShort,sleepKeepsAProportionSetSince
+  artifact_version: 4a14b939c65c2b4f820886b60c96669d65615614
+attested_by: crun-d77789b5b6b58f3b
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW.C3
+    type: satisfies

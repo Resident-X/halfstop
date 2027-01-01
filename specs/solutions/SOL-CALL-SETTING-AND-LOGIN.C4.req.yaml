@@ -1,0 +1,13 @@
+id: SOL-CALL-SETTING-AND-LOGIN.C4
+type: criterion
+title: The panel and the help are enough to use both
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  The panel says in plain words whether calls use the user's own setting or the default. The buttons, the offer and the switch work from the keyboard and have a name and a value for the screen reader. The README and the help say how to keep a setting, how to return to the default, why a setting may be dimmer on a call than it was set, and how to switch opening after login on and off, with no need to read the source.
+  Out of scope: the other everyday controls.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN
+    type: criterion-of

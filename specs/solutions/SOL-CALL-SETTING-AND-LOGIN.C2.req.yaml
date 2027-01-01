@@ -1,0 +1,13 @@
+id: SOL-CALL-SETTING-AND-LOGIN.C2
+type: criterion
+title: Being available after login is the user's choice
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |-
+  Until the user chooses it, the application does not open after login. Once chosen, it is available within the configured time after the user logs in, with no action, and the lights then follow calls, also when the camera permission is declined. Switching it off ends that from the next login.
+  Out of scope: opening the application again after it was quit or has crashed.
+links:
+  - target: SOL-CALL-SETTING-AND-LOGIN
+    type: criterion-of
