@@ -6,7 +6,7 @@ status: active
 version: 1
 decided_by: delegate of the owner
 text: |
-  Control-Shift-Command-L opens the everyday controls from within any application, and pressing it again closes them. It works while the application runs. It cannot be changed or switched off in this version. The controls name it where they are shown, and the README and the help name it too. If macOS refuses the shortcut, the controls do not mention it.
+  Control-Shift-Command-L opens the everyday controls from within any application, and pressing it again closes them. Escape closes them too, whether or not one of them has the keyboard. It works while the application runs. It cannot be changed or switched off in this version. The controls name it where they are shown, and the README and the help name it too. If macOS refuses the shortcut, the controls do not mention it.
 rationale: |
   ## Context
   The platform has a shortcut for reaching the menu bar icons. On the owner's Mac, with macOS 26.6.2, it highlighted an icon while the arrow keys still went to the application in front, also with this application closed. So nobody who uses only the keyboard could open the controls, and a user on a call had to reach for the mouse.
@@ -25,6 +25,8 @@ rationale: |
 
   ## Consequences
   Reading or intercepting other keys is never needed, so the shortcut asks for no permission. Two running copies of the application would both answer to it.
+
+  macOS comes with its keyboard navigation off. Then no control has the keyboard when the controls open, and a way of closing that waits for a focused control does nothing. So Escape is caught for all of them together, and a check by hand presses it with keyboard navigation off as well as on.
 options_considered:
   - option: One fixed shortcut, Control-Shift-Command-L
     reason_rejected: ""
