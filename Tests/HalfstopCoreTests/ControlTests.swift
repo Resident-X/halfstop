@@ -153,7 +153,9 @@ import Testing
         stuck.radio.move(lost, inRange: false)
         var hasGivenUp = false
         stuck.app.prepareToQuit { hasGivenUp = true }
-        stuck.wait(1_999)
+        stuck.wait(1_499)
+        #expect(!hasGivenUp)
+        stuck.wait(1)
         #expect(hasGivenUp)
     }
 
@@ -191,20 +193,25 @@ import Testing
         #expect(light.brightness == 33)
     }
 
-    // DEC-LIGHTS-LEFT-AS-FOUND: a value still waiting when the light is lost is shown, and not sent when it returns.
+    // DEC-LIGHTS-LEFT-AS-FOUND: a value still waiting when the light is lost is shown, and not sent when it returns. Nor
+    // is one that the user moves on to in a drag that the loss interrupted.
     @Test func aLightLostWhileAValueWaits() throws {
         let light = SimulatedLight("1", isOn: true)
         let bench = try Bench.controlling([light], white: [low])
         bench.app.change(light.brightnessControl, to: 50)
         bench.app.change(light.brightnessControl, to: 60)
+        bench.app.beginDrag(light.warmthControl)
         bench.radio.move(light, inRange: false)
         bench.wait(1000)
         #expect(bench.row(light)?.power.isEnabled == false)
+        bench.app.change(light.warmthControl, to: 3000)
+        bench.app.endDrag(light.warmthControl)
         bench.forget()
         bench.radio.move(light, inRange: true)
         bench.wait(1000)
         #expect(bench.bytes(to: light) == [Wire.question])
         #expect(bench.slider(light.brightnessControl)?.value == 60)
+        #expect(bench.slider(light.warmthControl)?.value == 3000)
         #expect(bench.row(light)?.power.isEnabled == true)
     }
 

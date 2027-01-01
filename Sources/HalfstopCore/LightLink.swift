@@ -22,6 +22,8 @@
     }
 
     let id: LightID
+    /// What the user called a light that is no longer offered, for what is still to be said about its flash.
+    var formerName: String?
     private let radio: any Radio
     private let scheduler: any Scheduler
     private let changed: () -> Void

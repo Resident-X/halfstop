@@ -122,7 +122,10 @@
             radioChanged()
         case .finishAdding:
             isAdding = false
-            for offer in offers { links[offer.id]?.putBack() }
+            for offer in offers {
+                links[offer.id]?.formerName = offer.name
+                links[offer.id]?.putBack()
+            }
             offers = []
             settleSearch()
         case .askForBluetooth:
@@ -322,7 +325,8 @@
         case .couldNotRead:
             if let offer { offers[offer].couldNotRead = true }
         case .couldNotPutBack(let wasOn):
-            let name = offer.map { offers[$0].name } ?? lights.first { $0.id == id }?.name ?? "a light"
+            let name = offer.map { offers[$0].name } ?? lights.first { $0.id == id }?.name
+                ?? links[id]?.formerName ?? "a light"
             news.append(.notPutBack(id, name: name, wasOn: wasOn))
         }
     }

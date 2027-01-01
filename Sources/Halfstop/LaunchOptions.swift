@@ -17,10 +17,11 @@ enum Simulation: String, CaseIterable {
 
     struct UnknownOption: Error { let option: String }
 
-    /// Nothing for a normal run. Whatever looks like a mistyped option is refused, as it must never lead to real lights.
-    /// Other arguments are left alone, because macOS adds some of its own.
+    /// Nothing for a normal run. Whatever looks like a mistyped option is refused, as it must never lead to real lights:
+    /// anything else that starts with two dashes or contains "sim". Other arguments are left alone, because macOS adds
+    /// some of its own, with one dash.
     static func chosen(in arguments: some Sequence<String>) throws -> Simulation? {
-        try arguments.filter { $0.lowercased().contains("sim") }.map { option in
+        try arguments.filter { $0.hasPrefix("--") || $0.lowercased().contains("sim") }.map { option in
             guard let simulation = Simulation(rawValue: option) else { throw UnknownOption(option: option) }
             return simulation
         }.last

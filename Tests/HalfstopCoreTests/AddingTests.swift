@@ -91,7 +91,8 @@ import Testing
         #expect(bench.panel.search?.text == Texts.offerHelp)
     }
 
-    // REQ-LIGHT-ADD.C2: a name being typed survives another light and the panel closing, as when macOS asks a question.
+    // REQ-LIGHT-ADD.C2: a name being typed survives another light and the panel closing, as when macOS asks a question. The
+    // name suggested beneath it gives way when another light takes it.
     @Test func aHalfTypedNameIsKept() throws {
         let first = SimulatedLight("1"), second = SimulatedLight("2", isInRange: false)
         let bench = try Bench.adding([first, second])
@@ -106,8 +107,10 @@ import Testing
         bench.wait(0)
         #expect(bench.radio.isLooking)
         #expect(bench.offers.map(\.name) == ["Lef", "Light 2"])
+        bench.app.rename(second.id, to: "Light 1")
         bench.app.perform(.add(second.id))
         #expect(bench.offers.map(\.name) == ["Lef"])
+        #expect(bench.offers.map(\.suggestedName) == ["Light 2"])
     }
 
     // REQ-LIGHT-ADD.C3: a light is added with nothing but Bluetooth, and can be controlled at once.

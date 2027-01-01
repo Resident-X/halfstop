@@ -230,7 +230,21 @@ import Testing
         #expect(bench.offers.first?.flash.isEnabled == true)
     }
 
-    // DEC-LIGHTS-LEFT-AS-FOUND: Bluetooth going off in the middle is a loss like any other.
+    // DEC-LIGHTS-LEFT-AS-FOUND: a light that is no longer offered is still called what the user had typed.
+    @Test func aLostLightIsReportedByItsTypedName() throws {
+        let light = SimulatedLight("1", isOn: true)
+        let bench = try Bench.adding([light])
+        bench.app.rename(light.id, to: " Left ")
+        bench.app.perform(.flash(light.id))
+        bench.wait(100)
+        bench.radio.move(light, inRange: false)
+        bench.app.perform(.finishAdding)
+        bench.wait(10_000)
+        #expect(bench.notices == [Texts.couldNotPutBack("Left", wasOn: true)])
+    }
+
+    // DEC-LIGHTS-LEFT-AS-FOUND: Bluetooth going off in the middle is a loss like any other. A flash asked for while it is
+    // off does not start later by itself.
     @Test func bluetoothOffInTheMiddleOfAFlash() throws {
         let light = SimulatedLight("1", isOn: true)
         let bench = try Bench.adding([light])
@@ -242,5 +256,12 @@ import Testing
         bench.wait(1000)
         #expect(light.isOn)
         #expect(!light.isConnected)
+
+        bench.radio.change(to: .off)
+        bench.forget()
+        bench.app.perform(.flash(light.id))
+        bench.radio.change(to: .ready)
+        bench.wait(5000)
+        #expect(bench.sent.isEmpty)
     }
 }

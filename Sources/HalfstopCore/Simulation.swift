@@ -227,11 +227,15 @@
 @MainActor public final class MemoryStore: SettingsStore {
     public private(set) var bytes: [UInt8]?
     public private(set) var aside: [UInt8]?
+    public var canRead = true
     public var canSetAside = true
     private struct Refused: Error {}
 
     public init(_ bytes: [UInt8]? = nil) { self.bytes = bytes }
-    public func read() throws -> [UInt8]? { bytes }
+    public func read() throws -> [UInt8]? {
+        guard canRead else { throw Refused() }
+        return bytes
+    }
     public func write(_ bytes: [UInt8]) throws { self.bytes = bytes }
     public func setAside() throws {
         guard canSetAside else { throw Refused() }
