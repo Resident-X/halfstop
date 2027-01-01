@@ -92,7 +92,8 @@ extension SimulatedLight {
     }
 }
 
-/// What the lights were seen to accept in the owner's tests, tint from magenta at 0 to green at 100 included, written out rather than taken from the code under test.
+/// What the lights were seen to accept in the owner's tests, tint from magenta at 0 to green at 100 included, written out
+/// rather than taken from the code under test.
 enum Wire {
     static let on: [UInt8] = [0x78, 0x81, 0x01, 0x01, 0xFB]
     static let off: [UInt8] = [0x78, 0x81, 0x01, 0x02, 0xFC]

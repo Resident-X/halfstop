@@ -646,28 +646,29 @@ import Testing
         #expect(light.output == .white(brightness: 10, kelvin: 4400, tint: 0))
     }
 
-    // REQ-LIGHT-MANUAL-CONTROL.C4: a light still owed its return from an earlier call comes back in a call that does not
+    // REQ-LIGHT-MANUAL-CONTROL.C4: a light has missed its return from an earlier call when a new one starts, which does not
     // light it. A choice that changes nothing shown gives it what the panel shows, and not the white of the earlier call.
     @Test func aChoiceForALightOwedItsReturnInANewCall() throws {
         let (bench, light, _) = try pair()
         bench.cameras.use()
         bench.wait(1000)
-        bench.radio.move(light, inRange: false)
         bench.cameras.use(false)
-        bench.wait(12_000)
+        bench.wait(9_900)
+        light.loses = { _ in true }
+        bench.wait(300)
         bench.cameras.use()
-        bench.wait(1000)
+        bench.wait(100)
         bench.app.setAutomatic(false)
-        bench.radio.move(light, inRange: true)
-        bench.wait(60_000)
-        #expect(light.brightness == 30)
+        light.loses = nil
+        bench.wait(5000)
+        #expect(light.brightness == 30 && bench.slider(light.brightnessControl)?.valueText == "80%")
         bench.app.choose(.light(light.id), .white)
         bench.wait(1000)
         #expect(light.output == .white(brightness: 80, kelvin: 3200, tint: 0))
         bench.forget()
         bench.cameras.use(false)
         bench.wait(12_000)
-        #expect(bench.bytes(to: light).isEmpty)
+        #expect(bench.commands(to: light).isEmpty)
     }
 
     // REQ-LIGHT-MANUAL-CONTROL.C4: sleep while a light is away and owed its return does not bring back a proportion that
@@ -835,7 +836,7 @@ import Testing
     @Test(arguments: [(isOwn: true, kind: ControlID.Kind.brightness, isOwed: false), (false, .warmth, false),
                       (false, .warmth, true), (false, .brightness, false), (false, .brightness, true)])
     func aLightFoundUnderTheUsersHandIsTheirs(held: (isOwn: Bool, kind: ControlID.Kind, isOwed: Bool)) throws {
-        let (bench, _, light) = try pair()
+        let (bench, _, light) = try pair(delays: .init(answering: 0.1))  // a command it need not get would go at once
         let control = ControlID(held.isOwn ? .light(light.id) : .all, held.kind)
         bench.cameras.use()
         bench.wait(1000)
