@@ -621,6 +621,57 @@ import Testing
         #expect(bench.slider(light.brightnessControl)?.valueText == "80%")
     }
 
+    // REQ-LIGHT-MANUAL-CONTROL.C4: a choice that changes nothing shown, made after the light was switched on for the call
+    // and before it has its white, still gives the light what the panel shows, also where automatic lighting is switched
+    // off in between.
+    @Test(arguments: [true, false]) func aChoiceBeforeTheWhiteOfTheCall(switchesOff: Bool) throws {
+        let (bench, _, light) = try pair()
+        bench.app.choose(.all, .white)
+        bench.app.change(ControlID(.light(LightID("1")), .brightness), to: 5)
+        bench.wait(1000)
+        bench.forget()
+        bench.cameras.use()
+        while !light.isOn { bench.wait(1) }
+        bench.wait(20)
+        #expect(!bench.bytes(to: light).contains(Self.callWhite))
+        if switchesOff {
+            bench.app.setAutomatic(false)
+            bench.wait(60_000)
+        }
+        bench.app.perform(.match)
+        bench.wait(5000)
+        #expect(bench.slider(light.brightnessControl)?.valueText == "10%")
+        #expect(light.output == .white(brightness: 10, kelvin: 4400, tint: 0))
+    }
+
+    // REQ-LIGHT-MANUAL-CONTROL.C4: sleep while a light is away and owed its return does not bring back a proportion that
+    // the user has replaced since.
+    @Test(arguments: [true, false]) func sleepKeepsAProportionSetSince(sleeps: Bool) throws {
+        let all = ControlID(.all, .brightness)
+        let here = SimulatedLight("1", isOn: true), away = SimulatedLight("2", isOn: true)
+        let bench = try Bench.controlling([here, away], settings: [80, 40].map { LightSetting(brightness: $0) })
+        bench.app.change(all, to: 0)
+        bench.wait(200)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.radio.move(away, inRange: false)
+        bench.cameras.use(false)
+        bench.wait(12_000)
+        bench.app.change(all, to: 50)
+        bench.app.change(all, to: 0)
+        bench.wait(200)
+        if sleeps {
+            bench.app.prepareToSleep {}
+            bench.wait(5000)
+            bench.app.woke()
+        }
+        bench.radio.move(away, inRange: true)
+        bench.wait(5000)
+        bench.app.change(all, to: 100)
+        bench.wait(200)
+        #expect([here, away].map(\.brightness) == [100, 100])
+    }
+
     // REQ-CALL-LIGHTS-RETURN.C1: a light set after the camera stopped stays so. If the camera comes back it returns.
     @Test(arguments: [true, false], Touch.allCases)
     func aLightSetAfterTheCameraStopped(cameraComesBack: Bool, touch: Touch) throws {
@@ -1160,6 +1211,8 @@ import Testing
         #expect(try calls().onForCall == nil)
         bench.radio.move(light, inRange: true)
         bench.wait(2000)
+        #expect(try calls().onForCall != nil)
+        bench.app.change(light.brightnessControl, to: 60)
         #expect(try calls().onForCall != nil)
         bench.app.setSwitch(.light(light.id), on: false)
         #expect(try calls().onForCall == nil)
