@@ -1,0 +1,25 @@
+id: EVD-REQ-LIGHT-ADD-C3-ATTEST
+type: evidence
+title: Attestation of REQ-LIGHT-ADD.C3
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2027-01-02T03:21:37Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-LIGHT-ADD.C3","synthesised_at":"2027-01-02T03:21:37.945677Z","entries":[{"input_id":"SOL-FIRST-LIGHT-APP","kind":"solution","state":"satisfied","status":"active","artifact_version":"ff846444f0ab2b73dbf4717ba8f06b30e8491a95"},{"input_id":"TSK-FIRST-LIGHT","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null}]}'
+attested_by: autopilot (claude-opus-5-6)
+text: |-
+  Tier 2 attestation of REQ-LIGHT-ADD.C3. Judged by a fresh agent that did not build it and was asked to refute it.
+  Final-state intent: a user with no account and no internet connection can add a light.
+  Composition: SOL-FIRST-LIGHT-APP, closed by TSK-FIRST-LIGHT, with active evidence EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION.
+  Intent fit: proven on the built application and not through its adding code. Positive: macOS runs it in a sandbox that grants Bluetooth and cameras only, so every run, also the one in which the owner added two real lights with an earlier build, had no network to use; the adding tests also pass with the network denied to the test run. Near-miss: a copy signed with network access is refused by the gate (scripts/test-app, access_is_bluetooth_and_cameras_only). Boundary: from the first start with nothing stored to a controlled light, nothing shown asks for an account or a connection, and the running application held no internet connection.
+  Acknowledged scope boundary: nobody has recorded adding a real light with the computer itself offline. The sandbox denies the network whether or not there is one.
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-LIGHT-ADD.C3
+    type: satisfies
+attributes:
+  attested_criterion_version: 1
