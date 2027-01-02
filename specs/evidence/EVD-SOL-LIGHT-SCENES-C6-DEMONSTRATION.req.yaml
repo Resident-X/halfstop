@@ -1,0 +1,21 @@
+id: EVD-SOL-LIGHT-SCENES-C6-DEMONSTRATION
+type: evidence
+title: Scenes wait for the owner's real lights and a real call; they are shown with simulated ones only
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-02T02:31:01Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: 6cca0919cab8f3ccca15abeb810d7b632657b92b
+external_block:
+  clearing_step: 'With the owner present and agreed, on a Mac with two real lights: build with scripts/build-app and open the application. Set the lights, press Save Scene…, type a name and press Return. Change the lights, one of them to another colour and one off. Quit and open the application again: the scene is still there. Start a call in another application, with a shared document or another window open in it, and wait until the lights have come on for it. With that application in front, press Control-Shift-Command-L and choose the scene: the lights look as they did when it was saved, the call goes on, and the other application has its windows and contents as before. End the call: after about ten seconds the lights are as they were before it. Save under the same name again: the panel says that it replaces the scene. Then, with Keyboard navigation switched on in System Settings, save, choose and delete a scene with Tab, Space and Return alone, and once with VoiceOver on: each button says which scene it is for. Record what was run and seen and the macOS version, without any identifier.'
+text: |
+  Not yet tried with real lights or during a real call, so not confirmed. With simulated lights, cameras and time the tests of this work pass: a scene brings back each light as it was saved, is kept when the application is opened again, and after a call the lights go back.
+
+  They do not show that real lights look as they did when the scene was saved, nor that the other application and its call stay as they were while the panel is opened over them. Nor has a person used the scenes with the keyboard alone or with VoiceOver.
+links:
+  - target: SOL-LIGHT-SCENES.C6
+    type: satisfies
