@@ -1,0 +1,16 @@
+id: EVD-SOL-MISSED-RETURN-SHOWN-AS-IT-IS-C1-TEST
+type: evidence
+title: test evidence for SOL-MISSED-RETURN-SHOWN-AS-IT-IS.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T08:33:51.60185Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/MeasuringTests.swift::aLightThatGetsNoReturnIsShownAsItIs,aLightStillAwayIsShownAsLastSwitched,aLightThatMissedItsSwitchIsShownAsItAnswers,aLightStillBeingAskedIsShownAsItIs,aLightThatWaitsForACallIsShownAsItWas
+  artifact_version: 3690800603c10c23e5fd475007f2f8de3ecf9e28
+attested_by: crun-556f891a667f79ff
+links:
+  - target: SOL-MISSED-RETURN-SHOWN-AS-IT-IS.C1
+    type: satisfies
