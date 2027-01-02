@@ -16,6 +16,8 @@ text: |
   Not yet tried on real lights, so not confirmed. With simulated lights the tests of SOL-LIGHTS-COME-BACK pass: a light that falls silent or is lost during sleep is connected anew by itself and can be used again in time. They do not show what real lights do when they lose power, go out of range or stay connected through a sleep, nor how a real light takes being asked every 3 seconds while the panel is open.
 
   The same run can settle the tint, which was corrected after the owner's first run: at the Green end the light should look greener and at the Magenta end more magenta, for one light and for both in one action.
+
+  The same run can show what is not yet tried about adding a light (REQ-LIGHT-ADD.C1), on the screen of a laptop. With both lights added and switched on, the owner removes one of them and then clicks Add Another Light. Without scrolling, they see that light with its name field, Flash and Add within 10 seconds. They add it again. So far only simulated lights show how soon a light is offered and that a removed one is offered again, and only a panel drawn in a test shows that it scrolls to what is found.
 links:
   - target: TSK-FULL-LIGHT-CONTROL.C2
     type: satisfies
