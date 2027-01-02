@@ -1,16 +1,19 @@
 id: SOL-MISSED-RETURN-SHOWN-AS-IT-IS.C1
 type: criterion
-title: The panel shows a light that gets no return as the light answers
+title: A light that gets no return is shown as it answers
 status: active
-version: 1
+version: 2
 measurement_type: binary
 verification: test
 text: |
-  Show each light that will get no return as it last answered. With simulated lights and injected time, tests show:
-  - a light lost while a measurement has it switched off, and back after automatic lighting was switched off during a call, shown as off
-  - the same light shown as it was before the measurement for as long as it is still to return to that
-  - a scene saved afterwards keeping the light as off
-  Out of scope: which lights return, and when.
+  While a call is running and automatic lighting is off, show each light that the call has not lit as it last answered, and not as it was before a measurement. With simulated lights and injected time, tests show, for a light that was on and was switched off by the measurement, and for the opposite:
+  - lost during the measurement and back during the call, after automatic lighting was switched off: shown as it answers, in its own row and in the row for all lights
+  - still away while automatic lighting is off during the call: shown as it last answered, and as out of reach
+  - in reach, and still being asked how it is when automatic lighting is switched off: shown as it answers
+  - a scene saved then keeps the light as it is shown
+  - shown as it was before the measurement for as long as it is to return to that or to be lit: before automatic lighting is switched off, when it is switched on again until the light is lit, and once the call has ended
+  - it returns when the call ends, and what is sent to the lights in all of this is the same as before the change
+  Out of scope: which lights return, and when; the brightness, white and colour shown for such a light; and what happens to it when the user changes them.
 links:
   - target: SOL-MISSED-RETURN-SHOWN-AS-IT-IS
     type: criterion-of

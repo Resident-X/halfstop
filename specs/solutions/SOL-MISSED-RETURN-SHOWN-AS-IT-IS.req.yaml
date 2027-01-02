@@ -3,13 +3,19 @@ type: deliverable
 category: solution
 title: A light that gets no return is shown as it is
 status: active
-version: 1
+version: 2
 text: |
-  A light that came back after a call and gets no return is shown as it is, not as it was before.
+  During a call with automatic lighting switched off, a light that gets no return is shown as it is, not as it was before a measurement.
 
-  Found in the review of scenes, with simulated lights, and not caused by them. Two lights are on and a measurement starts. One light goes out of reach while the measurement has it switched off. A call starts, automatic lighting is switched off, and the light comes back. It rightly stays off, as the rules for returning lights say, but the panel shows it as on and goes on doing so. A scene saved then keeps it as on, as a scene keeps what the panel shows. Choosing a scene or using its switch puts it right.
+  Found in the review of scenes, with simulated lights, and not caused by them. Two lights are on and a measurement starts. One light goes out of reach while the measurement has it switched off. A call starts, automatic lighting is switched off, and the light comes back during the call. It rightly stays off, as the rules for returning lights say, but the panel shows it as on until the call ends. A scene saved then keeps it as on, as a scene keeps what the panel shows. Choosing a scene or using its switch puts it right. A light that was off, and that the measurement left on, is shown as off in the same way.
 
-  Placement: where the controller decides how a light that a measurement has changed is shown. The state from before is shown only while the light is still to return to it. Nothing that is sent to a light changes.
+  The state from before is shown only while the light is about to return to it or about to be lit for the call. That leaves it out in exactly one case: a call is running, automatic lighting is off, and the call has not lit the light yet. It covers the light that comes back then, the light that is still away then, and the light in reach that was still being asked how it is when automatic lighting was switched off. When the call ends, each of them is to return again, and is shown as it was before.
+
+  Checked and already right, so left as they are: a light that comes back after the call, a light that never comes back once the call is over or while automatic lighting stays on, a light switched by hand or by a scene while it is away, and the application quitting or crashing on the way.
+
+  Placement: the one place in the controller that says whether a light is shown as on. The rows, the row for all lights and the scenes read it, and nothing that sends to a light does, so nothing that is sent changes. Rejected: putting the condition where the controller says how a light was before the measurement, as hand-over to the user reads that too and would then send something else; and a condition in each place that shows a light, as that is one rule three times.
+
+  Known and left for its own fix: when the user changes the brightness, white or colour of such a light, it is switched to how it was before the measurement, as it is today.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
