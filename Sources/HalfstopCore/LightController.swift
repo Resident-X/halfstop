@@ -477,27 +477,34 @@
         return Set(known).count > 1
     }
 
-    /// The only place that stores what the user sets with the controls for light; `chooseScene` stores what a scene sets.
     /// Keeps new settings and hands them to their lights: with `send` in any case, and without it where the light is to
     /// give something else than before, or has something noted from a call and so may not give what is shown.
-    /// `isNewProportion` says that a brightness that changes counts for the proportion, so that for the other lights only
-    /// what they show counts from now on.
+    /// `isNewProportion` says that a brightness that changes counts for the proportion.
     private func keep(_ settings: [LightSetting], for targets: [ManagedLight], isNewProportion: Bool,
                       send: ((LightLink, Output) -> Void)? = nil) {
         let hasChanged = zip(targets, settings).contains { $0.setting?.brightness != $1.brightness }
+        store(isNewProportion: isNewProportion && hasChanged) { light in
+            targets.firstIndex { $0.id == light.id }.map { settings[$0] }
+        }
+        for (target, setting) in zip(targets, settings) {
+            let isBorrowed = calls.note(target.id)?.before != nil
+            setByHand(target.id)
+            guard let link = links[target.id] else { continue }
+            if let send {
+                send(link, setting.output)
+            } else if isBorrowed || setting.output != target.setting?.output {
+                link.take(setting.output)
+            }
+        }
+    }
+
+    /// The only place that stores what the user sets, with a control or as a scene. With `isNewProportion`, only what
+    /// they show counts from now on for the lights that get nothing new.
+    private func store(isNewProportion: Bool, _ new: (ManagedLight) -> LightSetting?) {
         for index in lights.indices {
-            if let target = targets.firstIndex(where: { $0.id == lights[index].id }) {
-                let setting = settings[target], before = lights[index].setting
-                let isBorrowed = calls.note(lights[index].id)?.before != nil
+            if let setting = new(lights[index]) {
                 lights[index].setting = setting
-                setByHand(lights[index].id)
-                guard let link = links[lights[index].id] else { continue }
-                if let send {
-                    send(link, setting.output)
-                } else if isBorrowed || setting.output != before?.output {
-                    link.take(setting.output)
-                }
-            } else if isNewProportion, hasChanged {
+            } else if isNewProportion {
                 lights[index].setting?.forgetLevel()
             }
         }
@@ -735,11 +742,8 @@
     private func chooseScene(_ name: String) {
         guard let scene = scenes.named(name), isInReach(scene) else { return }
         endDrags()
-        for index in lights.indices {
-            if let own = scene.part(lights[index].id)?.setting {
-                lights[index].setting = .inScene(own, after: lights[index].setting)
-            }
-            lights[index].setting?.forgetLevel()  // for all lights, only what they show counts from now on
+        store(isNewProportion: true) { light in
+            scene.part(light.id)?.setting.map { .inScene($0, after: light.setting) }
         }
         save()
         for part in scene.parts { setByHand(part.light, switching: part.setting != nil) }

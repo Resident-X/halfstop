@@ -53,6 +53,7 @@ extension LightSetting {
         var setting = last ?? own
         let kinds: [ControlID.Kind] = own.mode == .white ? [.warmth, .tint] : [.hue, .strength]
         for kind in kinds + [.brightness] { setting.set(kind, to: Double(own[kind])) }
+        setting.forgetLevel()  // what it shows counts from now on
         return setting
     }
 }
