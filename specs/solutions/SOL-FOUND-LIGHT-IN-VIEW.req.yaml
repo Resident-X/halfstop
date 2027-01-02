@@ -25,5 +25,5 @@ links:
     type: justified-by
 brief_confirmation:
   confirmer: independent brief reviewer (Claude Opus, dispatched executor for reviewer_review_brief)
-  fingerprint: d49240229ddc690959e498eeeb23f6e6e7e549a1e99222a1c9986627cc7e2917
+  fingerprint: 7823c9646f612759e9fb78a4b9ec02001ff40eb60b3e4ff3602f8c701a40f80b
   gating_profile: ""
