@@ -732,6 +732,36 @@ import Testing
         #expect(bench.row(two)?.power.isOn == false)
     }
 
+    // REQ-LIGHT-STATUS.C2, DEC-SCENE-SET-BY-HAND, DEC-RETURNING-LIGHT: a light is lost while the measurement has it switched
+    // the other way. It is shown as it was before while it is still to return to that. Once automatic lighting is switched
+    // off during a call, it gets no return and is shown as it is, and a scene keeps it so. It still returns after the call.
+    @Test(arguments: [true, false]) func aLightThatGetsNoReturnIsShownAsItIs(wasOn: Bool) throws {
+        let (bench, one, two) = try pair()
+        let light = wasOn ? one : two
+        start(bench)
+        for _ in 0..<600 where light.isOn == wasOn { bench.wait(100) }
+        bench.wait(500)
+        try #require(isMeasuring(bench) && light.isOn != wasOn)
+        bench.radio.move(light, inRange: false)
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.app.setAutomatic(false)
+        bench.radio.move(light, inRange: true)
+        bench.wait(5000)
+        #expect(light.isOn != wasOn)
+        #expect(bench.row(light)?.status == nil && bench.row(light)?.power.isOn == light.isOn)
+        saveScene(bench)
+        let part = try Settings(bytes: #require(bench.store.bytes)).scenes?.first?.part(light.id)
+        #expect(part != nil && (part?.setting != nil) == light.isOn)
+        bench.cameras.use(false)
+        bench.wait(Int(Limits.hold * 1000) + 5000)
+        #expect(light.isOn == wasOn && bench.row(light)?.power.isOn == wasOn)
+        expectAsBefore(one, two)
+    }
+
     // DEC-MEASURING-GIVES-WAY: while it measures, and until the lights have returned, the panel shows them as they were. "Keep
     // for Calls" keeps that too.
     @Test func thePanelShowsTheLightsAsTheyWere() throws {
