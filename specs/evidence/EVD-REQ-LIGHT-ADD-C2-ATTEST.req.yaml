@@ -1,0 +1,25 @@
+id: EVD-REQ-LIGHT-ADD-C2-ATTEST
+type: evidence
+title: Attestation of REQ-LIGHT-ADD.C2
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2027-01-02T03:21:25Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-LIGHT-ADD.C2","synthesised_at":"2027-01-02T03:21:25.716991Z","entries":[{"input_id":"SOL-FIRST-LIGHT-APP","kind":"solution","state":"satisfied","status":"active","artifact_version":"ff846444f0ab2b73dbf4717ba8f06b30e8491a95"},{"input_id":"TSK-FIRST-LIGHT","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null}]}'
+attested_by: autopilot (claude-opus-5-6)
+text: |
+  Tier 2 attestation of REQ-LIGHT-ADD.C2. Judged by a fresh agent that did not build it and was asked to refute it.
+  Final-state intent: before adding one of several lights that look the same, the user can find out which physical light it is.
+  Composition: SOL-FIRST-LIGHT-APP, closed by TSK-FIRST-LIGHT, with active evidence EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION.
+  Intent fit: hardware-tested, the owner flashed each of two real lights, then named and added them. Positive, simulated: of two offered lights only the flashed one changes, and it is left as it was (FlashTests.aLightFlashesAndIsLeftAsItWas); a one-off probe by the judging agent, not kept in the repository, saw the same with five lights of one model. Near-miss: a light that does not answer is not shown as flashed, and its own row says so (FlashTests.aLightThatDoesNotAnswerIsNotFlashed). Boundary: a flash that is cut short is put back (FlashTests.anInterruptedFlashIsPutBack); in a one-off probe, with the same name typed for two lights, each row still led to its own light.
+  Acknowledged scope boundary: the owner's run was on an earlier build and with two lights. That a found light can lie below the visible part of the panel concerns REQ-LIGHT-ADD.C1, which stays open (SOL-FOUND-LIGHT-IN-VIEW).
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-LIGHT-ADD.C2
+    type: satisfies
+attributes:
+  attested_criterion_version: 1

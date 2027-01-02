@@ -1,0 +1,19 @@
+id: SOL-FOUND-LIGHT-IN-VIEW
+type: deliverable
+category: solution
+title: A light found while adding another one is in view
+status: active
+version: 1
+text: |
+  A person who adds another light sees what was found, without having to look for it.
+
+  Found in the review of TSK-FIRST-LIGHT, with simulated lights. With two lights added, the panel is taller than the screen of a laptop allows, about 725 points. Clicking Add Another Light then only changes that button to Done. The lights found, with Flash and Add, are below the edge, and nothing moves or says so. The same happens with the third light when several are added in one go. The fuller controls and the scenes, which came later, made the panel this tall.
+
+  Placement: where the panel is drawn. What is searched for, offered and sent to a light does not change.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-LIGHT-ADD.C1
+    type: targets
+  - target: DEC-MENU-BAR-PRESENCE
+    type: justified-by

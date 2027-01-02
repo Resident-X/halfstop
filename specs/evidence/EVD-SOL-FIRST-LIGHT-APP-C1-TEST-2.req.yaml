@@ -1,0 +1,22 @@
+id: EVD-SOL-FIRST-LIGHT-APP-C1-TEST-2
+type: evidence
+title: The same tests for finding and adding a light, with the one that took over the Bluetooth messages
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T03:17:34Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/AddingTests.swift::bluetoothIsLeftAloneUntilTheUserStarts,aForgottenPermissionIsNotAskedForByItself,addingIsNotAvailableWithoutBluetooth,supportedLightsAreOfferedInTime,nothingFoundIsSaidAtTheConfiguredTimeAndNotBefore,aHalfTypedNameIsKept,anAddedLightCanBeControlled
+    - Tests/HalfstopCoreTests/FlashTests.swift::aLightFlashesAndIsLeftAsItWas,anInterruptedFlashIsPutBack,aLightThatDoesNotAnswerIsNotFlashed,aLightLostInTheMiddleIsPutBackOrReported,aLightLostAgainWhileBeingPutBack,bluetoothOffInTheMiddleOfAFlash,aFlashWaitsForALostAnswer,anUnwantedLightIsLetGo,theUsersSwitchWinsOverPuttingBack,aLightThatStoppedHearingIsPutBackOrReported,aLightThatSaysItIsDifferentIsSwitchedAgain,aWrongReportOfAReturnDoesNotEndTheFlash,aDragDoesNotHoldUpPuttingBack,aLostLightIsReportedByItsTypedName
+    - Tests/HalfstopCoreTests/KeepingTests.swift::aSimulatedRunStartsAsItsOptionSays
+    - Tests/HalfstopCoreTests/ControlTests.swift::anUnwantedLightIsLeftAlone,quittingInTheMiddleOfADrag
+  artifact_version: ff846444f0ab2b73dbf4717ba8f06b30e8491a95
+text: |
+  Takes over from EVD-SOL-FIRST-LIGHT-APP-C1-TEST, which names a test that is no longer there. whatToDoIsSaidWhenBluetoothCannotBeUsed became addingIsNotAvailableWithoutBluetooth in commit f164668. The new test still shows, for a declined permission and for Bluetooth that is off, what the user is told to do and the settings page that is opened. It also covers the times before, during and after adding, with and without a light. The other tests are the same. All were run again on this version and passed.
+links:
+  - target: SOL-FIRST-LIGHT-APP.C1
+    type: satisfies

@@ -46,6 +46,8 @@ links:
     type: targets
   - target: DEC-OPEN-AFTER-LOGIN
     type: justified-by
+  - target: REQ-SETTINGS-KEPT.C1
+    type: targets
 brief_confirmation:
   confirmer: claude-opus-5-6, dispatched independent brief reviewer
   fingerprint: 0b63e12307438883835cd01282582c149611a7420d42caf57987e753897e6c0f

@@ -217,7 +217,7 @@ After WF-REVIEW passes, run `/staircase-build` Phase D. Elevate evidence only on
 
 A build finishes when every requirement it completes is attested or left open with a recorded reason. Run this in the worktree once the leaf's evidence is on the branch (Step 5b), and before `/staircase-build` Phase E's seal checks; it takes seconds when nothing comes up.
 
-Find the criteria from the graph, not the attestation queue. The trace is scoped to this build, deterministic, and reads only committed graph state; the queue is a local, uncommitted database, and a manual `attestation attest` does not clear its entry. The queue sweep runs only in `/start-work`, as the backstop for backlog an earlier build missed and for re-attestation-pending flags.
+Find the criteria from the graph, not the attestation queue. The trace is scoped to this build, deterministic, and reads only committed graph state; the queue is a local, uncommitted database, and a manual `attestation attest` does not clear its entry. The queue sweep runs only in `/start-work` and when autopilot closes finished work, as the backstop for backlog an earlier build missed and for re-attestation-pending flags.
 
 ```bash
 ./engine/staircase build ./specs
@@ -228,7 +228,7 @@ Find the criteria from the graph, not the attestation queue. The trace is scoped
 Collect each targeted criterion and every criterion above it. For each one:
 
 1. **Already attested** (an `EVD-<CRIT-ID>-ATTEST*` evidence node exists): skip it, unless this build changed its composition (it adds an input or changes an input's state), in which case judge it again.
-2. **Not closable yet**: preview the attestation (`./engine/staircase attestation attest <CRIT-ID> --evidence-id EVD-<CRIT-ID>-ATTEST --attestor <actor> --actor <actor> --method analysis --rationale preview`, without `--confirm`; `<actor>` is `default_actor` in `.staircase/config.yaml`). If any input in the composition is unsatisfied, report it as *touched, not yet closable*, naming that input.
+2. **Not closable yet**: preview the attestation (`./engine/staircase attestation attest <CRIT-ID> --evidence-id EVD-<CRIT-ID>-ATTEST --attestor <actor> --actor <actor> --method analysis --rationale preview`, without `--confirm`; `<actor>` is `default_actor` in `.staircase/config.yaml` when the operator is there, and `autopilot (<model>)` in an unattended build, never the owner). If any input in the composition is unsatisfied, report it as *touched, not yet closable*, naming that input.
 3. **Otherwise judge it** with `/staircase-attest`. Its Step 4 refute pass is done by a fresh agent, foreground, given only the criterion, its parent requirement, the composition and the test names. Judge full intent, on proof from outside the behaviour, never through one implementation's internals:
 
 - A deliverable criterion (Tier 1) attests when its contributing evidence passes.

@@ -33,6 +33,8 @@ links:
     type: uses-term
   - target: DEF-MANAGED-LIGHT
     type: uses-term
+  - target: TSK-FULL-LIGHT-CONTROL.C4
+    type: derives-from
 brief_confirmation:
   confirmer: independent brief reviewer (opus)
   fingerprint: 253c7c7c367a10c1d02c23dd135f592b482d420d30be7b883e5b66b200dbfefc
