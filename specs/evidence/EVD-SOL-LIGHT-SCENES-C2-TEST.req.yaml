@@ -1,0 +1,19 @@
+id: EVD-SOL-LIGHT-SCENES-C2-TEST
+type: evidence
+title: test evidence for SOL-LIGHT-SCENES.C2
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T02:20:32.021681Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/SceneTests.swift::everyLightIsTold,aLightThatIsOffKeepsItsValues,otherLightsAreLeftAlone,aSceneLeavesOtherLightsToTheCall,noComfortLimit,whatIsBeingMovedIsTakenFirst,aSceneNeedsALightInReach,brightnessForAllAfterwards,brightnessForLightsOutsideTheScene,aChosenSceneIsSavedFirst
+    - Tests/HalfstopCoreTests/AnyOrderTests.swift::whateverHappens
+    - Tests/HalfstopCoreTests/MeasuringTests.swift::aSceneChosenMeanwhileCounts
+  artifact_version: 35349430bd63397516cbead65b2558dc67db435b
+attested_by: crun-2361c49523020552
+links:
+  - target: SOL-LIGHT-SCENES.C2
+    type: satisfies

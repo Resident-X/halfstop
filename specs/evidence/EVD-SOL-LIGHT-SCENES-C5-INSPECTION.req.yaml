@@ -1,0 +1,26 @@
+id: EVD-SOL-LIGHT-SCENES-C5-INSPECTION
+type: evidence
+title: inspection evidence for SOL-LIGHT-SCENES.C5
+status: active
+version: 1
+result: pass
+method: inspection
+observed_at: "2027-01-02T02:20:32.305069Z"
+artifact:
+  kind: external
+  references:
+    - README.md
+    - docs/HELP.md
+    - docs/images/panel.png
+    - Sources/Halfstop/ScenesView.swift
+    - Sources/HalfstopCore/Texts.swift
+    - Tests/HalfstopCoreTests/SceneTests.swift::nothingShiftsWhileAControlIsMoved,everyControlNamesItsScene
+  artifact_version: 35349430bd63397516cbead65b2558dc67db435b
+attested_by: crun-2361c49523020552
+text: |
+  Read, and tried with simulated lights. Tried by key presses sent to the real panel in a window that was never shown: the name field has the keyboard each time it opens; typing, Return and Escape save, replace and give up a name; Return gives the safe answer before a scene is deleted. The picture of the panel and its states were drawn and looked at, and the README and the help compared with the words on screen.
+
+  Judged by reading only: that Tab and Space reach and press the other buttons, which are standard ones, and that the screen reader speaks the names and values, which a test checks as texts. No person has used the scenes with the keyboard alone or with VoiceOver; that is part of the owner's trial in SOL-LIGHT-SCENES.C6.
+links:
+  - target: SOL-LIGHT-SCENES.C5
+    type: satisfies
