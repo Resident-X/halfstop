@@ -1,0 +1,18 @@
+id: SOL-SHOWN-SWITCH-KEPT-BY-HAND.C1
+type: criterion
+title: Changing a value does not switch the light
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  With simulated lights and injected time, tests show, for a light that a measurement left off and for one that it left on, during a call with automatic lighting switched off:
+  - changing its brightness, white or colour sends that value and does not switch the light
+  - the light is still shown as it answers afterwards, and stays so when the call ends, as a light set by hand does
+  - a control that is only held for it when the call ends counts as being set, so the light stays as it is
+  - a light that is still to return, or to be lit for the call, is switched as it was before the measurement when the user changes it, as today
+  - a light that the measurement left on, and that is still being asked how it is when automatic lighting is switched off, takes the brightness and white or colour shown for it
+  Out of scope: which lights return, and when.
+links:
+  - target: SOL-SHOWN-SWITCH-KEPT-BY-HAND
+    type: criterion-of

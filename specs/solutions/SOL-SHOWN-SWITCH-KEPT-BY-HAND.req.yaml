@@ -1,0 +1,23 @@
+id: SOL-SHOWN-SWITCH-KEPT-BY-HAND
+type: deliverable
+category: solution
+title: Changing a light that gets no return leaves it on or off as shown
+status: active
+version: 1
+text: |
+  During a call with automatic lighting switched off, a light that gets no return stays on or off as it is shown when the user changes its brightness, white or colour.
+
+  Found while correcting how such a light is shown, with simulated lights, and not caused by that. A light is lost while a measurement has it switched the other way, a call starts, automatic lighting is switched off, and the light comes back. It stays as the measurement left it and is shown so. When the user then moves its brightness, it is switched to how it was before the measurement: a light that is shown as on goes off, and one that is shown as off comes on. Using its switch or choosing a scene does what the user expects.
+
+  A control for such a light that is only being held when the call ends counts as being set, as for any other light, so the light stays with the user. Today it returns.
+
+  To take along, as it is the same light at the same moment: when automatic lighting is switched off in the moment in which the light is still being asked how it is, a light that the measurement left on goes on giving the brightness and white of the measurement, while the panel shows the user's own. A light that was lost and comes back takes what is shown for it, and this one should too.
+
+  Placement: where the controller says how a light was before a measurement, which the hand-over of a light to the user reads. The same place also decides how long a light counts as changed by the measurement. That must stay as it is, so that the light is shown as before once more when the call ends, and takes its values twice when it returns. Setting up a look changes the same place. If that is merged first and already brings this, only the test is missing.
+links:
+  - target: DEL-MAINTENANCE.C1
+    type: derives-from
+  - target: REQ-CALL-LIGHTS-RETURN.C6
+    type: targets
+  - target: DEC-RETURNING-LIGHT
+    type: justified-by
