@@ -9,7 +9,9 @@ import SwiftUI
 ///
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
-    private enum Scene: String { case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove }
+    private enum Scene: String {
+        case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove, measuring, measured
+    }
 
     static func writeIfAsked() -> Bool {
         let arguments = CommandLine.arguments
@@ -39,7 +41,8 @@ import SwiftUI
                                    access: scene == .declined ? .declined : .allowed)
         let cameras = SimulatedCameras([Camera(id: CameraID("1"), name: "FaceTime HD Camera"),
                                         Camera(id: CameraID("2"), name: "Desk camera")])
-        let controller = LightController(radio: radio, cameras: cameras, login: SimulatedLoginItem(), scheduler: clock,
+        let pictures = SimulatedPictures(lights, cameras: cameras, scheduler: clock)
+        let controller = LightController(radio: radio, cameras: cameras, pictures: pictures, login: SimulatedLoginItem(), scheduler: clock,
                                          store: MemoryStore())
         controller.hasShortcut = true
         controller.panelOpened()
@@ -47,7 +50,7 @@ import SwiftUI
         if scene != .empty { controller.perform(.addLight) }
         clock.advance(milliseconds: 100)
         if scene == .search { clock.advance(milliseconds: 10_000) }
-        if [.lights, .white, .colour, .lost, .call, .offer, .unconfirmed, .remove].contains(scene) {
+        if ![.empty, .adding, .declined, .search].contains(scene) {
             for (light, name) in zip(lights, ["Left", "Right"]) {
                 controller.rename(light.id, to: name)
                 controller.perform(.add(light.id))
@@ -76,11 +79,18 @@ import SwiftUI
             cameras.use()
             clock.advance(milliseconds: 1000)
         }
-        return try draw(PanelModel(controller))
+        let model = PanelModel(controller)
+        guard scene == .measuring || scene == .measured else { return try draw(PanelView(model: model)) }
+        controller.perform(.openMeasuring)
+        if scene == .measured {
+            controller.perform(.startMeasuring)
+            clock.advance(milliseconds: 60_000)
+        }
+        return try draw(MeasuringView(model: model))
     }
 
-    private static func draw(_ model: PanelModel) throws -> Data {
-        let view = NSHostingView(rootView: PanelView(model: model).background(Color(nsColor: .windowBackgroundColor)))
+    private static func draw(_ content: some View) throws -> Data {
+        let view = NSHostingView(rootView: content.background(Color(nsColor: .windowBackgroundColor)))
         let window = WindowInUse(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: .borderless,
                               backing: .buffered, defer: true)
         window.contentView = view

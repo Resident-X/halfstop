@@ -19,7 +19,7 @@ struct PanelView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(contentHeight, tallest))
+            .frame(height: min(contentHeight, Self.tallest(leaving: 80)))
             Divider()
             HStack {
                 PanelButton(panel.addButton, controller).focused($focus, equals: panel.addButton.action)
@@ -34,7 +34,7 @@ struct PanelView: View {
     }
 
     /// Many lights scroll instead of running off the screen.
-    private var tallest: CGFloat { max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 80) }
+    static func tallest(leaving rest: CGFloat) -> CGFloat { max(200, (NSScreen.main?.visibleFrame.height ?? 800) - rest) }
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -52,6 +52,7 @@ struct PanelView: View {
             }
             ForEach(panel.lights) { LightView(row: $0, controller: controller, focus: $focus) }
             if let confirming = panel.confirming { QuietText(confirming) }
+            if let measure = panel.measure { PanelButton(measure, controller) }
             if let search = panel.search {
                 if !panel.lights.isEmpty { Divider() }
                 SearchView(search: search, controller: controller)
@@ -317,7 +318,7 @@ private struct LoginView: View {
     }
 }
 
-private struct PanelButton: View {
+struct PanelButton: View {
     let button: ButtonState
     let controller: LightController
 
@@ -334,7 +335,7 @@ private struct PanelButton: View {
     }
 }
 
-private struct QuietText: View {
+struct QuietText: View {
     let text: String
     init(_ text: String) { self.text = text }
 
@@ -343,7 +344,7 @@ private struct QuietText: View {
     }
 }
 
-private struct BodyText: View {
+struct BodyText: View {
     let text: String
     init(_ text: String) { self.text = text }
 

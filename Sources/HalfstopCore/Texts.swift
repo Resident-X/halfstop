@@ -1,4 +1,4 @@
-/// Everything a person reads or hears in the panel.
+/// Everything a person reads or hears in the panel and the window for measuring.
 enum Texts {
     static let simulated = "Simulated lights. No real light is controlled."
     static let welcome = "Add your light to switch it, dim it and give it white or colour from here."
@@ -68,7 +68,7 @@ enum Texts {
 
     // Calls
     static let automatic = "Turn on lights for calls"
-    static let onlySeesUse = "Halfstop only sees that a camera is in use. It takes no pictures."
+    static let onlySeesUse = "For this, Halfstop only sees that a camera is in use, and never its picture."
     static let cameras = "Cameras"
     static let noCameras = "No camera is connected."
     static let unnamedCamera = "Unnamed camera"
@@ -108,6 +108,117 @@ enum Texts {
         macOS didn't allow this. Move Halfstop to the Applications folder, open it there, and try again.
         """
     static let loginStaysOn = "Switch Halfstop off under Login Items in System Settings."
+
+    // Measuring what each light does
+    static let measure = "See What Each Light Does"
+    static let measuringNow = "Measuring Your Lights: Camera On"
+    static let startMeasuring = "Start"
+    static let tryAgain = "Try Again"
+    static let measureAgain = "Measure Again"
+    static let cameraToUse = "Camera"
+    static let whatMeasuringShows = "See how much of the light on each side of your face comes from each light."
+    static func howToSit(seconds: Int) -> String {
+        """
+        Your lights will go on and off for about \(seconds) seconds, and then return to how they are now. \
+        Sit as you do on a call, look at the camera and keep still.
+        """
+    }
+    static let whatCameraIsFor = """
+        The camera is on only while Halfstop measures. Halfstop uses it to see how bright parts of the picture are \
+        and where your eyes are. It never saves, shows or sends a picture.
+        """
+    static let willAskForCamera = "When you click Start, macOS will ask whether Halfstop may use the camera."
+    static let askingForCamera = "macOS is asking whether Halfstop may use the camera. Choose Allow."
+    static let cameraDeclined = """
+        Halfstop can't measure, because it isn't allowed to use the camera. Everything else works without it. \
+        In System Settings, open Privacy & Security, then Camera, and turn on Halfstop.
+        """
+    static func willBeLeftOut(_ light: String) -> String { "\(light) can't be reached, so it will be left out." }
+    static func willGetDefault(_ light: String) -> String {
+        "Halfstop doesn't know how \(light) is set. Afterwards it gets \(limit) and daylight white."
+    }
+    static let noLightAdded = "You have no lights in Halfstop. Add one from the menu bar to measure."
+    static let noLightToMeasure = "None of your lights can be reached. Switch one on near this Mac."
+    static let noCameraToMeasure = "No camera is connected. Connect one to measure."
+    static let inCall = "You can't measure during a call. Start when the call is over."
+    static let callJustOver = "A call has just ended. You can start in a few seconds."
+    static func cameraInUse(_ camera: String) -> String {
+        "Another app is using \(camera). You can start when it has stopped."
+    }
+    static let cameraJustUsed = "Halfstop has just used the camera. You can start again in a moment."
+    static let cameraRuns = "Halfstop is using the camera."
+    static let lookingForFace = "Looking for your face…"
+    static func progress(_ picture: Int, of pictures: Int) -> String { "Keep still. Picture \(picture) of \(pictures)" }
+    static func spokenKeepStill(_ seconds: Int) -> String { "Measuring. Keep still for about \(seconds) seconds." }
+    static let spokenHalfDone = "Half done. Keep still."
+    static let measured = "Done."
+    static let restIsRoom = """
+        Left and right are your own. The rest of the light comes from the room. \
+        This stays here until you measure again or quit Halfstop.
+        """
+
+    static let lightRemovedSince = """
+        Left and right are your own. You have removed a light since, so these figures are no longer right. \
+        Measure again to see what your lights do now.
+        """
+
+    /// How long it takes as a rule, to the next five seconds.
+    static func seconds(pictures: Int) -> Int { Int((Double(pictures) * Limits.pictureTime / 5).rounded(.up)) * 5 }
+
+    static func problem(_ problem: MeasuringProblem) -> String {
+        switch problem {
+        case .noPicture: "The camera gave no picture. Check that it's connected and not covered, or choose another camera."
+        case .noFace: """
+            Halfstop couldn't see your face well enough. Sit so that your whole face is in the picture. \
+            If the room is dark or there is a bright window behind you, switch your lights on first.
+            """
+        case .moved: "You moved too much, or left the picture. Keep still until it's done."
+        case .roomLight: """
+            The light in the room changed, so the result would be wrong. Wait until the sun is steady, \
+            and leave other lamps and bright screens as they are.
+            """
+        case .tooBright: """
+            Part of your face is too bright for the camera. Move your lights further away, or keep the sun off your face.
+            """
+        case .light(let name): """
+            \(name) was lost, or didn't do as it was told. Check that it has power and is near this Mac.
+            """
+        case .cameraUsed: "Another app started to use a camera, so Halfstop stopped. Try again when that app has finished."
+        case .cameraGone: "The camera was disconnected. Connect it again, or choose another one."
+        case .setByHand: "You changed a light, so Halfstop stopped. Leave the lights alone until it's done."
+        case .anotherLight: "You were adding a light, so Halfstop stopped. Try again when you have added it."
+        case .removedLight: "You removed a light, so Halfstop stopped."
+        case .slept: "Your Mac went to sleep, so Halfstop stopped."
+        }
+    }
+
+    static func effect(_ id: LightID, _ name: String, _ effect: LightEffect) -> EffectRow {
+        let sides = [("Left side", effect.left), ("Right side", effect.right)].map { title, share in
+            // A more exact figure would claim more than the pictures can say.
+            let share = share.map { ($0 * 20).rounded() / 20 }
+            return EffectRow.Side(title: title, share: share,
+                                  valueText: share.map { "\(Int(($0 * 100).rounded()))%" } ?? "Not known")
+        }
+        var text = switch effect.lights {
+        case .mostlyLeft: "Mostly lights the left side of your face."
+        case .mostlyRight: "Mostly lights the right side of your face."
+        case .bothSides: "Lights both sides of your face about evenly."
+        case .behind: "Lights what is behind you, and not your face."
+        case .hardlyAnything: "Does hardly anything in this room."
+        case nil: "Halfstop couldn't tell what it does."
+        }
+        if effect.lights != nil, sides.contains(where: { $0.share == nil }) {
+            text += " How strong it is couldn't be told."
+        }
+        let figures = sides.filter { $0.share != nil }.map { "\($0.title), \($0.valueText)." }
+        return EffectRow(id: id, name: name, text: text, sides: sides,
+                         spoken: (["\(name):", text] + figures).joined(separator: " "))
+    }
+
+    static func leftOut(_ id: LightID, _ name: String) -> EffectRow {
+        let text = "Left out, because it couldn't be reached."
+        return EffectRow(id: id, name: name, text: text, sides: [], spoken: "\(name): \(text)")
+    }
 
     // Lights
     static let allLights = "All Lights"

@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C9
+type: criterion
+title: It works with the owner's own lights and camera
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Shown on the built application on a real Mac with real lights and a real camera: macOS asks for the camera only after the button is pressed, the result agrees with where the lights really stand, moving or leaving is refused, the lights go back to what they were, and a call that starts during a measurement gets its lights. What was run and seen is recorded as hardware-tested.
+  Out of scope: cameras and lights other than the ones it is shown with.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

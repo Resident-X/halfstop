@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C7
+type: criterion
+title: The window and the help are enough
+status: active
+version: 3
+measurement_type: binary
+verification: test
+text: |
+  The panel's button and the window work from the keyboard and have names and values for the screen reader, and progress and the outcome are spoken. The window says beforehand that the lights will change, for about how long with this many lights, and how to sit. Nothing in the application, the README or the help says any longer that Halfstop takes no pictures or never asks for the camera permission. The README and the help say what the measurement is for, what the camera is used for, what to do when a measurement is refused or the permission was declined, and what has not been tried on real equipment. A reader who has not seen the source finds every step in the window or the help.
+  Out of scope: languages other than English.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

@@ -101,8 +101,9 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let light = SimulatedLight("1"), clock = SimulatedClock(), file = SettingsFile(folder: folder)
-        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: SimulatedCameras(),
-                                  login: SimulatedLoginItem(), scheduler: clock, store: file)
+        let cameras = SimulatedCameras()
+        let app = LightController(radio: SimulatedRadio([light], scheduler: clock), cameras: cameras,
+                                  pictures: SimulatedPictures([light], cameras: cameras, scheduler: clock), login: SimulatedLoginItem(), scheduler: clock, store: file)
         app.panelOpened()
         app.perform(.addLight)
         clock.advance(milliseconds: 0)
@@ -150,8 +151,8 @@ import Testing
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         for run in [simulation, .ready, simulation] {
-            let clock = SimulatedClock()
-            let app = LightController(radio: run.radio(clock), cameras: SimulatedCameras(),
+            let clock = SimulatedClock(), cameras = SimulatedCameras()
+            let app = LightController(radio: run.radio(clock), cameras: cameras, pictures: run.pictures(clock, [], cameras),
                                       login: run.login(), scheduler: clock, store: run.store(in: folder))
             app.panelOpened()
             app.perform(.addLight)

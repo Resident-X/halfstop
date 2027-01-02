@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C3
+type: criterion
+title: The lights are only borrowed
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  However a measurement ends, each light goes back to what it was: also when the user cancels, closes the window, quits, when the computer sleeps, when the application crashed, and when the light was out of reach at that moment. The panel goes on showing each light as it was, switched on or off and with its setting. A light whose setting is not known is named beforehand, and the default light setting becomes its setting. No light changes before a picture has shown a face or has been too dark to show one. A light that the user sets by hand during a measurement keeps that, is on or off as the panel showed it unless the user switched it, and the measurement ends. Lights are never told to give more than the default comfort limit for it.
+  Out of scope: a light that is being added, which takes no part.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

@@ -1,0 +1,16 @@
+id: EVD-SOL-SEE-WHAT-LIGHTS-DO-C5-TEST
+type: evidence
+title: test evidence for SOL-SEE-WHAT-LIGHTS-DO.C5
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-01T23:50:41.446067Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/MeasuringTests.swift::thePermissionIsAskedForOnlyOnStart,aLateAnswerStartsNothing,aSimulatedRunWithoutTheCamera,theCameraRunsOnlyWhileMeasuring,aStartWaitsUntilTheCameraIsReadAgain,sleepEndsAStartThatWaitsForTheAnswer,aCallThatHasJustBegunStopsAStart,theLastLightRemovedMeanwhile
+  artifact_version: 545ab67e6a8d015670e2e93f3dc1330d30fa9ec9
+attested_by: crun-6138b407d33326ca
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO.C5
+    type: satisfies

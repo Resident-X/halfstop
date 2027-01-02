@@ -5,9 +5,10 @@
 #   build-app --output FOLDER       into another folder
 # To try it without a light, start it with simulated ones. It then says so, and keeps its settings apart:
 #   dist/Halfstop.app/Contents/MacOS/Halfstop --simulated
-# Instead of --simulated, one of these starts with Bluetooth in another state. It starts the same way each time, with no
-# light for not-asked and one light for the others, and keeps nothing:
-#   --simulated=not-asked  --simulated=reset  --simulated=declined  --simulated=off
+# The camera is simulated too, and no real one is used.
+# Instead of --simulated, one of these starts with a permission missing or Bluetooth off. It starts the same way each
+# time, with no light for not-asked and one light for the others, and keeps nothing:
+#   --simulated=not-asked  --simulated=reset  --simulated=declined  --simulated=off  --simulated=camera-declined
 set -eu
 source="$(cd "$(dirname "$0")/.." && pwd)"
 output="$source/dist"

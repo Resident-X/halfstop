@@ -1,0 +1,13 @@
+id: SOL-SEE-WHAT-LIGHTS-DO.C5
+type: criterion
+title: The camera permission is asked for only for this, and everything else works without it
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  macOS is asked for the permission only when the user presses the button that starts a measurement, below the text that says what the camera is used for. Without the permission, control by hand, calls and everything else work as before, and the window says which permission is needed and how to grant it, with a button that opens the place in System Settings. The camera runs only while a measurement does, and the window and the panel say so for as long.
+  Out of scope: what macOS itself shows.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO
+    type: criterion-of

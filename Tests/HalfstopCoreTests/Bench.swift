@@ -5,16 +5,20 @@
     let clock = SimulatedClock()
     let radio: SimulatedRadio
     let cameras: SimulatedCameras
+    let pictures: SimulatedPictures
     let login: SimulatedLoginItem
     let store: MemoryStore
     let app: LightController
     private(set) var sent: [(light: LightID, bytes: [UInt8], at: Int)] = []
     private(set) var pages: [PanelAction] = []
+    /// Called as a page or window opens, for what the application shows at that moment.
+    var onPage: ((PanelAction) -> Void)?
     private(set) var changes: [PanelState] = []
 
     init(_ lights: [SimulatedLight] = [], added: [ManagedLight] = [], access: RadioAccess = .allowed,
          delays: SimulatedRadio.Delays = .init(), store: MemoryStore? = nil, isSimulated: Bool = false,
-         cameras: SimulatedCameras = .init([.builtIn, .external]), login: SimulatedLoginItem = .init()) throws {
+         cameras: SimulatedCameras = .init([.builtIn, .external]), room: MadeUpRoom? = nil,
+         cameraAccess: CameraAccess = .notAsked, login: SimulatedLoginItem = .init()) throws {
         let store = try store ?? MemoryStore(added.isEmpty ? nil : Settings(lights: added).bytes())
         let radio = SimulatedRadio(lights, scheduler: clock, access: access, delays: delays)
         var open: (PanelAction) -> Void = { _ in }
@@ -22,9 +26,13 @@
         self.radio = radio
         self.cameras = cameras
         self.login = login
-        app = LightController(radio: radio, cameras: cameras, login: login, scheduler: clock, store: store,
+        pictures = SimulatedPictures(lights, room: room, cameras: cameras, scheduler: clock, access: cameraAccess)
+        app = LightController(radio: radio, cameras: cameras, pictures: pictures, login: login, scheduler: clock, store: store,
                               isSimulated: isSimulated, openPage: { open($0) })
-        open = { [weak self] in self?.pages.append($0) }
+        open = { [weak self] in
+            self?.pages.append($0)
+            self?.onPage?($0)
+        }
         app.onChange = { [weak self] in self?.changes.append($0) }
         radio.onSend = { [weak self] light, bytes in
             guard let self else { return }

@@ -28,7 +28,7 @@ extension LightSetting {
     }
 }
 
-/// What is kept for one light from the start of a call until the light is given back.
+/// What is kept for one light from the start of a call, or of a measurement, until the light is given back.
 struct CallNote: Equatable, Sendable, Codable {
     enum Stand: String, Sendable, Codable {
         /// Not lit yet. Owed nothing, unless an earlier call still owed it its return.
@@ -39,15 +39,16 @@ struct CallNote: Equatable, Sendable, Codable {
         case setDuringCall
         /// Set by the user after the last camera stopped. It is theirs if the call now ends.
         case setAfterStop
-        /// Takes no part in this call: the user had it before it was lit, or added it during the call.
+        /// Takes no part in this call: the user had it before it was lit, or added it during the call. If an earlier call
+        /// still owed it its return, it is owed what the user chose until it has confirmed that.
         case leftToUser
-        /// The call is over, and the light has not said yet that it is as it was.
+        /// The call is over, or the light was only measured, and it has not said yet that it is as it was.
         case owed
     }
 
     let light: LightID
     var stand: Stand
-    /// How the light was before the call, from when it is lit.
+    /// How the light was before the call, from when it is lit, or before it was measured.
     var before: LightState?
     /// What the light takes in this call, as it was when the call began. Nothing stands for the default.
     var part: LightState?
@@ -113,7 +114,7 @@ struct CallRules {
             if isInUse, isHolding { change(.setAfterStop, to: .setDuringCall) }
             isHolding = !isInUse
         } else if isInUse, kept.isAutomatic, mayStart {
-            // A light that is still owed its return keeps the older note.
+            // A light that is still owed its return, also after a measurement, keeps the older note.
             kept.notes = lights.map {
                 CallNote(light: $0.id, stand: .waiting, before: note($0.id)?.before, part: $0.part)
             }
@@ -131,22 +132,52 @@ struct CallRules {
         set(CallNote(light: light, stand: .lit, before: note?.before ?? before, part: note?.part))
     }
 
-    mutating func setByHand(_ light: LightID) {
+    /// A light that is still owed its return is owed what the user has chosen for it, if that is known: on or off, and
+    /// what it gives. Otherwise it stays as it is.
+    mutating func setByHand(_ light: LightID, chosen: LightState? = nil) {
         guard let note = note(light) else { return }
         switch note.stand {
-        case .waiting: set(CallNote(light: light, stand: .leftToUser, part: note.part))
+        case .waiting, .leftToUser:
+            set(CallNote(light: light, stand: .leftToUser, before: note.before == nil ? nil : chosen, part: note.part))
         case .lit, .setDuringCall:
             set(CallNote(light: light, stand: isHolding ? .setAfterStop : .setDuringCall, before: note.before,
                          part: note.part))
-        case .owed: returned(light)
-        case .setAfterStop, .leftToUser: break
+        case .owed:
+            guard let chosen else { return returned(light) }
+            set(CallNote(light: light, stand: .owed, before: chosen, part: note.part))
+        case .setAfterStop: break
         }
     }
 
-    mutating func end() {
-        kept.notes.removeAll { $0.before == nil || $0.stand == .setAfterStop }
+    /// The light is as the user has switched it, so it is owed nothing of an earlier call any more.
+    mutating func switched(_ light: LightID) {
+        guard var note = note(light) else { return }
+        switch note.stand {
+        case .owed: returned(light)
+        case .leftToUser:
+            note.before = nil
+            set(note)
+        case .waiting, .lit, .setDuringCall, .setAfterStop: break
+        }
+    }
+
+    /// A light set by hand after the last camera stopped is the user's. `chosen` says what it has not confirmed of that.
+    mutating func end(chosen: (LightID) -> LightState?) {
+        for index in kept.notes.indices where kept.notes[index].stand == .setAfterStop {
+            kept.notes[index].before = chosen(kept.notes[index].light)
+        }
+        kept.notes.removeAll { $0.before == nil }
         for index in kept.notes.indices { kept.notes[index].stand = .owed }
         isHolding = false
+    }
+
+    /// A measurement is about to change the light. One that is still owed its return keeps the older note.
+    mutating func borrow(_ light: LightID, before: LightState) {
+        guard var note = note(light) else {
+            return kept.notes.append(CallNote(light: light, stand: .owed, before: before))
+        }
+        if note.before?.setting == nil { note.before?.setting = before.setting }
+        set(note)
     }
 
     mutating func returned(_ light: LightID) { kept.notes.removeAll { $0.light == light } }

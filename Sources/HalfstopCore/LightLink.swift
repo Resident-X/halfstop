@@ -30,6 +30,8 @@
         case user
         case call
         case endOfCall
+        /// What it asks for is not how the panel shows the light, so the light is not said to be unconfirmed.
+        case measurement
     }
 
     private struct Flash {
@@ -85,6 +87,8 @@
     private let trouble: (Trouble) -> Void
     /// The light can take an order: it has just been reached, or its flash is over.
     private let ready: () -> Void
+    /// The light has confirmed that it is switched as the user wants it.
+    private let switched: () -> Void
     /// The white or colour that the user is shown for the light, if there is one.
     private let shown: () -> Output?
     /// Whether anyone sees what the light answers, so that it is worth asking regularly.
@@ -129,13 +133,14 @@
 
     init(id: LightID, radio: any Radio, scheduler: any Scheduler,
          changed: @escaping () -> Void, trouble: @escaping (Trouble) -> Void, ready: @escaping () -> Void,
-         shown: @escaping () -> Output?, isWatched: @escaping () -> Bool) {
+         switched: @escaping () -> Void, shown: @escaping () -> Output?, isWatched: @escaping () -> Bool) {
         self.id = id
         self.radio = radio
         self.scheduler = scheduler
         self.changed = changed
         self.trouble = trouble
         self.ready = ready
+        self.switched = switched
         self.shown = shown
         self.isWatched = isWatched
     }
@@ -147,7 +152,9 @@
     var isSettled: Bool { flash == nil && order == nil && nextPower == nil && nextOutput == nil && pause == nil }
     /// The light has had its time to confirm that it is on or off, and has not.
     var isUnconfirmed: Bool { isConfirming && confirming?.isLate == true }
-    private var isConfirming: Bool { isReachable && (order != nil || unconfirmedSwitch != nil) }
+    private var isConfirming: Bool {
+        isReachable && (order != nil || unconfirmedSwitch != nil) && order?.asker != .measurement
+    }
     /// Nothing holds on to this light any more.
     var isIdle: Bool { !isManaged && flash == nil && phase == .apart }
 
@@ -371,8 +378,11 @@
                 self.order = nil
                 nextQuestion = false
                 powerToRestore = nil
-                if order.isSwitch { unconfirmedSwitch = nil }
                 stopConfirming()
+                if order.isSwitch {
+                    unconfirmedSwitch = nil
+                    switched()
+                }
                 order.done()
             }
             if let output = outputIfOn, on { nextOutput = output }

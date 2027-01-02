@@ -52,6 +52,7 @@ enum SystemSettings {
     @MainActor static func open(_ action: PanelAction) {
         let page = switch action {
         case .openBluetoothPrivacy: "com.apple.preference.security?Privacy_Bluetooth"
+        case .openCameraPrivacy: "com.apple.preference.security?Privacy_Camera"
         case .openLoginItems: "com.apple.LoginItems-Settings.extension"
         default: "com.apple.BluetoothSettings"
         }

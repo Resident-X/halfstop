@@ -252,16 +252,105 @@
     /// Whether a change is announced, as it was not seen to be for every real camera.
     public var announces = true
     public private(set) var readings = 0
+    /// As other applications use them.
     public var list: [Camera] { didSet { if announces, list != oldValue { onChange?() } } }
+    /// The camera that the simulated pictures come from. macOS counts that as being in use too.
+    fileprivate(set) public var inOwnUse: CameraID?
 
     public init(_ list: [Camera] = []) { self.list = list }
 
     public func read() -> [Camera] {
         readings += 1
-        return list
+        return list.map { camera in
+            var camera = camera
+            if camera.id == inOwnUse { camera.isInUse = true }
+            return camera
+        }
     }
 
     public func use(_ isInUse: Bool = true, _ index: Int = 0) { list[index].isInUse = isInUse }
+}
+
+/// Pictures of a made-up room with the simulated lights in it, as far on as each of them really is.
+@MainActor public final class SimulatedPictures: Pictures {
+    public private(set) var access: CameraAccess
+    /// What the user answers when macOS asks; nothing while the question stays open.
+    public var answer: CameraAccess? = .allowed
+    public var room: MadeUpRoom
+    public var givesPictures = true
+    /// Whether macOS says that another application uses the camera too, and whether it goes on saying so afterwards.
+    public var tellsOfOthers = true
+    public var staysTold = false
+    /// How long the permission takes the user, and letting go the camera, in seconds.
+    public var asking: Double, leaving: Double
+    /// How often macOS asked, and how often the camera was started.
+    public private(set) var questions = 0
+    public private(set) var starts = 0
+
+    private let lights: [SimulatedLight]
+    private let cameras: SimulatedCameras
+    private let scheduler: any Scheduler
+    private var reader = PictureReader()
+    private var next: (any Cancellable)?
+
+    public init(_ lights: [SimulatedLight], room: MadeUpRoom? = nil, cameras: SimulatedCameras, scheduler: any Scheduler,
+                access: CameraAccess = .notAsked, asking: Double = 0, leaving: Double = 0) {
+        self.lights = lights
+        self.room = room ?? MadeUpRoom(lights: lights.indices.map { MadeUpRoom.places[$0 % MadeUpRoom.places.count] })
+        self.cameras = cameras
+        self.scheduler = scheduler
+        self.access = access
+        self.asking = asking
+        self.leaving = leaving
+    }
+
+    public func ask(_ answered: @escaping @MainActor () -> Void) {
+        questions += 1
+        _ = scheduler.after(asking) { [weak self] in
+            guard let self, let answer else { return }
+            access = answer
+            answered()
+        }
+    }
+
+    public func start(_ camera: CameraID, _ take: @escaping @MainActor (PictureReading) -> Void) {
+        starts += 1
+        reader = PictureReader()
+        cameras.inOwnUse = camera
+        cameras.onChange?()
+        readLater(take)
+    }
+
+    private func readLater(_ take: @escaping @MainActor (PictureReading) -> Void) {
+        next = scheduler.after(Limits.readingPictures) { [weak self] in
+            guard let self else { return }
+            readLater(take)
+            guard givesPictures, cameras.list.contains(where: { $0.id == self.cameras.inOwnUse }) else { return }
+            take(room.read(levels: lights.map(level)) { self.reader.read($0, faces: $1) })
+        }
+    }
+
+    public func stop(_ stopped: @escaping @MainActor () -> Void) {
+        next?.cancel()
+        _ = scheduler.after(leaving) { [weak self] in
+            self?.cameras.inOwnUse = nil
+            self?.cameras.onChange?()
+            stopped()
+        }
+    }
+
+    public func isUsedByAnother(_ camera: CameraID) -> Bool {
+        staysTold || (tellsOfOthers && cameras.list.contains { $0.id == camera && $0.isInUse })
+    }
+
+    private func level(_ light: SimulatedLight) -> Double {
+        guard light.isOn else { return 0 }
+        return switch light.output {
+        case .white(let brightness, _, _), .colour(let brightness, _, _):
+            Double(brightness) / Double(Limits.measuringBrightness)
+        case nil: 1
+        }
+    }
 }
 
 /// Settings that are gone when the run ends.

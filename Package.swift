@@ -7,7 +7,7 @@ let package = Package(
     targets: [
         // All behaviour, with no input, output or clock of its own.
         .target(name: "HalfstopCore"),
-        // The menu bar panel, Bluetooth, the real timer and the settings file.
+        // The menu bar panel, Bluetooth, the camera, the real timer and the settings file.
         .executableTarget(name: "Halfstop", dependencies: ["HalfstopCore"]),
         .testTarget(name: "HalfstopCoreTests", dependencies: ["HalfstopCore", "Halfstop"]),
     ]
