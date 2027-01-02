@@ -1,0 +1,26 @@
+id: EVD-REQ-LIGHT-ADD-C1-ATTEST
+type: evidence
+title: Attestation of REQ-LIGHT-ADD.C1
+status: active
+version: 1
+result: pass
+method: analysis
+observed_at: "2027-01-02T06:27:09Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: '{"schema_version":"1","parent_criterion_id":"REQ-LIGHT-ADD.C1","synthesised_at":"2027-01-02T06:27:09.854807Z","entries":[{"input_id":"SOL-FIRST-LIGHT-APP","kind":"solution","state":"satisfied","status":"active","artifact_version":"ff846444f0ab2b73dbf4717ba8f06b30e8491a95"},{"input_id":"SOL-FOUND-LIGHT-IN-VIEW","kind":"solution","state":"satisfied","status":"active","artifact_version":"10bb7a3a7269d262074c2ac7607e0368e634811d"},{"input_id":"SOL-PANEL-SHORTCUT","kind":"solution","state":"satisfied","status":"active","artifact_version":"ea784c1c46f65b17bfeb186637eb9ad432677028"},{"input_id":"TSK-FIRST-LIGHT","kind":"deliverable","state":"satisfied","status":"active","artifact_version":null}]}'
+attested_by: autopilot (claude-opus-5-6)
+text: |-
+  Tier 2 attestation of REQ-LIGHT-ADD.C1. Judged by a fresh agent that did not build it and was asked to refute it.
+  Final-state intent: a user who looks for lights is offered every supported one in range that they have not added, in time, and where they see it.
+  Composition: SOL-FIRST-LIGHT-APP, SOL-PANEL-SHORTCUT and SOL-FOUND-LIGHT-IN-VIEW, closed by TSK-FIRST-LIGHT. This was held open until SOL-FOUND-LIGHT-IN-VIEW was in, because with two lights added the lights found were below the edge of a laptop's screen.
+  Intent fit, with simulated lights and time. Positive: three lights at once, and five of one model one after another, are all offered (AddingTests.supportedLightsAreOfferedInTime, PanelScrollTests.foundLightsAreInView). Each is seen with its name field, Flash and Add, with none or two lights added. Near-miss: other models and similar names, a light out of range and a light already added are not offered; a light that was removed is offered again (RemovingTests.aRemovedLightComesBackAsNew). Boundary: a light heard at 9.999 seconds is offered by 10 seconds, the configured time, and the panel says that nothing was found at 10 seconds and not before (AddingTests.nothingFoundIsSaidAtTheConfiguredTimeAndNotBefore). The judging agent broke the code in eight ways, among them offering late, allowing only two offers and not scrolling; the tests noticed each.
+  Real lights: EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION records that two real lights were offered to the owner, who flashed, named and added them. The code that hears real lights has not changed since, and passes each one on at once.
+  Acknowledged scope boundary: nobody has recorded how many seconds a real light takes to be offered, that a removed real light is offered again, or the scrolling in the menu bar itself. The steps for the owner are in EVD-TSK-FULL-LIGHT-CONTROL-C2-DEMONSTRATION. A light that another application holds cannot be heard, so it is not offered. The time counts from when Bluetooth can be used. With more than about five lights waiting at once, the user scrolls to the rest.
+  Decision: attest. No unstated gap against the criterion's final-state intent.
+links:
+  - target: REQ-LIGHT-ADD.C1
+    type: satisfies
+attributes:
+  attested_criterion_version: 1
