@@ -58,13 +58,16 @@ import Testing
         var now: Int { bench.clock.milliseconds }
         func isOneIn(_ count: Int) -> Bool { Int.random(in: 0..<count, using: &numbers) == 0 }
 
-        /// A light that a call lights, or that is to return now that it has ended, is switched anew.
+        /// A light that a call lights, or that is to return now that it has ended, is switched anew. One that the user has
+        /// taken back from the call is theirs, so the end of the call does not switch it.
         func follow(_ bytes: [UInt8]) {
             guard let notes = try? Settings(bytes: bytes).calls?.notes else { return problems.append("\(now): unreadable") }
             self.notes = Dictionary(uniqueKeysWithValues: notes.map { ($0.light, $0) })
             let old = stands
             stands = Dictionary(uniqueKeysWithValues: notes.map { ($0.light, $0.stand) })
-            for (id, stand) in stands where stand != old[id] && (stand == .lit || stand == .owed) { shown[id]?.since = now }
+            for (id, stand) in stands where stand != old[id] {
+                if stand == .lit || stand == .owed && old[id] != .setAfterStop && old[id] != .leftToUser { shown[id]?.since = now }
+            }
         }
 
         /// At every change of the panel: the words come only when the light was last switched 1.5 seconds ago. A call's switch

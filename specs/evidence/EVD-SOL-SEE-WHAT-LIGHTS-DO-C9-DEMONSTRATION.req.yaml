@@ -1,0 +1,21 @@
+id: EVD-SOL-SEE-WHAT-LIGHTS-DO-C9-DEMONSTRATION
+type: evidence
+title: Measuring waits for the owner's real lights and camera; it is shown with simulated ones only
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-01T23:55:51Z"
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: a50aa96b0a5bd350210923388918691346292ce9
+external_block:
+  clearing_step: 'With the owner present and agreed, on a Mac with two real lights and a real camera: build with scripts/build-app and open the application. Use the lights by hand and make one call first: macOS has not asked for the camera. Open See What Each Light Does and press Start: only now macOS asks; choose Allow. Keep still: the result agrees with where the lights stand, with left and right not swapped, and both lights are back as they were. Measure again and get up during it: refused with a reason, lights back. Measure again and open a call application in the middle, once with the same camera and once with another: the measurement ends, the lights go to the call setting, and after the call they are as before the measurement; note how long it took. Measure right after a call has ended, and wait half a minute after the measurement: it is not ended by the earlier call, and no call lighting comes on by itself. Switch the camera permission off in System Settings: the window says what to do, and lights and calls still work. Measure again and take the power from one light in the middle: refused with a reason; give the power back, and the light returns to how it was. Measure again and remove one light in the middle with Remove…: it stops, the removed light stays as it is, and the other is back as it was; add the light again. Do one measurement with the keyboard alone and VoiceOver on: the buttons, the progress and each light''s result can be reached and are spoken. Record what was run and seen, the Mac, the macOS version and the kind of camera, without any identifier.'
+text: |
+  Not yet tried with real lights or a real camera, so not confirmed. With a simulated room, lights and camera the tests of this work pass: the figures agree with where the simulated lights stand, getting up, a call, a lost light and a removed light end the measurement, and the lights go back however it ends. The camera permission is asked for only on Start. Faces are found in drawn pictures.
+
+  They do not show what macOS and real equipment do: when the permission prompt appears, that left and right are not swapped for the camera in use, how soon macOS reports that another application uses the camera, whether the camera is let go at once, or how well a real face is found and measured in a real room. It has also not been seen that the results can be reached with the keyboard and with VoiceOver when the list is long enough to scroll.
+links:
+  - target: SOL-SEE-WHAT-LIGHTS-DO.C9
+    type: satisfies

@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: Each light in a chosen scene is treated as set by hand
 status: active
-version: 5
+version: 6
 decided_by: delegate of the owner
 text: |
   A scene keeps, for each of its lights, whether it is off, or on with its brightness and its white or colour. Choosing it counts as the user setting each of those lights by hand at that moment.
@@ -13,6 +13,7 @@ text: |
   - A light that is out of reach, or is on with a setting that was never known, is left out of a new scene, and the panel says so before the user saves. In a scene that is replaced, it keeps the part it had.
   - A scene needs at least one light that is on, because switching everything off has its own control.
   - The user names the scene. A name is suggested and used when none is typed. The name of a scene that exists, in capitals or not, replaces that scene, and the control says so before it is used. The scene keeps its place and takes the name as it was now typed. Spaces at the ends of a name do not count. That is the only way to change a scene or its name.
+  - While the lights are measured, and until they have returned from it, a scene also keeps what the panel shows, which is each light as it was before. Saving or deleting a scene changes no light, so neither ends the measurement (DEC-MEASURING-GIVES-WAY).
 
   Choosing:
   - Each light in the scene is switched as it was and takes its values. Values that were kept for a light that is on become the values shown for it. Only the white or the colour that the light gives in the scene is changed; the other one that the application remembers stays (DEC-WHITE-OR-COLOUR). A light that the scene has off keeps the values it is shown with, for when it is next switched on. Lights that are not in the scene stay as they are.
@@ -20,6 +21,7 @@ text: |
   - Every light in reach is told, also when the panel already shows the same, because the light may have been changed at its own controls.
   - A light in the scene that is out of reach takes its part when it comes back, switched on or off as well (DEC-RETURNING-LIGHT). A scene can be chosen while at least one of its lights is in reach.
   - During a call and after it, the lights in the scene are treated like any light the user sets by hand (DEC-LIGHTS-BORROWED-FOR-CALL): a light that the call had lit keeps the scene until the call ends, and then returns. A light that the call had not lit keeps it. So does every light when the scene is chosen after the last camera has stopped, if the call then ends. What the user keeps for calls does not change.
+  - A scene can be chosen while the lights are measured. As with any light that the user sets by hand, this ends the measurement (DEC-MEASURING-GIVES-WAY). The lights in the scene take it at once, without returning first, and the others go back to how they were.
   - No comfort limit applies, as the user has set and saved this light themselves (REQ-LOOK-COMFORT).
   - The panel does not say which scene is in force, as any later change would make that untrue. The lights' own rows show what they give.
 

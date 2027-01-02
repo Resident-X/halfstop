@@ -14,6 +14,8 @@ public enum PanelAction: Hashable, Sendable {
     /// The two answers to the offer to open the application after login.
     case openAfterLogin, declineLoginOffer
     case openLoginItems
+    /// The window that shows what each light does, and its buttons.
+    case openMeasuring, startMeasuring, cancelMeasuring, openCameraPrivacy
     /// Asks whether to remove a light, and the two answers.
     case askToRemove(LightID), keepLight(LightID), remove(LightID)
     /// Opens the naming of a scene, and the two ways to end it.
@@ -237,6 +239,8 @@ public struct PanelState: Equatable, Sendable {
     public var lights: [LightRow] = []
     /// What the lights can confirm, while one of them can be reached.
     public var confirming: String?
+    /// Opens the window for measuring, and says so while the camera runs for it. Nothing while there is no light.
+    public var measure: ButtonState?
     /// Nothing while there is no light.
     public var scenes: ScenesSection?
     public var search: SearchSection?

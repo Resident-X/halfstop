@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: A light that comes back takes what was last chosen for it, and is not switched by its return alone
 status: active
-version: 3
+version: 5
 decided_by: delegate of the owner
 text: |
   The application knows what was last chosen for each light. When a light that was lost is reached again, it takes that choice without the user doing anything. No light is switched on or off by its return alone.
@@ -22,7 +22,7 @@ text: |
   - If automatic lighting has been switched off, the rules for outside a call apply.
   - When the call lights a light with an unconfirmed switch, it notes that switch as how the light was, and the switch ends.
 
-  After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since the call ended, or sets it before the return is done, which leaves it to them (DEC-LIGHTS-BORROWED-FOR-CALL). A switch from during the call ends when that return falls due, also one the light has not confirmed, because after a call every light is as it was before.
+  After a call, a light that is owed its return gets that, and nothing else, unless the user has switched it since the call ended, or sets it before the return is done, which leaves it to them (DEC-LIGHTS-BORROWED-FOR-CALL). One rule covers every light that a call or a measurement has changed and that is not to return to an earlier state any more because the user has switched it: what they chose takes the place of what was noted until the light confirms it, and outlives the application. It does not matter whether the user switches it after the call or the measurement, during the next call before that has lit the light, or between the last camera stopping and the end of the call. Only in the last case does a crash before the call has ended lose the choice, which can happen in those few seconds alone. A switch from during the call ends when that return falls due, also one the light has not confirmed, because after a call every light is as it was before.
 rationale: |
   ## Context
   A light is lost when the computer sleeps, when it is switched off at the light or unplugged, and for a few seconds when the connection drops. The first supported lights say only whether they are on. The application cannot tell a power cut from a hand on the light's own switch, nor whether the light kept its brightness. REQ-LIGHT-RECONNECT asks that the light takes the setting wanted at that moment; this decision says which setting that is.

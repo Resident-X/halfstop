@@ -15,6 +15,8 @@ enum Simulation: String, CaseIterable {
     case declined = "--simulated=declined"
     /// A light is added, and Bluetooth is off.
     case off = "--simulated=off"
+    /// A light is added, and the permission for the camera is declined.
+    case cameraDeclined = "--simulated=camera-declined"
 
     struct UnknownOption: Error { let option: String }
 
@@ -40,7 +42,7 @@ enum Simulation: String, CaseIterable {
 
     private var access: RadioAccess {
         switch self {
-        case .ready: .allowed
+        case .ready, .cameraDeclined: .allowed
         case .notAsked, .reset: .notAsked
         case .declined: .declined
         case .off: .off
@@ -56,8 +58,15 @@ enum Simulation: String, CaseIterable {
         SimulatedCameras([Camera(id: CameraID("simulated"), name: "Simulated camera")])
     }
 
-    @MainActor func radio(_ scheduler: any Scheduler) -> SimulatedRadio {
-        SimulatedRadio(Self.lights(), scheduler: scheduler, access: access, delays: .lifelike)
+    @MainActor func radio(_ scheduler: any Scheduler, _ lights: [SimulatedLight] = lights()) -> SimulatedRadio {
+        SimulatedRadio(lights, scheduler: scheduler, access: access, delays: .lifelike)
+    }
+
+    /// The first light stands to the left of the face, the second to the right and the third behind.
+    @MainActor func pictures(_ scheduler: any Scheduler, _ lights: [SimulatedLight],
+                             _ cameras: SimulatedCameras) -> SimulatedPictures {
+        SimulatedPictures(lights, cameras: cameras, scheduler: scheduler,
+                          access: self == .cameraDeclined ? .declined : .notAsked, asking: 1.5, leaving: 0.1)
     }
 
     @MainActor func login() -> any LoginItem { SimulatedLoginItem() }
@@ -66,7 +75,7 @@ enum Simulation: String, CaseIterable {
         switch self {
         case .ready: SettingsFile(name: "simulated-settings.json", folder: folder)
         case .notAsked: MemoryStore()
-        case .reset, .declined, .off:
+        case .reset, .declined, .off, .cameraDeclined:
             MemoryStore(try? Settings(lights: [ManagedLight(id: LightID("simulated-1"), name: "Light 1")]).bytes())
         }
     }

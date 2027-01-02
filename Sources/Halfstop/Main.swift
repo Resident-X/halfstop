@@ -26,15 +26,18 @@ struct HalfstopApp: App {
     }
 }
 
-/// Hands the library's panel to SwiftUI.
+/// Hands the library's panel, and its window for measuring, to SwiftUI.
 @MainActor @Observable final class PanelModel {
     let controller: LightController
     private(set) var panel: PanelState
+    private(set) var measuring: MeasuringState?
 
     init(_ controller: LightController) {
         self.controller = controller
         panel = controller.panel
+        measuring = controller.measuringWindow
         controller.onChange = { [weak self] in self?.panel = $0 }
+        controller.onMeasuringChange = { [weak self] in self?.measuring = $0 }
     }
 }
 
@@ -47,17 +50,20 @@ struct HalfstopApp: App {
         let scheduler = MainScheduler()
         let simulation = Simulation.fromCommandLine()
         let pretended = simulation.map { _ in Simulation.cameras() }
+        let lights = Simulation.lights(), window = MeasuringWindow()
         isSimulated = simulation != nil
         model = PanelModel(LightController(
-            radio: simulation?.radio(scheduler) ?? BluetoothRadio(),
+            radio: simulation?.radio(scheduler, lights) ?? BluetoothRadio(),
             cameras: pretended ?? CameraWatch(),
+            pictures: pretended.flatMap { simulation?.pictures(scheduler, lights, $0) } ?? CameraPictures(),
             login: simulation?.login() ?? SystemLoginItem(),
             scheduler: scheduler,
             store: simulation?.store() ?? SettingsFile(),
             isSimulated: simulation != nil,
-            openPage: SystemSettings.open,
+            openPage: { $0 == .openMeasuring ? window.show() : SystemSettings.open($0) },
             quit: { NSApplication.shared.terminate(nil) },
             pretendCall: pretended.map { cameras in { cameras.use(!cameras.list[0].isInUse) } }))
+        window.model = model
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {

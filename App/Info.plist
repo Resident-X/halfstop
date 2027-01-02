@@ -24,5 +24,7 @@
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Halfstop finds your lights and controls them over Bluetooth.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Halfstop measures what each of your lights does to your face. It never saves, shows or sends a picture.</string>
 </dict>
 </plist>

@@ -49,6 +49,7 @@
 
     private let radio: any Radio
     private let cameras: any Cameras
+    private let pictures: any Pictures
     private let loginItem: any LoginItem
     private let scheduler: any Scheduler
     private let store: any SettingsStore
@@ -60,6 +61,9 @@
     /// Called with each new state of the panel.
     public var onChange: ((PanelState) -> Void)?
     public private(set) var panel: PanelState
+    /// The window for measuring, or nothing while it is closed.
+    public var onMeasuringChange: ((MeasuringState?) -> Void)?
+    public private(set) var measuringWindow: MeasuringState?
     /// Whether macOS has accepted the keyboard shortcut. The panel names it only then.
     public var hasShortcut = false { didSet { publish() } }
 
@@ -81,6 +85,13 @@
     private var holding: (any Cancellable)?
     private var nextReading: (any Cancellable)?
 
+    private lazy var measuring = makeMeasuring()
+    /// Lights that a measurement has noted and that are not as they were yet. The panel shows them as noted.
+    private var measured: Set<LightID> = []
+    /// Lights that were reached during a measurement and have to wait for its end.
+    private var reached: Set<LightID> = []
+    private var mustGiveBack = false
+
     /// As the system said last.
     private var login = LoginStatus.off
     /// What the system refused last: switching opening after login on, or off.
@@ -99,13 +110,14 @@
     private var waits: [Wait] = []
     public private(set) var isQuitting = false
 
-    /// `openPage` opens the page of System Settings for an action that names one. `quit` asks the application to quit.
+    /// `openPage` opens the page of System Settings, or the window, that an action names. `quit` asks the application to quit.
     /// `pretendCall` starts or ends the call of a simulated run.
-    public init(radio: any Radio, cameras: any Cameras, login: any LoginItem, scheduler: any Scheduler,
+    public init(radio: any Radio, cameras: any Cameras, pictures: any Pictures, login: any LoginItem, scheduler: any Scheduler,
                 store: any SettingsStore, isSimulated: Bool = false, openPage: @escaping (PanelAction) -> Void = { _ in },
                 quit: @escaping () -> Void = {}, pretendCall: (() -> Void)? = nil) {
         self.radio = radio
         self.cameras = cameras
+        self.pictures = pictures
         loginItem = login
         self.scheduler = scheduler
         self.store = store
@@ -173,6 +185,7 @@
 
     private func leaveLights(within seconds: Double, _ done: @escaping () -> Void) {
         calls.mayStart = false
+        if isQuitting { measuring.close() } else { measuring.sleep() }
         takeHeldAsSet()
         endUse()
         endCall()
@@ -226,7 +239,7 @@
             settleSearch()
         case .askForBluetooth:
             openRadio(userAgreed: true)
-        case .openBluetoothPrivacy, .openBluetoothSettings, .openLoginItems:
+        case .openBluetoothPrivacy, .openBluetoothSettings, .openLoginItems, .openCameraPrivacy:
             openPage(action)
         case .flash(let id):
             flash(id)
@@ -248,6 +261,14 @@
         case .declineLoginOffer:
             hasAnsweredLoginOffer = true
             save()
+        case .openMeasuring:
+            measuring.open()
+            publish()  // the window takes its name from what is shown, so that comes first
+            openPage(action)
+        case .startMeasuring:
+            measuring.start()
+        case .cancelMeasuring:
+            measuring.stop(nil)
         case .askToRemove(let id):
             if lights.contains(where: { $0.id == id }) { question = .removing(id) }
         case .keepLight(let id):
@@ -273,6 +294,17 @@
             quit()
         }
         held = nil  // what the user does themselves shows at once
+        publish()
+    }
+
+    /// The camera to measure with.
+    public func measure(with camera: CameraID) {
+        measuring.choose(camera)
+        publish()
+    }
+
+    public func measuringWindowClosed() {
+        measuring.close()
         publish()
     }
 
@@ -303,7 +335,7 @@
         let wasRunning = calls.isRunning
         updateCalls { $0.setAutomatic(isOn) }
         readCameras()
-        if wasRunning { for light in lights { serve(light.id) } }
+        if wasRunning { serveAll() }
         publish()
     }
 
@@ -478,7 +510,8 @@
         if !lights.isEmpty { see(cameras.read()) }
     }
 
-    private func see(_ now: [Camera]) {
+    private func see(_ all: [Camera]) {
+        let now = measuring.withoutOwnUse(all, isSelected: calls.isSelected)
         connected = now
         listed = isPanelOpen
             ? listed.map { old in now.first { $0.id == old.id } ?? old }
@@ -490,7 +523,7 @@
             holding?.cancel()
             holding = calls.isHolding ? scheduler.after(Limits.hold) { [weak self] in self?.holdPassed() } : nil
         }
-        if calls.isRunning, !wasRunning { for light in lights { serve(light.id) } }
+        if calls.isRunning, !wasRunning { serveAll() }
     }
 
     /// The cameras are read once more, so that one that is back at this very moment keeps the call going.
@@ -510,9 +543,15 @@
                 if let setting = note.before?.setting { lights[index].setting = setting }
                 links[note.light]?.forgetSwitch()  // the light returns to what it was, whatever was asked during the call
             }
-            calls.end()
+            calls.end { switchedTo($0) }
         }
-        for light in lights { serve(light.id) }
+        serveAll()
+    }
+
+    private func serveAll() {
+        let reached = reached
+        (self.reached, mustGiveBack) = ([], false)
+        for light in lights { serve(light.id, hasAnswered: reached.contains(light.id)) }
     }
 
     /// The only place that says what a light is due without the user touching it now: a call's setting or its return,
@@ -520,11 +559,15 @@
     /// reached; `LightLink.ready` leads here again when it is. What a call was due before and is not done yet ends here.
     private func serve(_ id: LightID, hasAnswered: Bool = false) {
         guard let link = links[id] else { return }
+        guard !measuring.hasLights else {
+            reached.insert(id)
+            return
+        }
         link.dropOrder()
         guard link.isReachable, !link.isFlashing else { return }
         let isBack = hasAnswered && link.powerToRestore != nil
         var takesShown = isBack
-        if let note = calls.note(id), isDue(note) {
+        if let note = calls.note(id), isDue(note, link) {
             if isHeld(id) {
                 takesShown = takesShown || note.isOwedReturn
                 updateCalls { $0.setByHand(id) }
@@ -534,7 +577,10 @@
                     before.setting = setting(id)
                 }
                 link.forgetPowerToRestore()
-                return link.take(before, for: .endOfCall, done: { [weak self] in self?.updateCalls { $0.returned(id) } })
+                return link.take(before, for: .endOfCall, done: { [weak self] in
+                    if before.isOn, self?.measured.contains(id) == true { self?.takeShown(id) }  // as in `set(_:toMeasure:)`
+                    self?.updateCalls { $0.returned(id) }
+                })
             } else if note.stand == .waiting, !hasAnswered {
                 return link.askFirst { [weak self] in self?.serve(id, hasAnswered: true) }
             } else {
@@ -553,10 +599,15 @@
         links[id]?.carryOutSwitch(restoring: calls.isLighting && calls.isSetByHand(id))
     }
 
-    private func isDue(_ note: CallNote) -> Bool {
+    /// What the user has chosen for a light with a switch that it has not confirmed.
+    private func switchedTo(_ id: LightID) -> LightState? {
+        links[id]?.unconfirmedSwitch.map { LightState(isOn: $0, setting: setting(id)) }
+    }
+
+    private func isDue(_ note: CallNote, _ link: LightLink) -> Bool {
         switch note.stand {
         case .waiting, .lit: calls.isLighting
-        case .owed: true
+        case .owed: link.unconfirmedSwitch == nil  // otherwise the switch brings it there
         case .setDuringCall, .setAfterStop, .leftToUser: false
         }
     }
@@ -591,8 +642,13 @@
     /// The only place that hands a light over to the user, whichever control they use. A light that is found while a
     /// control for it is held is handed over by `serve`, which first sees whether it needs switching.
     private func setByHand(_ id: LightID, switching on: Bool? = nil) {
+        measuring.stop(.setByHand)
+        let asked = links[id]?.unconfirmedSwitch
+        // What the panel shows, and not what the measurement made of it. A switch under way is not begun anew.
+        let on = on ?? (asked == nil ? asMeasured(id)?.isOn : nil)
         links[id]?.dropOrder()
-        updateCalls { $0.setByHand(id) }
+        let chosen = (on ?? asked).map { LightState(isOn: $0, setting: setting(id)) }
+        updateCalls { $0.setByHand(id, chosen: chosen) }
         if let on { links[id]?.switchPower(on) } else { carryOutSwitch(id) }
     }
 
@@ -611,7 +667,8 @@
 
     /// A control that is held holds the lights that a change to it would act on.
     private func isHeld(_ id: LightID) -> Bool {
-        drags.keys.contains { targets(of: $0).contains { $0.id == id } }
+        // A measured light is not as it is shown, so it returns even then. Moving the control makes it the user's.
+        asMeasured(id) == nil && drags.keys.contains { targets(of: $0).contains { $0.id == id } }
     }
 
     /// The light as the panel shows it, or as it is about to return. At 0% it is off, so that a call does not switch
@@ -622,7 +679,7 @@
     private func stateToKeep(_ light: ManagedLight, forScene: Bool = false) -> LightState? {
         guard let link = links[light.id], link.isReachable else { return nil }
         let isOn = switch calls.note(light.id)?.stand {
-        case .waiting where forScene && !calls.isLighting: link.isOn
+        case .waiting where forScene && !calls.isLighting: isShownOn(light.id)
         case .owed, .waiting: calls.note(light.id)?.before?.isOn ?? link.isOn
         case .lit, .setDuringCall, .setAfterStop, .leftToUser, nil: link.isOn
         }
@@ -707,7 +764,8 @@
 
     /// Reads the cameras again at the interval, for as long as a call could start or end.
     private func settleReading() {
-        let isWanted = !lights.isEmpty && calls.mayStart && (calls.kept.isAutomatic || calls.isRunning)
+        let isWanted = !lights.isEmpty && calls.mayStart
+            && (calls.kept.isAutomatic || calls.isRunning || measuring.isOpen)
         if cameras.isWatched != isWanted { cameras.isWatched = isWanted }
         if !isWanted {
             nextReading?.cancel(); nextReading = nil
@@ -718,6 +776,71 @@
                 self?.publish()
             }
         }
+    }
+
+    // MARK: Measuring what each light does
+
+    private func makeMeasuring() -> Measuring {
+        Measuring(
+            pictures: pictures, scheduler: scheduler,
+            situation: { [unowned self] in
+                Measuring.Situation(
+                    lights: lights.map {
+                        .init(id: $0.id, name: $0.name, isReachable: links[$0.id]?.isReachable == true,
+                              hasSetting: $0.setting != nil)
+                    },
+                    cameras: connected, isSelected: calls.isSelected, isInCall: calls.isRunning,
+                    isHolding: calls.isHolding, isAwake: calls.mayStart)
+            },
+            readCameras: { [weak self] in self?.readCameras() },
+            stopFlashes: { [weak self] in self?.links.values.forEach { $0.putBack() } },
+            borrow: { [weak self] in self?.borrow($0) },
+            set: { [weak self] in self?.set($0, toMeasure: $1, done: $2) },
+            giveBack: { [weak self] in self?.mustGiveBack = true },
+            changed: { [weak self] in self?.publish() })
+    }
+
+    /// Notes how the lights are, as before a call, so that they return in the same way, whatever happens. A light with no
+    /// setting has nothing to return to, and takes the default for its own.
+    private func borrow(_ ids: [LightID]) {
+        for index in lights.indices where ids.contains(lights[index].id) {
+            lights[index].setting = lights[index].setting ?? LightSetting()
+        }
+        updateCalls { calls in
+            for light in lights where ids.contains(light.id) {
+                calls.borrow(light.id, before: LightState(isOn: links[light.id]?.isOn == true, setting: light.setting))
+            }
+        }
+        for id in ids { links[id]?.forgetSwitch() }  // it is noted now
+        measured.formUnion(ids)
+    }
+
+    /// The light confirms only whether it is on, so its level is sent once more, in case it was lost.
+    private func set(_ id: LightID, toMeasure level: Double, done: @escaping () -> Void) {
+        let setting = LightSetting(brightness: Double(Limits.measuringBrightness) * level)
+        links[id]?.take(LightState(isOn: level > 0, setting: setting), for: .measurement, done: { [weak self] in
+            if level > 0 { self?.links[id]?.take(setting.output) }
+            done()
+        })
+    }
+
+    /// How a light was that a measurement has changed, until it is so again, is lit for a call or is the user's.
+    private func asMeasured(_ id: LightID) -> LightState? {
+        guard measured.contains(id), let note = calls.note(id) else { return nil }
+        return switch note.stand {
+        case .owed, .waiting: note.before
+        case .lit, .setDuringCall, .setAfterStop, .leftToUser: nil
+        }
+    }
+
+    private func isShownOn(_ id: LightID) -> Bool { asMeasured(id)?.isOn ?? (links[id]?.isOn == true) }
+
+    /// Ends a measurement that has lost a light, and lets the lights return once it is over. Only here, as what ended it
+    /// may still be going through the lights.
+    private func settleMeasuring() {
+        measuring.check()
+        if mustGiveBack { serveAll() }
+        measured = measured.filter { asMeasured($0) != nil }
     }
 
     // MARK: After login
@@ -740,6 +863,7 @@
 
     private func flash(_ id: LightID) {
         guard let index = offers.firstIndex(where: { $0.id == id }), radio.access == .ready else { return }
+        measuring.stop(.anotherLight)
         offers[index].couldNotRead = false
         forgetNotPutBack(id)
         link(id).startFlash()
@@ -748,6 +872,7 @@
     private func add(_ id: LightID) {
         guard let index = offers.firstIndex(where: { $0.id == id }) else { return }
         let offer = offers.remove(at: index)
+        measuring.stop(.anotherLight)
         see(cameras.read())  // a call that has just started is for the other lights
         updateCalls { $0.added(id, connected) }
         lights.append(ManagedLight(id: id, name: offer.name))
@@ -767,6 +892,7 @@
     private func remove(_ id: LightID) {
         question = nil
         guard let index = lights.firstIndex(where: { $0.id == id }) else { return }
+        measuring.forget(id)
         drags = drags.filter { $0.key.target != .light(id) }
         for (control, drag) in drags where drag.lights.contains(id) {
             drags[control]?.lights.remove(id)
@@ -867,6 +993,7 @@
                              changed: { [weak self] in self?.publish() },
                              trouble: { [weak self] in self?.report($0, for: id) },
                              ready: { [weak self] in self?.serve(id, hasAnswered: true) },
+                             switched: { [weak self] in self?.updateCalls { $0.switched(id) } },
                              shown: { [weak self] in self?.shown(id) },
                              isWatched: { [weak self] in self?.isPanelOpen == true })
         links[id] = link
@@ -925,6 +1052,7 @@
 
     private func publish() {
         links = links.filter { !$0.value.isIdle }
+        settleMeasuring()
         for link in links.values { link.settleConfirming() }
         settleReading()
         for (control, drag) in drags {
@@ -938,6 +1066,11 @@
         if now != panel {
             panel = now
             onChange?(now)
+        }
+        let window = measuring.describe()
+        if window != measuringWindow {
+            measuringWindow = window
+            onMeasuringChange?(window)
         }
         if !waits.isEmpty, isQuiet { finishWaiting() }
     }
@@ -954,6 +1087,8 @@
         panel.all = lights.count > 1 ? allRow() : nil
         panel.lights = lights.map(row)
         panel.confirming = held.map(\.confirming) ?? (reachable(.all).isEmpty ? nil : Texts.confirmOnlyOnAndOff)
+        panel.measure = lights.isEmpty && !measuring.isCameraOn ? nil
+            : ButtonState(measuring.isCameraOn ? Texts.measuringNow : Texts.measure, .openMeasuring)
         panel.scenes = lights.isEmpty ? nil : scenesSection()
         let canSearch = switch radio.access {
         case .allowed, .starting, .ready: true
@@ -1141,7 +1276,7 @@
             else if radio.access != .ready { Texts.waitingForBluetooth }
             else if link?.isNotFound == true { Texts.notFound }
             else { Texts.lookingForLight }
-        return row(.light(light.id), name: light.name, of: [light], status: status, isOn: link?.isOn == true,
+        return row(.light(light.id), name: light.name, of: [light], status: status, isOn: isShownOn(light.id),
                    isEnabled: isReachable)
     }
 
@@ -1149,7 +1284,7 @@
     private func allRow() -> LightRow {
         let reachable = reachable(.all)
         return row(.all, name: Texts.allLights, of: reachable.isEmpty ? lights : reachable, status: nil,
-                   isOn: reachable.contains { links[$0.id]?.isOn == true }, isEnabled: !reachable.isEmpty)
+                   isOn: reachable.contains { isShownOn($0.id) }, isEnabled: !reachable.isEmpty)
     }
 
     private func row(_ target: ControlTarget, name: String, of lights: [ManagedLight], status: String?, isOn: Bool,

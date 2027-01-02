@@ -803,6 +803,57 @@ import Testing
         #expect(bench.bytes(to: light) == [Wire.question])
     }
 
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-RETURNING-LIGHT: switching all lights off counts for a light that is away when a call ends,
+    // also if the application ends before the light is back.
+    @Test func allOffCoversALightOwedItsReturnAlsoAfterACrash() throws {
+        let (first, away, other) = try pair()
+        first.cameras.use()
+        first.wait(1000)
+        first.radio.move(away, inRange: false)
+        first.cameras.use(false)
+        first.wait(12_000)
+        first.app.setSwitch(.all, on: false)
+        first.wait(1000)
+        #expect(away.isOn)
+        let bench = try reopen(first, [away, other], [.builtIn])
+        bench.wait(2000)
+        #expect(bench.commands(to: away) == [Wire.off])
+    }
+
+    // REQ-CALL-LIGHTS-RETURN.C5, DEC-LIGHTS-BORROWED-FOR-CALL: so does switching them off after the camera has stopped and
+    // before the call has ended, for a light that is lost meanwhile. One that has confirmed it is owed nothing.
+    @Test(arguments: [true, false]) func allOffJustAfterTheCameraCountsAlsoAfterQuitting(isAway: Bool) throws {
+        let (first, light, other) = try pair()
+        first.cameras.use()
+        first.wait(1000)
+        if isAway { first.radio.move(light, inRange: false) }
+        first.cameras.use(false)
+        first.wait(1000)
+        first.app.setSwitch(.all, on: false)
+        first.wait(1000)
+        #expect(light.isOn == isAway)
+        first.app.prepareToQuit {}
+        first.wait(3000)
+        let notes = try Settings(bytes: #require(first.store.bytes)).calls?.notes
+        #expect(notes?.map(\.light) == (isAway ? [light.id] : []))
+        let bench = try reopen(first, [light, other], [.builtIn])
+        bench.wait(2000)
+        #expect(bench.commands(to: light) == (isAway ? [Wire.off] : []))
+    }
+
+    // DEC-LIGHTS-BORROWED-FOR-CALL: a light that the user has switched before the call could light it is owed nothing by it.
+    @Test func aSwitchBeforeItIsLitLeavesNothingOwed() throws {
+        let (bench, light, _) = try pair()
+        bench.radio.move(light, inRange: false)
+        bench.wait(1000)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setSwitch(.all, on: false)
+        bench.cameras.use(false)
+        bench.wait(11_000)
+        #expect(try Settings(bytes: #require(bench.store.bytes)).calls?.notes == [])
+    }
+
     enum Ending: CaseIterable { case holdPasses, sleep, quit }
 
     // REQ-CALL-LIGHTS-RETURN.C1, .C5: the control for all lights, held when a call ends, or when the computer sleeps or the
@@ -1334,7 +1385,8 @@ import Testing
     @Test func aPretendedCall() throws {
         let light = SimulatedLight("1"), clock = SimulatedClock(), cameras = SimulatedCameras([.builtIn])
         let app = LightController(
-            radio: SimulatedRadio([light], scheduler: clock), cameras: cameras, login: SimulatedLoginItem(), scheduler: clock,
+            radio: SimulatedRadio([light], scheduler: clock), cameras: cameras,
+            pictures: SimulatedPictures([light], cameras: cameras, scheduler: clock), login: SimulatedLoginItem(), scheduler: clock,
             store: MemoryStore(try Settings(lights: [ManagedLight(id: light.id, name: "A")]).bytes()), isSimulated: true,
             pretendCall: { cameras.use(!cameras.list[0].isInUse) })
         #expect(app.panel.calls?.pretendCall?.title == Texts.startPretendCall)

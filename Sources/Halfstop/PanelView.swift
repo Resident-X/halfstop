@@ -4,8 +4,7 @@ import SwiftUI
 /// Draws the panel. What it shows and says comes from the library.
 struct PanelView: View {
     let model: PanelModel
-    /// Many lights scroll instead of running off the screen.
-    var tallest: CGFloat = max(200, (NSScreen.main?.visibleFrame.height ?? 800) - 80)
+    var tallest = PanelView.tallest(leaving: 80)
     @State private var contentHeight: CGFloat = 0
     /// The button that has the keyboard, where a question has put it. For the field of a name it is the one that saves it.
     @FocusState private var focus: PanelAction?
@@ -35,6 +34,9 @@ struct PanelView: View {
         .onChange(of: Asking(panel)) { focus = $1.focus(after: $0) ?? focus }
     }
 
+    /// Many lights scroll instead of running off the screen.
+    static func tallest(leaving rest: CGFloat) -> CGFloat { max(200, (NSScreen.main?.visibleFrame.height ?? 800) - rest) }
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let note = panel.simulationNote { QuietText(note) }
@@ -51,6 +53,7 @@ struct PanelView: View {
             }
             ForEach(panel.lights) { LightView(row: $0, controller: controller, focus: $focus) }
             if let confirming = panel.confirming { QuietText(confirming) }
+            if let measure = panel.measure { PanelButton(measure, controller) }
             if let scenes = panel.scenes {
                 Divider()
                 ScenesView(scenes: scenes, controller: controller, focus: $focus)

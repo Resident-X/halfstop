@@ -14,21 +14,28 @@ access_of() {
 /g' | sed -n 's|</key>| |p' | sed 's|</dict></plist>||' | sort
 }
 
-# DEC-SANDBOX: the application runs in the sandbox, and may use Bluetooth and see the cameras. It has no text with which
-# macOS could ask for the camera permission, so it can never be given a picture.
+# DEC-SANDBOX, OBL-LEAST-ACCESS: the application runs in the sandbox, may use Bluetooth and cameras, and has no access to
+# the network. macOS can say what the camera is used for when it asks for the permission.
 access_is_bluetooth_and_cameras_only() {
   expected='com.apple.security.app-sandbox <true/>
 com.apple.security.device.bluetooth <true/>
 com.apple.security.device.camera <true/>'
   [ "$(access_of "$1")" = "$expected" ] || fail "the application may use something else than Bluetooth and cameras, or not both: $(access_of "$1")"
-  plutil -extract NSCameraUsageDescription raw "$1/Contents/Info.plist" >/dev/null 2>&1 && fail "the application can ask for the camera permission"
+  plutil -extract NSCameraUsageDescription raw "$1/Contents/Info.plist" >/dev/null 2>&1 || fail "the application cannot say what it uses the camera for"
 }
 
-# OBL-LEAST-ACCESS: what macOS offers for starting a camera or receiving its pictures is not used by the program.
-no_camera_is_started() {
-  used="$(nm -u "$1/Contents/MacOS/Halfstop")" || { fail "the program cannot be read"; return; }
-  echo "$used" | grep -q CMIOObjectGetPropertyData || fail "the program does not look for cameras, so this check proves nothing"
-  found="$(echo "$used" | grep -E 'AVCapture|CMIODeviceStartStream|CMIOStreamCopyBufferQueue')" && fail "the program can start a camera: $found"
+# OBL-CAMERA-PRIVACY, DEC-NO-CAMERA-CONTROL-NEEDED: the program names nothing of what macOS offers for taking a photo,
+# recording video or sound, writing a picture or video file, adding to the photo library, or changing a setting of the
+# camera. This is the whole list. What it cannot see is a name put together while the program runs, or a picture written
+# as an ordinary file.
+pictures_are_only_read() {
+  used="$(nm -u "$1/Contents/MacOS/Halfstop")" && names="$(otool -v -s __TEXT __objc_methname "$1/Contents/MacOS/Halfstop")" ||
+    { fail "the program cannot be read"; return; }
+  echo "$used" | grep -q 'AVCaptureVideoDataOutput$' || fail "the program does not read the camera as expected, so this check proves nothing"
+  echo "$names" | grep -q 'setVideoSettings:' || fail "the program does not set up the camera as expected, so this check proves nothing"
+  found="$(echo "$used" | grep -E 'AVCapture(Photo|StillImage|File|MovieFile|AudioFile)Output|AVAssetWriter|CGImageDestination|VTCompressionSession|_PH[A-Z]|CMIODeviceStartStream|CMIOStreamCopyBufferQueue')" &&
+    fail "the program can keep a picture, or read it in another way: $found"
+  found="$(echo "$names" | grep -E '(lockForConfiguration|setSessionPreset|setActiveFormat):')" && fail "the program can change a setting of the camera: $found"
 }
 
 # DEC-OPEN-AFTER-LOGIN: the program tells macOS not to open it again after login by itself.
@@ -95,7 +102,7 @@ if [ "${1:-}" = signing ]; then
   [ "$before" = "$(security list-keychains; security default-keychain 2>&1)" ] || fail "the user's keychain settings changed"
 else
   access_is_bluetooth_and_cameras_only "${1:?which application?}"
-  no_camera_is_started "$1"
+  pictures_are_only_read "$1"
   macos_is_told_not_to_open_it_again "$1"
 fi
 exit $failed
