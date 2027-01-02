@@ -14,13 +14,19 @@ struct PanelView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                content
-                    .padding(14)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    content
+                        .padding(14)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: min(contentHeight, tallest))
+                .onChange(of: lightsWhileAdding) {
+                    guard let now = $1, now > $0 ?? -1 else { return }
+                    scroll.scrollTo(Self.search, anchor: .top)
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(contentHeight, tallest))
             Divider()
             HStack {
                 PanelButton(panel.addButton, controller).focused($focus, equals: panel.addButton.action)
@@ -36,6 +42,14 @@ struct PanelView: View {
             // Once it is drawn. Set at once, the field would not get the keyboard after a name was typed and dropped.
             DispatchQueue.main.async { focus = next }
         }
+    }
+
+    private static let search = "search"
+
+    /// How many lights there are, from the moment the user begins to add some. When that begins, or the number rises, the
+    /// search is brought into view. A search that Bluetooth interrupts has not ended, so its return moves nothing.
+    private var lightsWhileAdding: Int? {
+        panel.search != nil || !panel.addButton.isEnabled ? panel.lights.count : nil
     }
 
     /// Many lights scroll instead of running off the screen.
@@ -64,7 +78,7 @@ struct PanelView: View {
             }
             if let search = panel.search {
                 if !panel.lights.isEmpty { Divider() }
-                SearchView(search: search, controller: controller)
+                SearchView(search: search, controller: controller).id(Self.search)
             }
             if let calls = panel.calls {
                 Divider()
