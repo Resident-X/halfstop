@@ -6,22 +6,24 @@ import Testing
 
 /// What the user sees of the panel while adding lights, without scrolling. One at a time, as each has a window.
 @MainActor @Suite(.serialized) struct PanelScrollTests {
-    /// What the panel leaves for the part that scrolls on a screen with 725 points of usable height, and a small one.
-    private nonisolated static let laptop: CGFloat = 725 - 80, small: CGFloat = 300
+    /// What the panel leaves for the part that scrolls on a screen with 725 points of usable height, on a small one,
+    /// and at the least.
+    private nonisolated static let laptop: CGFloat = 725 - 80, small: CGFloat = 300, lowest: CGFloat = 200
 
     // REQ-LIGHT-ADD.C1: each light that is found is seen with its name, Flash and Add, until the last one is added. That
-    // holds for another light, and for the first ones, which make the panel outgrow the screen as they are added.
+    // holds for another light, and for the first ones, which make the panel outgrow the screen as they are added. There is
+    // room for about five at once.
     @Test(arguments: [2, 0], [laptop, small])
     func foundLightsAreInView(added: Int, height: CGFloat) async throws {
         let panel = try await DrawnPanel(added: added, height: height)
         try await panel.after { $0.app.perform(.addLight) }
         #expect(panel.isInView(Texts.looking))
-        for count in 1...3 {
+        for count in 1...5 {
             try await panel.findNext()
             #expect(panel.offers.count == count)
             #expect(panel.offers.joined().allSatisfy(panel.isInView))
         }
-        for left in [2, 1, 0] {
+        for left in (0...4).reversed() {
             try await panel.after { $0.app.perform(.add($0.offers[0].id)) }
             #expect(panel.offers.count == left)
             #expect(panel.offers.joined().allSatisfy(panel.isInView))
@@ -43,48 +45,89 @@ import Testing
         }
     }
 
-    // REQ-LIGHT-ADD.C1: a user who looks at something else is left there when a light is found, and when the panel opens
-    // again.
-    @Test func thePanelStaysWhereTheUserScrolled() async throws {
+    // REQ-LIGHT-ADD.C1: a user who has scrolled elsewhere, or to the end, is left there when a light is found: only what is
+    // below the search moves down, to make room. Opening the panel again does not scroll it either.
+    @Test(arguments: [100, .infinity]) func aFoundLightDoesNotScroll(from height: CGFloat) async throws {
         let panel = try await DrawnPanel(added: 2, height: Self.laptop)
         try await panel.after { $0.app.perform(.addLight) }
         try await panel.findNext()
-        try await panel.scroll(to: 100)
-        let before = panel.inView
-        #expect(!panel.offers[0].contains(where: panel.isInView))
+        try await panel.scroll(to: height)
+        let before = panel.places, offer = try #require(before[panel.offers[0][0]])
+        let above = before.filter { $0.value.maxY <= offer.maxY }
+        #expect(above[Texts.allLights] != nil)
         try await panel.findNext()
-        #expect(panel.inView == before)
+        #expect(panel.places.filter { above[$0.key] != nil } == above)
+        for below in [Texts.automatic, Texts.opensAfterLogin] {
+            #expect(try #require(panel.places[below]).minY > #require(before[below]).minY)
+        }
+        let found = panel.places
         try await panel.after { $0.app.panelClosed() }
         try await panel.after { $0.app.panelOpened() }
-        #expect(panel.inView == before)
+        #expect(panel.places == found)
     }
 
-    // REQ-LIGHT-ADD.C1: nor does it move when Bluetooth is back, which lets a search that had begun go on by itself.
-    @Test(arguments: [true, false]) func thePanelStaysWhenBluetoothIsBack(isAdding: Bool) async throws {
+    // REQ-LIGHT-ADD.C1: opened again, the panel no longer says that no new light was found. A user who was at its end is at
+    // its new end, and not at the search. Only in the lowest panel there is are these two places apart.
+    @Test(arguments: [laptop, lowest]) func aShorterPanelShowsItsEndWhenItOpensAgain(height: CGFloat) async throws {
+        let panel = try await DrawnPanel(added: 2, height: height)
+        try await panel.after { $0.app.perform(.addLight) }
+        try await panel.after { $0.wait(Int(Limits.finding * 1000)) }
+        #expect(panel.places[Texts.nothingFound] != nil)
+        try await panel.scroll(to: .infinity)
+        let last = Texts.opensAfterLogin, before = panel.places[last], longer = panel.height
+        #expect(panel.isInView(last))
+        try await panel.after { $0.app.panelClosed() }
+        try await panel.after { $0.app.panelOpened() }
+        #expect(panel.height < longer)
+        #expect(panel.places[last] == before)
+    }
+
+    // REQ-LIGHT-ADD.C1: nor does Bluetooth scroll the panel when it is back, which lets a search that had begun go on by
+    // itself.
+    @Test(arguments: [true, false]) func theReturnOfBluetoothDoesNotScroll(isAdding: Bool) async throws {
         let panel = try await DrawnPanel(added: 2, height: Self.laptop)
         if isAdding { try await panel.after { $0.app.perform(.addLight) } }
         try await panel.scroll(to: 100)
-        let before = panel.inView
+        let before = panel.places
         try await panel.after { $0.radio.change(to: .off) }
         #expect(panel.places[Texts.looking] == nil)
         try await panel.after { $0.radio.change(to: .ready) }
         #expect((panel.places[Texts.looking] != nil) == isAdding)
-        #expect(panel.inView == before)
+        #expect(panel.places == before)
     }
 
-    // REQ-LIGHT-ADD.C1: a panel that fits the screen stays as it is.
-    @Test func aPanelThatFitsDoesNotMove() async throws {
-        let panel = try await DrawnPanel(added: 2, height: 2000)
-        let top = Texts.allLights, before = panel.places[top]
-        #expect(panel.isInView(top))
+    // REQ-LIGHT-ADD.C1: nor does a light that the user removes while the search goes on.
+    @Test func aRemovedLightDoesNotScroll() async throws {
+        let panel = try await DrawnPanel(added: 3, height: Self.small)
         try await panel.after { $0.app.perform(.addLight) }
-        #expect(panel.places[top] == before)
-        for _ in 1...3 {
-            try await panel.findNext()
-            #expect(panel.places[top] == before)
+        let lights = panel.bench.panel.lights, ask = try #require(lights[2].remove)
+        try await panel.after { $0.app.perform(ask.action) }
+        let question = try #require(panel.bench.panel.lights[2].removal)
+        try await panel.scroll(to: 100)
+        let first = lights[0].brightness.spokenName, before = panel.places[first]
+        #expect(panel.isInView(first))
+        try await panel.after { $0.app.perform(question.remove.action) }
+        #expect(panel.places[lights[2].power.spokenName] == nil)
+        #expect(panel.places[first] == before)
+    }
+
+    // REQ-LIGHT-ADD.C1: a panel is not scrolled while all that it shows just fits. One point less, and it is, by that point.
+    @Test func aPanelThatFitsIsNotScrolled() async throws {
+        func addLights(height: CGFloat) async throws -> [(height: CGFloat, scrolled: CGFloat)] {
+            let panel = try await DrawnPanel(added: 2, height: height)
+            var seen: [(height: CGFloat, scrolled: CGFloat)] = []
+            func see(_ step: () async throws -> Void) async throws {
+                try await step()
+                seen.append((panel.height, panel.scrolled))
+            }
+            try await see { try await panel.after { $0.app.perform(.addLight) } }
+            for _ in 1...2 { try await see(panel.findNext) }
+            for _ in 1...2 { try await see { try await panel.after { $0.app.perform(.add($0.offers[0].id)) } } }
+            return seen
         }
-        try await panel.after { $0.app.perform(.add($0.offers[0].id)) }
-        #expect(panel.places[top] == before)
+        let all = try #require(try await addLights(height: .infinity).map(\.height).max())
+        #expect(try await addLights(height: all).allSatisfy { $0.scrolled == 0 })
+        #expect(try await addLights(height: all - 1).map(\.scrolled) == [0, 0, 0, 0, 1])
     }
 }
 
@@ -98,9 +141,9 @@ import Testing
     private let view: NSHostingView<PanelView>
     private let window: NSWindow
 
-    /// Three more lights than those added can be found.
+    /// Five more lights than those added can be found.
     init(added: Int, height: CGFloat) async throws {
-        let lights = (1...added + 3).map { SimulatedLight("\($0)", isInRange: $0 <= added) }
+        let lights = (1...added + 5).map { SimulatedLight("\($0)", isInRange: $0 <= added) }
         let managed = lights.prefix(added).map { ManagedLight(id: $0.id, name: "Lamp \($0.id.value)") }
         bench = try Bench(lights, added: managed)
         waiting = Array(lights.dropFirst(added))
@@ -117,7 +160,9 @@ import Testing
 
     /// The name field, Flash and Add of each light that is offered.
     var offers: [[String]] { bench.offers.map { [$0.spokenFieldName, $0.flash.spokenName, $0.add.spokenName] } }
-    var inView: [String: CGRect] { places.filter { isInView($0.key) } }
+    /// How high all that the panel shows is, and how far it is scrolled.
+    var height: CGFloat { scroller.documentView?.frame.height ?? 0 }
+    var scrolled: CGFloat { scroller.contentView.bounds.minY }
     /// The name in the field that has the keyboard.
     var typed: String? { (window.firstResponder as? NSTextView)?.string }
 
@@ -130,8 +175,11 @@ import Testing
         try await after { $0.radio.move(light, inRange: true) }
     }
 
-    func scroll(to height: CGFloat) async throws {
-        try await after { _ in scroller.documentView?.scroll(NSPoint(x: 0, y: height)) }
+    /// Scrolls that far, or to the end.
+    func scroll(to wanted: CGFloat) async throws {
+        let end = height - scroller.contentView.bounds.height
+        try await after { _ in scroller.documentView?.scroll(NSPoint(x: 0, y: min(wanted, end))) }
+        #expect(scrolled == min(wanted, end))
     }
 
     /// Types over the name of the only light that is offered.
@@ -169,12 +217,11 @@ import Testing
         (view as? V).map { [$0] } ?? view.subviews.flatMap { all(kind, in: $0) }
     }
 
-    /// Whether the lights, the search and the offers of this moment are drawn, and no search that is over.
+    /// Whether the lights, the search and the offers of this moment are drawn, and nothing that the search said before.
     private var isDrawn: Bool {
-        let search = bench.panel.search?.title
-        return (bench.panel.lights.map(\.power.spokenName) + offers.joined() + [search].compactMap(\.self))
-            .allSatisfy { places[$0] != nil }
-            && [Texts.looking, Texts.found].allSatisfy { $0 == search || places[$0] == nil }
+        let search = bench.panel.search, said = [search?.title, search?.text].compactMap(\.self)
+        return (bench.panel.lights.map(\.power.spokenName) + offers.joined() + said).allSatisfy { places[$0] != nil }
+            && [Texts.looking, Texts.found, Texts.nothingFound].allSatisfy { said.contains($0) || places[$0] == nil }
     }
 
     private func readPlaces() -> [String: CGRect] {

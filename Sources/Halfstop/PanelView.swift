@@ -47,7 +47,7 @@ struct PanelView: View {
     private static let search = "search"
 
     /// How many lights there are, from the moment the user begins to add some. When that begins, or the number rises, the
-    /// search is brought into view. A search that Bluetooth interrupts has not ended, so its return moves nothing.
+    /// search is brought into view. A search that Bluetooth interrupts has not ended, so its return does not scroll.
     private var lightsWhileAdding: Int? {
         panel.search != nil || !panel.addButton.isEnabled ? panel.lights.count : nil
     }
