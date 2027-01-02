@@ -11,7 +11,7 @@ text: |
 
   A control for such a light that is only being held when the call ends counts as being set, as for any other light, so the light stays with the user. Today it returns.
 
-  Placement: where the controller says how a light was before a measurement, which the hand-over of a light to the user reads. Setting up a look changes the same place. If that is merged first and already brings this, only the test is missing.
+  Placement: where the controller says how a light was before a measurement, which the hand-over of a light to the user reads. The same place also decides how long a light counts as changed by the measurement. That must stay as it is, so that the light is shown as before once more when the call ends, and takes its values twice when it returns. Setting up a look changes the same place. If that is merged first and already brings this, only the test is missing.
 links:
   - target: DEL-MAINTENANCE.C1
     type: derives-from
