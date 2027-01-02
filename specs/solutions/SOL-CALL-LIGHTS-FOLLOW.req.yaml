@@ -91,6 +91,8 @@ links:
     type: targets
   - target: DEC-LOCAL-SIGNING-IDENTITY
     type: justified-by
+  - target: REQ-LIGHT-QUICK-ACCESS.C1
+    type: targets
 brief_confirmation:
   confirmer: claude-opus-5-6, dispatched brief reviewer
   fingerprint: af5103d52a324751f74707c368d15746441514081e205527021a1a307a672fd3

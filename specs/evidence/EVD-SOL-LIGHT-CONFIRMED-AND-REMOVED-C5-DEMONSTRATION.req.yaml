@@ -1,0 +1,20 @@
+id: EVD-SOL-LIGHT-CONFIRMED-AND-REMOVED-C5-DEMONSTRATION
+type: evidence
+title: A removed light going to another person waits for the owner's real lights
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-02T03:17:40Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: ff846444f0ab2b73dbf4717ba8f06b30e8491a95
+external_block:
+  clearing_step: The owner removes one real light in the application built by scripts/build-app and leaves Halfstop open. Another person, or the owner in another account or on another Mac, opens their own copy, adds that light and switches it off and on.
+text: |
+  Not yet tried with a real light, so not confirmed. With simulated lights the tests of SOL-LIGHT-CONFIRMED-AND-REMOVED.C2 show that a removed light is let go and sent nothing more, and that the same copy can add it again. They do not show that a real light can then be taken by another copy.
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED.C5
+    type: satisfies

@@ -1,0 +1,13 @@
+id: SOL-LIGHT-CONFIRMED-AND-REMOVED.C5
+type: criterion
+title: Another person can add a removed light
+status: active
+version: 1
+measurement_type: binary
+verification: demonstration
+text: |
+  Shown on the built application with a real light, and recorded as hardware-tested with what was run and seen and without device names or identifiers: the owner removes the light while Halfstop stays open, and another person then adds it and switches it in their own copy, on another computer or in another account on the same one.
+  Out of scope: two copies that control the same light at the same time.
+links:
+  - target: SOL-LIGHT-CONFIRMED-AND-REMOVED
+    type: criterion-of

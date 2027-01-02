@@ -11,7 +11,7 @@ text: |
 
   The first solution covered the settings. The second covers the state, the return and the removal of a light. What a returning light takes, and how the state is shown, are settled as decisions. A light that is removed is forgotten and sent nothing, whether it is away, lit for a call or owed its return. Renaming a light is not part of this task: a light can be removed and added again under another name.
 
-  The published protocol notes name no battery report for the supported lights, so no battery level is shown until a light is found that reports one.
+  The published protocol notes name no battery report for the supported lights. Showing a battery level (REQ-LIGHT-STATUS.C3) is therefore not part of this task, and stays open until a light is found that reports one.
 links:
   - target: DEL-LIGHT-CONTROL.C1
     type: derives-from
@@ -22,8 +22,6 @@ links:
   - target: REQ-LIGHT-STATUS.C1
     type: targets
   - target: REQ-LIGHT-STATUS.C2
-    type: targets
-  - target: REQ-LIGHT-STATUS.C3
     type: targets
   - target: REQ-LIGHT-RECONNECT.C1
     type: targets

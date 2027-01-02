@@ -1,0 +1,22 @@
+id: EVD-SOL-CALL-LIGHTS-FOLLOW-C8-DEMONSTRATION
+type: evidence
+title: A real call with real lights waits for the owner
+status: active
+version: 1
+result: external-blocked
+method: demonstration
+observed_at: "2027-01-02T03:17:39Z"
+valid_until: until-superseded
+artifact:
+  kind: external
+  reference: scripts/build-app
+  artifact_version: ff846444f0ab2b73dbf4717ba8f06b30e8491a95
+external_block:
+  clearing_step: The owner runs the application built by scripts/build-app with their real lights added, leaves the camera permission never asked for, and uses a call application of their own. In one call with a built-in camera and one with an external camera, the lights come on within 2 seconds of the camera and go back about 10 seconds after the call, with nothing done by the owner. During one of these calls, by keyboard only, the owner opens the panel over the call application with Control-Shift-Command-L, switches All Lights off and on, changes their brightness, switches Turn on lights for calls off and on, and leaves a camera out. The call and the windows and contents of the call application stay as they were. In two more calls the owner puts the Mac to sleep, and quits Halfstop, and the lights go back each time.
+text: |
+  Not yet tried in a real call with a real light, so not confirmed. With simulated lights, cameras and time the tests of SOL-CALL-LIGHTS-FOLLOW.C1 to .C7 pass.
+
+  The run also settles REQ-LIGHT-QUICK-ACCESS.C1, which asks that a call stays unchanged while all lights are switched and dimmed. The owner has controlled a light with another application in front (EVD-TSK-FIRST-LIGHT-C1-DEMONSTRATION), but not all lights and not during a call.
+links:
+  - target: SOL-CALL-LIGHTS-FOLLOW.C8
+    type: satisfies
