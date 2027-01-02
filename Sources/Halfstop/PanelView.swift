@@ -31,7 +31,11 @@ struct PanelView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 300)
-        .onChange(of: Asking(panel)) { focus = $1.focus(after: $0) ?? focus }
+        .onChange(of: Asking(panel)) {
+            guard let next = $1.focus(after: $0) else { return }
+            focus = nil  // a field that goes while it is typed in stays the focus, and would not get the keyboard again
+            DispatchQueue.main.async { focus = next }
+        }
     }
 
     /// Many lights scroll instead of running off the screen.
