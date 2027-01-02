@@ -16,6 +16,8 @@ text: |
   Not yet tried on real lights, so not confirmed. With simulated lights the tests of this work and of SOL-LIGHTS-COME-BACK pass: a light that does not answer in time says that it has not confirmed, and a removed light is sent nothing more and can be added again. They do not show what a real light does when it is removed, how soon a real light confirms a switch, or how it returns after a loss of power or a sleep.
 
   Two things in the panel have also not been seen, as the trial with simulated lights could not show them: with keyboard navigation switched on in macOS, that the keyboard is on Cancel when the question before a removal opens and on the next light's Remove… after it, and that VoiceOver speaks the words and the buttons with the name of their light. That trial did show that Return keeps the light.
+
+  That a user can tell a confirmed setting from one that was only sent (REQ-LIGHT-STATUS.C2) stays open for the same run. With simulated lights it is shown, also for a light that misses its return after a measurement (SOL-MISSED-RETURN-SHOWN-AS-IT-IS). Two more steps show it with a real light. The owner switches a light on and off a few times: it follows, and the panel does not say that it hasn't confirmed. They then take the power from that light and switch it in the panel at once: within 2 seconds the panel says "Hasn't confirmed on or off yet", until the light is greyed.
 links:
   - target: SOL-LIGHT-CONFIRMED-AND-REMOVED.C4
     type: satisfies
