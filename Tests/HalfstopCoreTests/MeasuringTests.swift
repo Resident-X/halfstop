@@ -719,7 +719,8 @@ import Testing
         #expect(!one.isOn && !two.isOn)
     }
 
-    // DEC-MEASURING-GIVES-WAY: a light that is lost while it is measured, and then waits for a call, is shown as it was.
+    // REQ-LIGHT-STATUS.C2, DEC-MEASURING-GIVES-WAY: a light that is lost while it is measured, and then waits for a call, is
+    // shown as it was, also after the camera has stopped and until the call has ended.
     @Test func aLightThatWaitsForACallIsShownAsItWas() throws {
         let (bench, _, two) = try pair()
         start(bench)
@@ -729,6 +730,9 @@ import Testing
         bench.radio.move(two, inRange: false)
         bench.cameras.use()
         bench.wait(3000)
+        #expect(bench.row(two)?.power.isOn == false)
+        bench.cameras.use(false)
+        bench.wait(Int(Limits.hold * 1000) - 1)
         #expect(bench.row(two)?.power.isOn == false)
     }
 
@@ -812,6 +816,23 @@ import Testing
         bench.radio.move(light, inRange: true)
         bench.wait(5000)
         expectReturned(light, wasOn: wasOn, bench)
+    }
+
+    // REQ-LIGHT-STATUS.C2, DEC-LIGHT-STATE-SHOWN: a light that gets no return, and did not hear the measurement's last switch,
+    // is back in reach during the call. It is shown as it answers, and not as it was last switched.
+    @Test(arguments: [true, false]) func aLightThatMissedItsSwitchIsShownAsItAnswers(wasOn: Bool) throws {
+        let (bench, light, _) = try switchedByMeasuring(wasOn: wasOn, hears: false)
+        bench.radio.move(light, inRange: false)
+        bench.cameras.use()
+        bench.wait(1000)
+        bench.app.setAutomatic(false)
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isOn == !wasOn)
+        light.loses = nil
+        bench.radio.move(light, inRange: true)
+        bench.wait(5000)
+        try #require(light.isOn == wasOn)
+        #expect(bench.row(light)?.status == nil && bench.row(light)?.power.isOn == light.isOn)
     }
 
     // REQ-LIGHT-STATUS.C2, DEC-RETURNING-LIGHT: a light in reach is still being asked how it is, for the call that ended the
