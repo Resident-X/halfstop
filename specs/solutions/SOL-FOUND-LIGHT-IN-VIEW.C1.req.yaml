@@ -2,7 +2,7 @@ id: SOL-FOUND-LIGHT-IN-VIEW.C1
 type: criterion
 title: Found lights are seen without scrolling
 status: active
-version: 2
+version: 3
 measurement_type: binary
 verification: test
 text: |
@@ -10,8 +10,9 @@ text: |
   - with two lights added, choosing to add another brings the search into view, and three lights that are then found one after another each show their name, Flash and Add, without scrolling by the user
   - when one of them is added, the others are in view again in the same way, until the last one is added
   - a light that is found moves neither the lights already offered nor a name that is being typed there
-  - a light that is found, and opening the panel again, move nothing when the user has scrolled elsewhere
-  - a panel that fits the screen does not move
+  - a light that is found does not scroll the panel, also when the user has scrolled elsewhere or to the end: what is above the search stays where it is, and what is below it moves down to make room
+  - Bluetooth coming back, and opening the panel again, do not take a user who has scrolled elsewhere to the search; a panel that was scrolled to its end, and is shorter because it no longer says that no new light was found, shows its new end
+  - a panel that fits the screen with all that it shows is not scrolled
   The first two also hold where the part that scrolls is only 300 points high.
   Out of scope: how tall the panel is, the order of its parts, more lights waiting at once than fit, where the keyboard goes after Add, and what the screen reader says.
 links:

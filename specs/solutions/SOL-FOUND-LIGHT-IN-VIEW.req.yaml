@@ -3,15 +3,17 @@ type: deliverable
 category: solution
 title: A light found while adding another one is in view
 status: active
-version: 2
+version: 3
 text: |
   A person who adds another light sees what was found, without having to look for it.
 
   Found in the review of TSK-FIRST-LIGHT, with simulated lights. With two lights added, the panel is taller than the screen of a laptop allows, about 725 points. Clicking Add Another Light then only changes that button to Done. The lights found, with Flash and Add, are below the edge, and nothing moves or says so. The same happens with the third light when several are added in one go. The fuller controls and the scenes, which came later, made the panel this tall.
 
-  The panel moves only for what the user does. It brings the search into view when the search begins, and again each time a light is added. The search is brought up as far as the panel allows, which leaves room below the lights already found for about five more. A light that is found moves nothing that is in view, so that no button slides away under the pointer and no name that is being typed is lost from view. Opening the panel again moves nothing either: a user who never pressed Done would otherwise be taken to the search at every opening.
+  The panel brings the search into view when the user begins to add lights, and again each time they add one while the search is shown. It brings the search up as far as the panel allows, which leaves room for about five lights. Nothing else about adding lights scrolls the panel. A light that is found does not, and Bluetooth coming back does not. Opening the panel again does not either, as a user who never pressed Done would otherwise be taken to the search at every opening.
 
-  Left as they are: after Add, the keyboard can still reach every control, and a screen reader reads the search whether it is in view or not, so neither needs the panel to move.
+  A light that is found is listed below those found before it, so no Flash or Add slides away under the pointer and no name that is being typed is lost from view. The parts below the search move down to make room. That is accepted: a light that appears between two parts in view has to move one of them, and the user is busy with the search. When what the panel shows becomes shorter, a panel that was scrolled to its end shows its new end.
+
+  Left as they are: after Add, the keyboard can still reach every control, and a screen reader reads the search whether it is in view or not, so neither needs the panel to scroll.
 
   Placement: the view that draws the panel, which already receives all that this needs. What is searched for, offered and sent to a light does not change.
 links:
