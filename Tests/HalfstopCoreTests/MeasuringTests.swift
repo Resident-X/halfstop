@@ -732,34 +732,111 @@ import Testing
         #expect(bench.row(two)?.power.isOn == false)
     }
 
+    /// Measures until the light is switched the other way than it was. If it does not hear that, it hears nothing any more.
+    private func switchedByMeasuring(wasOn: Bool, hears: Bool = true) throws -> (Bench, SimulatedLight, other: SimulatedLight) {
+        let (bench, one, two) = try pair()
+        let light = wasOn ? one : two
+        var isSwitched = false
+        light.loses = {
+            isSwitched = isSwitched || $0 == (wasOn ? Wire.off : Wire.on)
+            return isSwitched && !hears
+        }
+        start(bench)
+        for _ in 0..<600 where !isSwitched { bench.wait(100) }
+        bench.wait(500)
+        try #require(isMeasuring(bench) && isSwitched && light.isOn == (hears ? !wasOn : wasOn))
+        return (bench, light, wasOn ? two : one)
+    }
+
+    /// The light is as it was, and was sent only what that takes. Straight from a measurement, its white is sent once more.
+    private func expectReturned(_ light: SimulatedLight, wasOn: Bool, whites: Int = 2, _ bench: Bench) {
+        #expect(light.isOn == wasOn && bench.row(light)?.power.isOn == wasOn)
+        #expect(bench.commands(to: light) == (wasOn ? [Wire.on] + Array(repeating: Self.lowWhite, count: whites) : [Wire.off]))
+    }
+
     // REQ-LIGHT-STATUS.C2, DEC-SCENE-SET-BY-HAND, DEC-RETURNING-LIGHT: a light is lost while the measurement has it switched
     // the other way. It is shown as it was before while it is still to return to that. Once automatic lighting is switched
     // off during a call, it gets no return and is shown as it is, and a scene keeps it so. It still returns after the call.
     @Test(arguments: [true, false]) func aLightThatGetsNoReturnIsShownAsItIs(wasOn: Bool) throws {
-        let (bench, one, two) = try pair()
-        let light = wasOn ? one : two
-        start(bench)
-        for _ in 0..<600 where light.isOn == wasOn { bench.wait(100) }
-        bench.wait(500)
-        try #require(isMeasuring(bench) && light.isOn != wasOn)
+        let (bench, light, other) = try switchedByMeasuring(wasOn: wasOn)
         bench.radio.move(light, inRange: false)
         bench.wait(1000)
         #expect(bench.row(light)?.power.isOn == wasOn)
         bench.cameras.use()
         bench.wait(1000)
         #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.forget()
         bench.app.setAutomatic(false)
         bench.radio.move(light, inRange: true)
         bench.wait(5000)
-        #expect(light.isOn != wasOn)
+        try #require(light.isOn != wasOn && other.isOn)
         #expect(bench.row(light)?.status == nil && bench.row(light)?.power.isOn == light.isOn)
         saveScene(bench)
         let part = try Settings(bytes: #require(bench.store.bytes)).scenes?.first?.part(light.id)
         #expect(part != nil && (part?.setting != nil) == light.isOn)
+        // With the other light off, the row for all lights says what this one does.
+        bench.app.setSwitch(.light(other.id), on: false)
+        bench.wait(1000)
+        #expect(!other.isOn && bench.panel.all?.power.isOn == light.isOn)
+        // It takes what is shown for it if it is on, as every light that is back, and is not switched.
+        #expect(bench.commands(to: light) == (wasOn ? [] : [Self.highWhite]) && bench.commands(to: other) == [Wire.off])
+        bench.forget()
         bench.cameras.use(false)
         bench.wait(Int(Limits.hold * 1000) + 5000)
-        #expect(light.isOn == wasOn && bench.row(light)?.power.isOn == wasOn)
-        expectAsBefore(one, two)
+        expectReturned(light, wasOn: wasOn, bench)
+        #expect(other.isOn != wasOn && bench.commands(to: other) == (wasOn ? [Wire.off] : [Wire.on, Self.lowWhite]))
+    }
+
+    // REQ-LIGHT-STATUS.C2, DEC-LIGHT-STATE-SHOWN: the same light while it is still away. It is shown as it was last switched,
+    // whether or not it heard that, and as out of reach. Once the call has ended it is to return, and is shown as before.
+    @Test(arguments: [true, false], [true, false]) func aLightStillAwayIsShownAsLastSwitched(wasOn: Bool, hears: Bool) throws {
+        let (bench, light, _) = try switchedByMeasuring(wasOn: wasOn, hears: hears)
+        bench.radio.move(light, inRange: false)
+        light.loses = nil
+        bench.cameras.use()
+        bench.wait(1000)
+        #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.forget()
+        bench.app.setAutomatic(false)
+        bench.wait(1000)
+        #expect(bench.row(light)?.status == Texts.lookingForLight && bench.row(light)?.power.isEnabled == false)
+        #expect(bench.row(light)?.power.isOn == !wasOn)
+        bench.cameras.use(false)
+        bench.wait(Int(Limits.hold * 1000) + 5000)
+        #expect(bench.row(light)?.power.isEnabled == false && bench.row(light)?.power.isOn == wasOn)
+        #expect(bench.commands(to: light).isEmpty)
+        bench.radio.move(light, inRange: true)
+        bench.wait(5000)
+        expectReturned(light, wasOn: wasOn, bench)
+    }
+
+    // REQ-LIGHT-STATUS.C2, DEC-RETURNING-LIGHT: a light in reach is still being asked how it is, for the call that ended the
+    // measurement, when automatic lighting is switched off. It is shown as it is, and as it was before from when automatic
+    // lighting is switched on again until the call lights it.
+    @Test(arguments: [true, false]) func aLightStillBeingAskedIsShownAsItIs(wasOn: Bool) throws {
+        let (bench, light, _) = try switchedByMeasuring(wasOn: wasOn)
+        bench.radio.delays.answering = 0.3
+        bench.forget()
+        bench.cameras.use()
+        bench.wait(100)
+        try #require(!isMeasuring(bench) && bench.bytes(to: light) == [Wire.question])
+        #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.app.setAutomatic(false)
+        #expect(bench.row(light)?.power.isOn == !wasOn)
+        bench.wait(5000)
+        try #require(light.isOn != wasOn && bench.commands(to: light).isEmpty)
+        #expect(bench.row(light)?.status == nil && bench.row(light)?.power.isOn == light.isOn)
+        bench.app.setAutomatic(true)
+        bench.wait(100)
+        try #require(light.isOn != wasOn && bench.commands(to: light).isEmpty)
+        #expect(bench.row(light)?.power.isOn == wasOn)
+        bench.wait(3000)
+        #expect(light.isOn && bench.row(light)?.power.isOn == true)
+        #expect(bench.commands(to: light) == [Wire.on, Self.callWhite])
+        bench.forget()
+        bench.cameras.use(false)
+        bench.wait(Int(Limits.hold * 1000) + 5000)
+        expectReturned(light, wasOn: wasOn, whites: 1, bench)
     }
 
     // DEC-MEASURING-GIVES-WAY: while it measures, and until the lights have returned, the panel shows them as they were. "Keep

@@ -837,7 +837,12 @@
         }
     }
 
-    private func isShownOn(_ id: LightID) -> Bool { asMeasured(id)?.isOn ?? (links[id]?.isOn == true) }
+    /// How it was before a measurement counts only while it is to return to that or to be lit. In a call with automatic
+    /// lighting off, a light that the call has not lit gets neither, so it is shown like any other.
+    private func isShownOn(_ id: LightID) -> Bool {
+        let getsNoReturn = calls.note(id)?.stand == .waiting && !calls.isLighting
+        return (getsNoReturn ? nil : asMeasured(id)?.isOn) ?? (links[id]?.isOn == true)
+    }
 
     /// Ends a measurement that has lost a light, and lets the lights return once it is over. Only here, as what ended it
     /// may still be going through the lights.
