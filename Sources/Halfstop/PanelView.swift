@@ -33,7 +33,7 @@ struct PanelView: View {
         .frame(width: 300)
         .onChange(of: Asking(panel)) {
             guard let next = $1.focus(after: $0) else { return }
-            focus = nil  // a field that goes while it is typed in stays the focus, and would not get the keyboard again
+            // Once it is drawn. Set at once, the field would not get the keyboard after a name was typed and dropped.
             DispatchQueue.main.async { focus = next }
         }
     }
