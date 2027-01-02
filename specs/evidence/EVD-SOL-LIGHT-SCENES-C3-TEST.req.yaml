@@ -1,0 +1,18 @@
+id: EVD-SOL-LIGHT-SCENES-C3-TEST
+type: evidence
+title: test evidence for SOL-LIGHT-SCENES.C3
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T02:20:32.113891Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/SceneTests.swift::aSceneDuringACall,aSceneLeavesOtherLightsToTheCall,aSceneAfterTheCameraHasStopped,aSceneInsteadOfAReturn,aLightThatIsAwayTakesItsPart,theWaitEnds
+    - Tests/HalfstopCoreTests/AnyOrderTests.swift::whateverHappens
+  artifact_version: 35349430bd63397516cbead65b2558dc67db435b
+attested_by: crun-2361c49523020552
+links:
+  - target: SOL-LIGHT-SCENES.C3
+    type: satisfies

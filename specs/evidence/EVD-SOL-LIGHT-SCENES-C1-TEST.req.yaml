@@ -1,0 +1,19 @@
+id: EVD-SOL-LIGHT-SCENES-C1-TEST
+type: evidence
+title: test evidence for SOL-LIGHT-SCENES.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T02:20:31.925655Z"
+artifact:
+  kind: external
+  references:
+    - Tests/HalfstopCoreTests/SceneTests.swift::theLightIsSavedAndBroughtBack,aLightThatCannotBeSaved,aSceneNeedsALightThatIsOn,aNameIsSuggested,aSceneIsReplacedByItsName,aLightBetweenTwoStates,aLightWhoseSwitchBackWaitsItsTurn,theOnlyLightMissedItsReturn,keepingForCallsCountsTheMissedReturn,aSceneIsDeletedByTheAnswer,leavingIsNo,onlyOneThingIsAsked,aNameBeingTypedStays
+    - Tests/HalfstopCoreTests/AnyOrderTests.swift::whateverHappens
+    - Tests/HalfstopCoreTests/MeasuringTests.swift::aSceneSavedMeanwhileKeepsWhatThePanelShows
+  artifact_version: 35349430bd63397516cbead65b2558dc67db435b
+attested_by: crun-2361c49523020552
+links:
+  - target: SOL-LIGHT-SCENES.C1
+    type: satisfies

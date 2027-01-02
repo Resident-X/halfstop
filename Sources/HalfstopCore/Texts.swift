@@ -32,11 +32,11 @@ enum Texts {
 
     // Settings
     static let setAside = """
-        Your saved lights couldn't be read, so Halfstop has started without them. \
+        Your saved lights and scenes couldn't be read, so Halfstop has started without them. \
         The old file was kept under another name. Please add your lights again.
         """
     static let cannotSetAside = """
-        Your saved lights couldn't be read, and the file couldn't be moved out of the way. \
+        Your saved lights and scenes couldn't be read, and the file couldn't be moved out of the way. \
         Halfstop has left it alone, so changes you make now won't be kept.
         """
     static let cannotSave = "Halfstop couldn't save its settings. Your last change may be gone after a restart."
@@ -232,13 +232,54 @@ enum Texts {
     static func notConfirmed(_ isOn: Bool) -> String { "\(isOn ? switchedOn : switchedOff), not confirmed yet" }
     static let confirmOnlyOnAndOff = "Your lights confirm only on and off, not brightness or colour."
     static let askToRemove = "Remove…"
-    static func removeQuestion(_ light: String) -> String {
+    /// `lostScenes` are those in which no other light is on.
+    static func removeQuestion(_ light: String, isInScene: Bool, lostScenes: [String]) -> String {
         "Remove \(light)? The light stays as it is now, and Halfstop leaves it alone."
+            + (isInScene ? " It is also taken out of your scenes." : "")
+            + (lostScenes.isEmpty ? "" : lostScenes.count == 1
+                ? " This deletes the scene \(lostScenes[0]), as no other light is on in it."
+                : " This deletes the scenes \(list(lostScenes)), as no other light is on in them.")
     }
     static let remove = "Remove"
     static func remove(_ light: String) -> String { "Remove \(light)" }
     static let cancel = "Cancel"
     static func spokenCancelRemoving(_ light: String) -> String { "Cancel, do not remove \(light)" }
+
+    // Scenes
+    static let scenes = "Scenes"
+    static let whatScenesAre = "Save your lights as they are now, and bring them back with one click."
+    static let askToSaveScene = "Save Scene…"
+    static let spokenAskToSaveScene = "Save your lights as a scene"
+    static func suggestedScene(_ number: Int) -> String { "Scene \(number)" }
+    static let sceneNameField = "Name for the scene"
+    static let save = "Save"
+    static func save(_ scene: String) -> String { "Save the scene \(scene)" }
+    static let replace = "Replace"
+    static func replace(_ scene: String) -> String { "Replace the scene \(scene)" }
+    static func spokenCancelSaving(_ scene: String) -> String { "Cancel, do not save the scene \(scene)" }
+    /// Why a light is not saved as it is now. `keepsPart` is for one that stays as it was in the scene being replaced.
+    static func notSaved(_ light: String, isInReach: Bool, keepsPart: Bool) -> String {
+        "\(light) \(keepsPart ? "stays as it was in this scene" : "is left out"), because "
+            + (isInReach ? "its brightness isn't set yet." : "Halfstop can't reach it.")
+    }
+    static let cannotSaveScene = """
+        You can't save a scene now. It needs a light that Halfstop can reach, that is on, and that is set above 0%.
+        """
+    static func choose(_ scene: String) -> String { "Choose the scene \(scene)" }
+    static let inReach = "At least one of its lights can be reached"
+    static let outOfReach = "None of its lights can be reached"
+    static let askToDelete = "Delete…"
+    static func deleteQuestion(_ scene: String) -> String {
+        "Delete \(scene)? Your lights stay as they are. You can't undo this."
+    }
+    static let delete = "Delete"
+    static func delete(_ scene: String) -> String { "Delete the scene \(scene)" }
+    static func spokenCancelDeleting(_ scene: String) -> String { "Cancel, do not delete the scene \(scene)" }
+
+    private static func list(_ names: [String]) -> String {
+        names.dropLast().joined(separator: ", ") + " and " + names.last!
+    }
+
     static let match = "Match"
     static let spokenMatch = "Match the brightness of all lights"
     static let whiteOrColour = "White or colour"

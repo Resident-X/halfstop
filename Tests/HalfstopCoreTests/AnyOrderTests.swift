@@ -2,7 +2,7 @@
 import Testing
 
 /// Whatever happens, in any order: three lights that come and go, miss commands and are switched at the light, with a user
-/// who switches, sets, adds and removes them, and calls. The orders are the same in every run.
+/// who switches, sets, adds and removes them, saves, chooses and deletes scenes, and calls. The orders are the same in every run.
 @MainActor struct AnyOrderTests {
     /// Numbers that look random and depend only on the seed.
     private struct Numbers: RandomNumberGenerator {
@@ -38,7 +38,10 @@ import Testing
         /// Since when each light has been in reach with its switch as it is shown, and not switched to the same anew.
         var shown: [LightID: (isOn: Bool, since: Int)] = [:]
         var problems: [String] = []
-        var (words, removals) = (0, 0)
+        var (words, removals, choices) = (0, 0, 0)
+        /// What each scene is to give, in the words of the panel: nothing for a light that is off.
+        var scenes: [(name: String, parts: [LightID: [String]?])] = []
+        var notes: [LightID: CallNote] = [:]
 
         init(seed: Int) throws {
             numbers = Numbers(state: UInt64(seed))
@@ -59,6 +62,7 @@ import Testing
         /// taken back from the call is theirs, so the end of the call does not switch it.
         func follow(_ bytes: [UInt8]) {
             guard let notes = try? Settings(bytes: bytes).calls?.notes else { return problems.append("\(now): unreadable") }
+            self.notes = Dictionary(uniqueKeysWithValues: notes.map { ($0.light, $0) })
             let old = stands
             stands = Dictionary(uniqueKeysWithValues: notes.map { ($0.light, $0.stand) })
             for (id, stand) in stands where stand != old[id] {
@@ -87,7 +91,7 @@ import Testing
             let range = control.kind == .brightness ? 0...100 : control.kind == .warmth ? 2500...8500 : -50...50
             let value = Double(Int.random(in: range, using: &numbers))
             lastEvent = now
-            switch Int.random(in: 0..<20, using: &numbers) {
+            switch Int.random(in: 0..<26, using: &numbers) {
             case 0, 1, 2: app.setSwitch(target, on: isOneIn(2))
             case 3: app.change(control, to: value)
             case 4:
@@ -125,7 +129,16 @@ import Testing
                 app.perform(.remove(light.id))
                 removals += 1
                 removedAt[light.id] = bench.sent.count
+                for index in scenes.indices { scenes[index].parts[light.id] = nil }
+                scenes.removeAll { !$0.parts.values.contains { $0 != nil } }
                 drags = drags.filter { $0.target != .light(light.id) && ($0.target != .all || bench.panel.all != nil) }
+            case 18, 19: saveScene(isOneIn(2) ? "" : ["Evening", "evening ", "Night"].randomElement(using: &numbers)!)
+            case 20, 21, 22: if let name = scenes.randomElement(using: &numbers)?.name { choose(name) }
+            case 23:
+                guard isOneIn(3), let name = scenes.randomElement(using: &numbers)?.name else { break }
+                app.perform(.askToDeleteScene(name))
+                app.perform(.deleteScene(name))
+                scenes.removeAll { $0.name == name }
             default:
                 app.perform(.addLight)
                 bench.wait(isOneIn(2) ? 0 : 2000)
@@ -141,6 +154,63 @@ import Testing
             check()
         }
 
+        /// What a light shows besides its switch.
+        func values(_ light: SimulatedLight) -> [String] {
+            bench.row(light)?.sliders.map { "\($0.control.kind) \($0.valueText)" } ?? []
+        }
+
+        /// Keeps what the panel shows. A light that cannot be saved keeps the part it had.
+        func saveScene(_ typed: String) {
+            let sent = bench.sent.count, wereDragged = !drags.isEmpty
+            bench.app.perform(.askToSaveScene)
+            bench.app.nameScene(typed)
+            guard let naming = bench.panel.scenes?.naming else { return }
+            let name = typed.isEmpty ? naming.suggestedName : typed.trimmingWhitespace()
+            let index = scenes.firstIndex { $0.name.lowercased() == name.lowercased() }
+            if (naming.save.title == Texts.replace) != (index != nil) { problems.append("\(now): \(naming.save.title) \(name)") }
+            bench.app.perform(.saveScene)
+            drags = []
+            if !wereDragged, bench.sent.count != sent { problems.append("\(now): saving sent something") }
+            guard bench.panel.scenes?.naming == nil else { return bench.app.perform(.cancelSavingScene) }
+            var parts: [LightID: [String]?] = [:]
+            for light in lights {
+                guard let row = bench.row(light) else { continue }
+                let isOn = switch stands[light.id] {
+                case .owed, .waiting: notes[light.id]?.before?.isOn ?? row.power.isOn
+                default: row.power.isOn
+                }
+                if !row.power.isEnabled || isOn && row.brightness.valueText == Texts.notSet {
+                    if let part = index.flatMap({ scenes[$0].parts[light.id] }) { parts[light.id] = .some(part) }
+                } else {
+                    parts[light.id] = .some(isOn && row.brightness.valueText != "0%" ? values(light) : nil)
+                }
+            }
+            if let index { scenes[index] = (name, parts) } else { scenes.append((name, parts)) }
+        }
+
+        /// Every light of the scene is then shown as it was saved, also one that is away, and no other light changes.
+        func choose(_ name: String) {
+            let parts = scenes.first { $0.name == name }!.parts
+            let isOffered = lights.contains { parts[$0.id] != nil && bench.row($0)?.power.isEnabled == true }
+            if bench.panel.scenes?.scenes.first(where: { $0.id == name })?.choose.isEnabled != isOffered, drags.isEmpty {
+                problems.append("\(now): \(name) can be chosen: \(!isOffered)")
+            }
+            release()
+            let before = lights.map { (bench.row($0)?.power.isOn, values($0)) }
+            bench.app.perform(.chooseScene(name))
+            guard isOffered else { return }
+            choices += 1
+            for (light, before) in zip(lights, before) {
+                let isOn = bench.row(light)?.power.isOn
+                let isRight = switch parts[light.id] {
+                case .some(.some(let own)): isOn == true && values(light) == own
+                case .some(.none): isOn == false && values(light) == before.1
+                case .none: isOn == before.0 && values(light) == before.1
+                }
+                if !isRight { problems.append("\(now): \(light.id) is not as in \(name)") }
+            }
+        }
+
         func release() {
             for control in drags { bench.app.endDrag(control) }
             drags = []
@@ -152,6 +222,12 @@ import Testing
             for (id, count) in removedAt where bench.sent.dropFirst(count).contains(where: { $0.light == id }) {
                 problems.append("\(now): something was sent to \(id) after it was removed")
                 removedAt[id] = nil
+            }
+            let kept = (try? Settings(bytes: bench.store.bytes ?? []))?.scenes ?? []
+            if kept.map(\.name) != scenes.map(\.name)
+                || kept.map({ Set($0.parts.map(\.light)) }) != scenes.map({ Set($0.parts.keys) })
+                || (bench.panel.scenes?.scenes ?? []).map(\.id) != scenes.map(\.name) {
+                problems.append("\(now): the scenes are not as the user left them")
             }
             for light in lights {
                 guard let row = bench.row(light), row.power.isEnabled, drags.isEmpty, light.isConnected, !light.isStuck,
@@ -189,10 +265,11 @@ import Testing
         }
     }
 
-    // REQ-LIGHT-REMOVE.C1, REQ-LIGHT-STATUS.C2: in any order of events nothing is sent to a removed light, the words are
-    // there exactly when a light has not confirmed its switch, and the panel never stays still after a control is let go.
+    // REQ-LIGHT-REMOVE.C1, REQ-LIGHT-STATUS.C2, REQ-LIGHT-SCENES.C1, REQ-LIGHT-SCENES.C2: in any order of events nothing is sent to a removed light, the words are
+    // there exactly when a light has not confirmed its switch, the panel never stays still after a control is let go, and a
+    // scene gives what was shown when it was saved.
     @Test func whateverHappens() throws {
-        var (words, removals) = (0, 0)
+        var (words, removals, choices) = (0, 0, 0)
         for seed in 1...100 {
             let run = try Run(seed: seed)
             for _ in 1...50 { run.step() }
@@ -200,7 +277,8 @@ import Testing
             #expect(run.problems == [], "seed \(seed)")
             words += run.words
             removals += run.removals
+            choices += run.choices
         }
-        #expect(words > 100 && removals > 100)
+        #expect(words > 100 && removals > 100 && choices > 100, "\(words) \(removals) \(choices)")
     }
 }

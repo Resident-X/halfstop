@@ -528,6 +528,7 @@ import Testing
         let lights = [one, two]
         var (isOn, settings) = ([true, false], [Self.low, Self.high])
         var (log, lastUse) = ([String](), -60_000)
+        var scene: (isOn: [Bool], settings: [LightSetting])?
         func isUsed() -> Bool { bench.cameras.list.contains(where: \.isInUse) }
         func setUp() {
             bench.pictures.asking = [0, 0.3, 4][pick(3)]
@@ -553,7 +554,8 @@ import Testing
             let light = pick(2), row = bench.row(lights[light])
             // What a change by hand does during a call, and just after, is for the tests of calls.
             let isCalm = bench.clock.milliseconds - lastUse > 15_000 && !isUsed() && lights[light].answersPower && row?.power.isEnabled == true
-            switch pick(24) {
+            let areAllCalm = isCalm && lights.allSatisfy { $0.answersPower && bench.row($0)?.power.isEnabled == true }
+            switch pick(27) {
             case 0...4: log.append("start"); start(bench)
             case 5: log.append("cancel"); bench.app.perform(.cancelMeasuring)
             case 6: log.append("close"); bench.app.measuringWindowClosed()
@@ -591,6 +593,16 @@ import Testing
                 bench.app.panelOpened()
                 setUp()
             case 22: log.append("panel"); bench.app.panelClosed(); bench.app.panelOpened()
+            case 23 where areAllCalm && isOn.contains(true):
+                log.append("save")
+                saveScene(bench)
+                scene = (isOn, settings)
+            case 24, 25:
+                guard areAllCalm, let scene else { break }
+                log.append("scene")
+                bench.app.perform(.chooseScene("Evening"))
+                isOn = scene.isOn
+                for index in lights.indices where isOn[index] { settings[index] = scene.settings[index] }
             default: break
             }
             check()
@@ -775,6 +787,91 @@ import Testing
         }
         #expect(bench.row(one)?.power.isOn == one.isOn && bench.row(two)?.power.isOn == two.isOn)
         if picture != nil { #expect(try window(bench).problem == Texts.problem(.setByHand)) }
+    }
+
+    /// Saves the lights as the panel shows them, as the scene "Evening".
+    private func saveScene(_ bench: Bench) {
+        bench.app.perform(.askToSaveScene)
+        bench.app.nameScene("Evening")
+        bench.app.perform(.saveScene)
+    }
+
+    // REQ-LIGHT-SCENES.C1, DEC-SCENE-SET-BY-HAND: a scene saved while it measures, or while the lights return, keeps them as
+    // the panel shows them. Neither saving nor deleting one ends the measurement.
+    @Test(arguments: [1, 2, 5, nil]) func aSceneSavedMeanwhileKeepsWhatThePanelShows(picture: Int?) throws {
+        let (bench, one, two) = try pair()
+        start(bench)
+        if let picture {
+            try waitForPicture(picture, bench)
+            bench.wait(300)
+            saveScene(bench)
+            bench.app.perform(.askToDeleteScene("Evening"))
+            bench.app.perform(.deleteScene("Evening"))
+            #expect(bench.panel.scenes?.scenes.isEmpty == true && isMeasuring(bench))
+            saveScene(bench)
+            bench.wait(Self.long)
+            #expect(try window(bench).problem == nil && window(bench).results.count == 2)
+        } else {
+            try waitForPicture(3, bench)
+            bench.app.perform(.cancelMeasuring)
+            saveScene(bench)
+            bench.wait(5000)
+        }
+        expectAsBefore(one, two)
+        bench.app.setSwitch(.light(two.id), on: true)
+        bench.app.change(one.brightnessControl, to: 70)
+        bench.wait(2000)
+        bench.app.perform(.chooseScene("Evening"))
+        bench.wait(2000)
+        expectAsBefore(one, two)
+    }
+
+    enum AfterChoice: CaseIterable { case nothing, crash, lostAndBack }
+
+    // REQ-LIGHT-SCENES.C1, DEC-SCENE-SET-BY-HAND, DEC-MEASURING-GIVES-WAY: a scene chosen while the first picture is looked
+    // at, while the lights are measured or while they return counts at once. Its lights are as in the scene, the other one as
+    // it was, whatever comes between the choice and the lights.
+    @Test(arguments: [0, 1, 2, 5, nil], AfterChoice.allCases)
+    func aSceneChosenMeanwhileCounts(picture: Int?, next: AfterChoice) throws {
+        var (bench, one, two) = try pair()
+        bench.app.setSwitch(.light(one.id), on: false)
+        bench.app.setSwitch(.light(two.id), on: true)
+        bench.wait(1000)
+        saveScene(bench)
+        // Added later, so it is not in the scene.
+        let other = SimulatedLight("3", isOn: true)
+        var settings = try Settings(bytes: #require(bench.store.bytes))
+        settings.lights.append(ManagedLight(id: other.id, name: "C", setting: Self.low))
+        bench = try Bench([one, two, other], store: MemoryStore(settings.bytes()), cameraAccess: .allowed)
+        bench.app.panelOpened()
+        bench.wait(1000)
+        bench.app.setSwitch(.light(one.id), on: true)
+        bench.app.setSwitch(.light(two.id), on: false)
+        bench.app.change(other.brightnessControl, to: 25)
+        bench.wait(1000)
+
+        start(bench)
+        if picture == 0 { #expect(isMeasuring(bench)) } else { try waitForPicture(picture ?? 3, bench) }
+        if picture == nil { bench.app.perform(.cancelMeasuring) }
+        if next != .nothing { [one, two].forEach { $0.loses = { _ in true } } }
+        bench.app.perform(.chooseScene("Evening"))
+        #expect(!isMeasuring(bench))
+        #expect(bench.row(one)?.power.isOn == false && bench.row(two)?.power.isOn == true && bench.row(other)?.power.isOn == true)
+        if picture != nil { #expect(try window(bench).problem == Texts.problem(.setByHand)) }
+        bench.wait(500)
+        [one, two].forEach { $0.loses = nil }
+        switch next {
+        case .nothing: break
+        case .crash: if picture != 0 { bench = try Bench([one, two, other], store: MemoryStore(bench.store.bytes)) }
+        case .lostAndBack:
+            [one, two].forEach { bench.radio.move($0, inRange: false) }
+            bench.wait(1000)
+            [one, two].forEach { bench.radio.move($0, inRange: true) }
+        }
+        bench.wait(10_000)
+        #expect(!one.isOn && two.isOn && two.output == Self.high.output)
+        #expect(other.isOn && other.brightness == 25)
+        #expect(try isOwedNothing(bench))
     }
 
     // DEC-MEASURING-GIVES-WAY: a light whose setting is not known gets the default one, and the window says so beforehand.

@@ -10,7 +10,8 @@ import SwiftUI
 /// A second word chooses another state, and a third, `dark`, the dark appearance.
 @MainActor enum PanelPicture {
     private enum Scene: String {
-        case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove, measuring, measured
+        case lights, white, colour, empty, adding, declined, lost, search, call, offer, unconfirmed, remove
+        case saving, replacing, deleting, measuring, measured
     }
 
     static func writeIfAsked() -> Bool {
@@ -65,7 +66,9 @@ import SwiftUI
             if scene == .colour { controller.choose(.all, .colour) }
             clock.advance(milliseconds: 1000)
         }
-        if scene == .lost {
+        if ![.white, .offer].contains(scene) { save(controller, "Evening") }
+        if scene == .deleting { save(controller, "Morning") }
+        if scene == .lost || scene == .saving || scene == .replacing {
             radio.move(lights[1], inRange: false)
             clock.advance(milliseconds: 10_000)
         }
@@ -75,18 +78,30 @@ import SwiftUI
             clock.advance(milliseconds: 2000)
         }
         if scene == .remove { controller.perform(.askToRemove(lights[1].id)) }
+        if scene == .saving || scene == .replacing { controller.perform(.askToSaveScene) }
+        if scene == .saving { controller.setSwitch(.all, on: false) }
+        if scene == .replacing { controller.nameScene("evening") }
+        if scene == .deleting { controller.perform(.askToDeleteScene("Evening")) }
         if scene == .call {
             cameras.use()
             clock.advance(milliseconds: 1000)
         }
         let model = PanelModel(controller)
-        guard scene == .measuring || scene == .measured else { return try draw(PanelView(model: model)) }
+        guard scene == .measuring || scene == .measured else {
+            return try draw(PanelView(model: model, tallest: .infinity))  // all of it, whatever this Mac's screen holds
+        }
         controller.perform(.openMeasuring)
         if scene == .measured {
             controller.perform(.startMeasuring)
             clock.advance(milliseconds: 60_000)
         }
         return try draw(MeasuringView(model: model))
+    }
+
+    private static func save(_ controller: LightController, _ name: String) {
+        controller.perform(.askToSaveScene)
+        controller.nameScene(name)
+        controller.perform(.saveScene)
     }
 
     private static func draw(_ content: some View) throws -> Data {

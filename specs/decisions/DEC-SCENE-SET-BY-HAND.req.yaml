@@ -1,0 +1,61 @@
+id: DEC-SCENE-SET-BY-HAND
+type: decision
+category: operational
+title: Each light in a chosen scene is treated as set by hand
+status: active
+version: 6
+decided_by: delegate of the owner
+text: |
+  A scene keeps, for each of its lights, whether it is off, or on with its brightness and its white or colour. Choosing it counts as the user setting each of those lights by hand at that moment.
+
+  Saving:
+  - A scene keeps what the panel shows at the moment the user confirms the save. A light at 0% is kept as off. A light that is just being switched back after a call, or that a call is just about to light, counts as what it was before the call. One that missed its return and now gets none, because automatic lighting is off, counts as the panel shows it.
+  - A light that is out of reach, or is on with a setting that was never known, is left out of a new scene, and the panel says so before the user saves. In a scene that is replaced, it keeps the part it had.
+  - A scene needs at least one light that is on, because switching everything off has its own control.
+  - The user names the scene. A name is suggested and used when none is typed. The name of a scene that exists, in capitals or not, replaces that scene, and the control says so before it is used. The scene keeps its place and takes the name as it was now typed. Spaces at the ends of a name do not count. That is the only way to change a scene or its name.
+  - While the lights are measured, and until they have returned from it, a scene also keeps what the panel shows, which is each light as it was before. Saving or deleting a scene changes no light, so neither ends the measurement (DEC-MEASURING-GIVES-WAY).
+
+  Choosing:
+  - Each light in the scene is switched as it was and takes its values. Values that were kept for a light that is on become the values shown for it. Only the white or the colour that the light gives in the scene is changed; the other one that the application remembers stays (DEC-WHITE-OR-COLOUR). A light that the scene has off keeps the values it is shown with, for when it is next switched on. Lights that are not in the scene stay as they are.
+  - Brightness for all lights goes from there by the values then shown. What was kept of an earlier proportion ends whenever a scene is chosen, also when the scene changes no brightness, so that the same choice always leads on in the same way (DEC-ALL-LIGHTS-PROPORTION).
+  - Every light in reach is told, also when the panel already shows the same, because the light may have been changed at its own controls.
+  - A light in the scene that is out of reach takes its part when it comes back, switched on or off as well (DEC-RETURNING-LIGHT). A scene can be chosen while at least one of its lights is in reach.
+  - During a call and after it, the lights in the scene are treated like any light the user sets by hand (DEC-LIGHTS-BORROWED-FOR-CALL): a light that the call had lit keeps the scene until the call ends, and then returns. A light that the call had not lit keeps it. So does every light when the scene is chosen after the last camera has stopped, if the call then ends. What the user keeps for calls does not change.
+  - A scene can be chosen while the lights are measured. As with any light that the user sets by hand, this ends the measurement (DEC-MEASURING-GIVES-WAY). The lights in the scene take it at once, without returning first, and the others go back to how they were.
+  - No comfort limit applies, as the user has set and saved this light themselves (REQ-LOOK-COMFORT).
+  - The panel does not say which scene is in force, as any later change would make that untrue. The lights' own rows show what they give.
+
+  Deleting and removing:
+  - Deleting a scene is asked first, changes no light, and cannot be undone. Closing the panel, sleep and quitting answer the question with no, and drop a name that was being typed. Only one thing is asked at a time: asking to delete a scene, to save one or to remove a light closes the other two.
+  - A light that is removed is taken out of every scene (DEC-REMOVED-LIGHT), and the question before the removal says so. A scene in which no light is on any more is gone, as it could only switch lights off.
+rationale: |
+  ## Context
+  REQ-LIGHT-SCENES asks for saved settings that come back in one action. It does not say what happens to lights that are away, to lights a call has lit, or to scenes when a light is removed. Someone who chooses a scene expects all of its lights to follow, and does not want to think about why one did not.
+
+  ## Trade-offs
+  Treating a scene as setting by hand needs no rule of its own for calls, for lost lights or for what returns after a call. The price is that a scene chosen during a call does not outlast it.
+
+  Leaving out a light that cannot be reached means a scene may miss a light the user wanted in it. Saving the values shown for it would keep something the light may not be giving, and the user could not see that. The panel names the light, and saving again under the same name adds it.
+
+  Replacing by name takes the place of separate controls for changing and renaming. A scene with a wrong name is saved again under the right one and the old one deleted.
+
+  ## Reversibility
+  Cheap for the behaviour. What is saved for a scene has to stay readable by later versions.
+
+  ## Consequences
+  The changing light effects come later and decide then whether a scene can hold one.
+options_considered:
+  - option: Treat choosing a scene as the user setting each of its lights by hand
+    reason_rejected: ""
+  - option: Let a scene chosen during a call outlast the call
+    reason_rejected: The lights would no longer return after a call as promised, and the user would have to know which change lasts
+  - option: Leave lights that are out of reach out of a chosen scene
+    reason_rejected: One light would keep its old light after it comes back, and the user would have to notice and choose the scene again
+  - option: Save the values shown for a light that is out of reach
+    reason_rejected: The light may not be giving them, and the user cannot see that
+chosen: Treat choosing a scene as the user setting each of its lights by hand
+links:
+  - target: REQ-LIGHT-SCENES.C1
+    type: addresses
+  - target: REQ-LIGHT-SCENES.C2
+    type: addresses

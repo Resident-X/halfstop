@@ -1,0 +1,16 @@
+id: SOL-MISSED-RETURN-SHOWN-AS-IT-IS.C1
+type: criterion
+title: The panel shows a light that gets no return as the light answers
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  Show each light that will get no return as it last answered. With simulated lights and injected time, tests show:
+  - a light lost while a measurement has it switched off, and back after automatic lighting was switched off during a call, shown as off
+  - the same light shown as it was before the measurement for as long as it is still to return to that
+  - a scene saved afterwards keeping the light as off
+  Out of scope: which lights return, and when.
+links:
+  - target: SOL-MISSED-RETURN-SHOWN-AS-IT-IS
+    type: criterion-of

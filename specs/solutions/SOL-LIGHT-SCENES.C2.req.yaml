@@ -1,0 +1,20 @@
+id: SOL-LIGHT-SCENES.C2
+type: criterion
+title: Choosing a scene brings its light back
+status: active
+version: 2
+measurement_type: binary
+verification: test
+text: |
+  The user chooses a scene with one action in the panel, and each light in it takes the part it had when the scene was saved. With simulated lights, tests show:
+  - each light in the scene that is in reach switched as it was, and given its brightness and its white or colour, also when the panel already shows the same; the white or the colour that the light does not give in the scene staying as the application remembers it
+  - a light that the scene has off switched off, keeping the values shown for it for when it is next switched on
+  - every light that is not in the scene left as it is, also one added after the scene was saved
+  - no comfort limit applied
+  - a value that the user is moving when they save or choose being taken first
+  - a scene offered for choosing while at least one of its lights is in reach, and not otherwise
+  - brightness for all lights afterwards keeping the proportion between the values then shown
+  Out of scope: saying which scene is in force, and fading from one light to another.
+links:
+  - target: SOL-LIGHT-SCENES
+    type: criterion-of

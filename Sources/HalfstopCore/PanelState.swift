@@ -18,6 +18,11 @@ public enum PanelAction: Hashable, Sendable {
     case openMeasuring, startMeasuring, cancelMeasuring, openCameraPrivacy
     /// Asks whether to remove a light, and the two answers.
     case askToRemove(LightID), keepLight(LightID), remove(LightID)
+    /// Opens the naming of a scene, and the two ways to end it.
+    case askToSaveScene, cancelSavingScene, saveScene
+    case chooseScene(String)
+    /// Asks whether to delete a scene, and the two answers.
+    case askToDeleteScene(String), keepScene(String), deleteScene(String)
     case quit
 }
 
@@ -103,11 +108,39 @@ public struct Notice: Equatable, Sendable {
     public var button: ButtonState?
 }
 
-/// Asked in the row of a light, above its controls. The safe answer comes first and has the keyboard.
+/// Asked in the row of a light, above its controls, or below a scene. The safe answer comes first and has the keyboard.
 public struct RemovalQuestion: Equatable, Sendable {
     public let text: String
     public let cancel: ButtonState
     public let remove: ButtonState
+}
+
+public struct SceneRow: Equatable, Sendable, Identifiable {
+    public let id: String
+    public let choose: ButtonState
+    public let delete: ButtonState
+    public let deletion: RemovalQuestion?
+}
+
+/// Open while the user names a scene.
+public struct SceneNaming: Equatable, Sendable {
+    public let name: String
+    /// Used when the name is left empty.
+    public let suggestedName: String
+    public let spokenFieldName: String
+    public let save: ButtonState
+    public let cancel: ButtonState
+    /// Which lights are not saved as they are now, and why nothing can be saved, if nothing can.
+    public let notes: [String]
+}
+
+public struct ScenesSection: Equatable, Sendable {
+    public let title: String
+    public let save: ButtonState
+    public let naming: SceneNaming?
+    /// Stands in for the scenes while there is none.
+    public let explanation: String?
+    public let scenes: [SceneRow]
 }
 
 public struct LightRow: Equatable, Sendable, Identifiable {
@@ -208,6 +241,8 @@ public struct PanelState: Equatable, Sendable {
     public var confirming: String?
     /// Opens the window for measuring, and says so while the camera runs for it. Nothing while there is no light.
     public var measure: ButtonState?
+    /// Nothing while there is no light.
+    public var scenes: ScenesSection?
     public var search: SearchSection?
     /// Nothing while there is no light that a call could light.
     public var calls: CallsSection?

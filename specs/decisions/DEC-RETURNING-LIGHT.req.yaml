@@ -3,7 +3,7 @@ type: decision
 category: operational
 title: A light that comes back takes what was last chosen for it, and is not switched by its return alone
 status: active
-version: 4
+version: 5
 decided_by: delegate of the owner
 text: |
   The application knows what was last chosen for each light. When a light that was lost is reached again, it takes that choice without the user doing anything. No light is switched on or off by its return alone.
@@ -11,14 +11,14 @@ text: |
   Outside a call:
   - A light that says it is on takes the white or colour and the brightness shown for it. If none is shown, nothing is sent.
   - A light that says it is off stays off and is sent nothing. It takes the values shown when it is next switched on.
-  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call lights the light or gives it back, or when the application quits. Other changes and sleep do not end it, nor does a call that never reached the light.
-  - Switching all lights covers those that are away. Only the last such switch counts. It is forgotten when the application quits.
-  - All other changes for all lights leave out the lights that are away, which keep their values.
-  - A light reached for the first time since the application opened is sent nothing, unless the user has switched all lights meanwhile. That also holds during a call for a light the user has set by hand.
+  - Whether it is on is taken from the light, because someone may have used the switch on the light itself. The exception is a switch in the application that the light has not confirmed: one made for all lights, or by choosing a scene the light is in, while it was away, or one made just before it was lost. That switch is carried out on its return. It ends only when the light confirms it, with a newer switch, when a call lights the light or gives it back, when the light is removed, or when the application quits. Other changes and sleep do not end it, nor does a call that never reached the light.
+  - Switching all lights covers those that are away, and choosing a scene covers those of its lights that are away, with the values they have in it. Only the last such switch counts. It is forgotten when the application quits.
+  - All other changes for all lights together leave out the lights that are away, which keep their values.
+  - A light reached for the first time since the application opened is sent nothing, unless the user has meanwhile switched all lights or chosen a scene that the light is in. That also holds during a call for a light the user has set by hand.
 
   While the lights are on for a call:
   - A light the call has lit, and one still to be lit, takes the call setting: switched on, or off if the user keeps it off for calls.
-  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost: on again, if it was on and comes back switched off. This too is tried until the light confirms it, also if the light is lost once more meanwhile. A light that was added during the call counts as set by hand. Switching all lights sets a light that is away by hand too.
+  - A light the user has set by hand takes what the user chose, and is switched on or off accordingly. If they chose only brightness, white or colour, it is switched as it was when it was lost: on again, if it was on and comes back switched off. This too is tried until the light confirms it, also if the light is lost once more meanwhile. A light that was added during the call counts as set by hand. Switching all lights sets a light that is away by hand too, and so does choosing a scene that it is in.
   - If automatic lighting has been switched off, the rules for outside a call apply.
   - When the call lights a light with an unconfirmed switch, it notes that switch as how the light was, and the switch ends.
 
@@ -44,7 +44,7 @@ rationale: |
 
   What a light is to be switched back to is not the user's switch, and is kept apart from it. Whether it still counts is judged in one place, when the light is back or the user changes it: only while the lights are on for a call, and only for a light the user has set by hand.
 
-  A scene or an effect that is chosen later becomes part of what was last chosen for a light, and returns in the same way.
+  A scene that is chosen becomes part of what was last chosen for its lights, and returns in the same way (DEC-SCENE-SET-BY-HAND). The same is to hold for an effect.
 options_considered:
   - option: Send the values last chosen to a light that is on, and switch it only if the user asked while it was away or a call needs it
     reason_rejected: ""

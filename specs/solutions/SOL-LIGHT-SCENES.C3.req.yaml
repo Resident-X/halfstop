@@ -1,0 +1,19 @@
+id: SOL-LIGHT-SCENES.C3
+type: criterion
+title: A chosen scene counts as setting its lights by hand
+status: active
+version: 1
+measurement_type: binary
+verification: test
+text: |
+  For a call, and for a light that is away, choosing a scene does what setting each of its lights by hand does. With simulated lights and a simulated camera and time, tests show:
+  - a scene chosen during a call lasting until the call ends, and every light the call had lit then returning to how it was before the call
+  - a scene chosen after the last selected camera has stopped staying when the call then ends, and lasting only until the end of the call if a camera is in use again within the hold
+  - a light still owed its return after a call taking the scene instead
+  - what the user keeps for calls unchanged
+  - a light of the scene that is away taking its part when it comes back, switched on or off as well, outside a call and during one
+  - that wait ending when the light confirms the switch, with a newer switch, when a call lights the light or gives it back, when the light is removed, or when the application quits
+  Out of scope: changing any rule about when a call starts or ends, or what a light that comes back takes otherwise.
+links:
+  - target: SOL-LIGHT-SCENES
+    type: criterion-of

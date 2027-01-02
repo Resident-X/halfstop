@@ -7,7 +7,7 @@ public struct LightSetting: Equatable, Sendable, Codable {
     public var mode: Mode
     public private(set) var brightness: Int
     /// The exact brightness behind the one shown, or at 0 the one before, which keeps the proportion between the lights.
-    /// Nothing once a brightness was changed without this light, as the values shown count from then on.
+    /// Nothing once a brightness was changed without this light, or a scene was chosen: the values shown count from then on.
     private(set) var level: Double?
     public private(set) var kelvin: Int
     public private(set) var tint: Int

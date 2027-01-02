@@ -3,7 +3,7 @@
 Halfstop is a Mac menu bar app for your video lights. It turns them on for a call and puts them back when it ends. It
 also shows what each light does to your face.
 
-<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with a white and an orange light.">
+<img src="docs/images/panel.png" width="300" alt="The Halfstop panel with two lights and a scene.">
 
 *Two simulated lights.*
 
@@ -13,8 +13,8 @@ Neewer TL97C-2 and TL97C lights, and macOS 14 or later.
 
 Halfstop has controlled two real TL97C-2 lights on macOS 26.
 
-**Not tried yet:** measuring or calls with real lights, a real light coming back after a loss or removed, a real login,
-the corrected tint, the original TL97C, and macOS 14 and 15.
+**Not tried yet:** measuring, calls or scenes with real lights, a real light lost or removed, a real login, the corrected
+tint, the original TL97C, and macOS 14 and 15.
 
 Halfstop isn't connected with Neewer.
 
@@ -40,7 +40,7 @@ open dist/Halfstop.app
 ## On a call
 
 When an app uses a camera, your lights come on within 2 seconds, at 30% and 5600 K. Ten seconds after the
-camera stops, or when your Mac sleeps or you quit, they go back to how they were.
+camera stops, or when your Mac sleeps or you quit, they go back.
 
 For your own setting, set your lights, then click **Keep for Calls**. They come on at
 [30% at most](docs/HELP.md#my-lights-are-dimmer-on-a-call-than-i-set-them).
@@ -52,12 +52,13 @@ Halfstop has to be running. Let it [open after login](docs/HELP.md#halfstop-does
 ## See what each light does
 
 Click **See What Each Light Does**, then **Start**, and keep still for about 20 seconds. You then see how much light
-each one gives either side of your face.
+each gives either side of your face.
 
 ## Set your lights
 
 - Choose **White** or **Colour** for each light.
 - **All Lights** sets them together.
+- **Save Scene…** saves your lights for [another time](docs/HELP.md#i-want-to-save-my-lights-and-bring-them-back).
 - Press Control-Shift-Command-L to open or close the panel.
 
 A greyed-out light [comes back by itself](docs/HELP.md#a-light-i-added-is-greyed-out). If something doesn't work, see
