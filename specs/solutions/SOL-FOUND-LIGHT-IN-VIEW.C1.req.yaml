@@ -2,16 +2,18 @@ id: SOL-FOUND-LIGHT-IN-VIEW.C1
 type: criterion
 title: Found lights are seen without scrolling
 status: active
-version: 1
+version: 2
 measurement_type: binary
-verification: demonstration
+verification: test
 text: |
-  Show, with simulated lights and a panel that has about 725 points of height, drawn as the built application draws it:
-  - with two lights added, choosing to add another brings the search into view, and each light found with its Flash and Add, without scrolling by the user
-  - the same for each further light when several are added in one go
-  - a name that is being typed stays in view when another light is found
+  With simulated lights, and the application's own panel drawn at the height that it has on a screen with 725 points of usable height:
+  - with two lights added, choosing to add another brings the search into view, and three lights that are then found one after another each show their name, Flash and Add, without scrolling by the user
+  - when one of them is added, the others are in view again in the same way, until the last one is added
+  - a light that is found moves neither the lights already offered nor a name that is being typed there
+  - a light that is found, and opening the panel again, move nothing when the user has scrolled elsewhere
   - a panel that fits the screen does not move
-  Out of scope: how tall the panel is, and the order of its parts.
+  The first two also hold where the part that scrolls is only 300 points high.
+  Out of scope: how tall the panel is, the order of its parts, more lights waiting at once than fit, where the keyboard goes after Add, and what the screen reader says.
 links:
   - target: SOL-FOUND-LIGHT-IN-VIEW
     type: criterion-of
