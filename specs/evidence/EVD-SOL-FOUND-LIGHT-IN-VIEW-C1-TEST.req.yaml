@@ -1,0 +1,16 @@
+id: EVD-SOL-FOUND-LIGHT-IN-VIEW-C1-TEST
+type: evidence
+title: test evidence for SOL-FOUND-LIGHT-IN-VIEW.C1
+status: active
+version: 1
+result: pass
+method: test
+observed_at: "2027-01-02T06:16:25.403651Z"
+artifact:
+  kind: external
+  reference: Tests/HalfstopCoreTests/PanelScrollTests.swift::foundLightsAreInView,aFoundLightMovesNoOther,aFoundLightDoesNotScroll,aShorterPanelShowsItsEndWhenItOpensAgain,theReturnOfBluetoothDoesNotScroll,aRemovedLightDoesNotScroll,aPanelThatFitsIsNotScrolled
+  artifact_version: 10bb7a3a7269d262074c2ac7607e0368e634811d
+attested_by: crun-39413a02770325a0
+links:
+  - target: SOL-FOUND-LIGHT-IN-VIEW.C1
+    type: satisfies
